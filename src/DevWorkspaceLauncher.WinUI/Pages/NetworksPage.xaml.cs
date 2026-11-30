@@ -37,7 +37,15 @@ public sealed partial class NetworksPage : Page
             (StartPageHeader, row => row.StartPage),
             (ConnectWithHeader, row => row.ConnectWith),
             (SourceHeader, row => row.Source));
+        _filters = new ColumnFilters<NetworkRow>(Show,
+            (FavHeader, "pin", row => ColumnFilter.Pinned(row.Favorite)),
+            (KindHeader, "kind", row => row.Kind),
+            (StatusHeader, "status", row => row.StatusText),
+            (StartPageHeader, "start page", row => row.StartPage),
+            (ConnectWithHeader, "connect with", row => row.ConnectWith));
     }
+
+    private readonly ColumnFilters<NetworkRow> _filters;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -89,7 +97,7 @@ public sealed partial class NetworksPage : Page
     private void Show()
     {
         var rows = _networks.Select(status => new NetworkRow(status, NetworkInterfaceSettings.Find(State.Config, status.Id)));
-        GridRows.Sync(List, _items, _sort.Apply(rows
+        GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(rows)
                 .Where(row => ItemActions.Matches(Search.Text, row.Name, row.Kind, row.StatusText, row.Address, row.ConnectWith, row.Source)))
             .ToList());
 

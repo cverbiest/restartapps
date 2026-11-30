@@ -31,7 +31,12 @@ public sealed partial class LaunchItemsPage : Page
             (FavHeader, item => item.Favorite ? 0 : 1),
             (NameHeader, item => item.Name),
             (TypeHeader, item => item.Kind));
+        _filters = new ColumnFilters<LaunchItem>(Refresh,
+            (FavHeader, "pin", item => ColumnFilter.Pinned(item.Favorite)),
+            (TypeHeader, "type", item => item.Kind));
     }
+
+    private readonly ColumnFilters<LaunchItem> _filters;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -58,7 +63,7 @@ public sealed partial class LaunchItemsPage : Page
     private void Refresh()
     {
         var all = (_activitiesOnly ? LaunchItem.Activities(State.Config) : LaunchItem.All(State.Config)).ToList();
-        GridRows.Sync(List, _items, _sort.Apply(all
+        GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(all)
             .Where(item => ItemActions.Matches(Search.Text, item.Name, item.Kind)))
             .ToList());
 

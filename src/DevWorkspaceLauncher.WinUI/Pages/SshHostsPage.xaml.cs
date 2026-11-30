@@ -32,7 +32,14 @@ public sealed partial class SshHostsPage : Page
             (IdentityHeader, host => host.IdentityFile),
             (AlsoHeader, host => host.Also),
             (NetworkHeader, host => NetworkMenu.Text(host.Network)));
+        _filters = new ColumnFilters<SshHost>(Refresh,
+            (FavHeader, "pin", host => ColumnFilter.Pinned(host.Favorite)),
+            (UserHeader, "user", host => host.User),
+            (IdentityHeader, "identity file", host => host.IdentityFile),
+            (NetworkHeader, "network", host => NetworkMenu.Text(host.Network)));
     }
+
+    private readonly ColumnFilters<SshHost> _filters;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -61,8 +68,8 @@ public sealed partial class SshHostsPage : Page
     private void Refresh()
     {
         var hosts = State.SshHosts;
-        GridRows.Sync(List, _items, _sort.Apply(hosts.Where(host =>
-                ItemActions.Matches(Search.Text, host.Alias, host.HostName, host.User, host.IdentityFile, host.Also)))
+        GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(hosts).Where(host =>
+                ItemActions.Matches(Search.Text, host.Alias, host.HostName, host.User, host.IdentityFile, host.Also, NetworkMenu.Text(host.Network))))
             .Select(host => new SshHostItem(host)).ToList());
 
         Count.Text = ItemActions.CountText(_items.Count, hosts.Count, "host", "hosts");

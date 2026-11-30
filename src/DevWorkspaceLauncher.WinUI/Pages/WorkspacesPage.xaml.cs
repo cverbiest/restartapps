@@ -15,6 +15,7 @@ public sealed partial class WorkspacesPage : Page
 {
     private readonly ObservableCollection<WorkspaceItem> _items = [];
     private readonly DispatcherQueueTimer _activationRefresh;
+    private readonly ColumnFilters<WorkspaceRow> _filters;
 
     /// <summary>The rows' Open and Close ticks are not used here; the selection took their place.</summary>
     private static readonly Dictionary<string, (bool Close, bool Open)> NoTicks = [];
@@ -36,6 +37,10 @@ public sealed partial class WorkspacesPage : Page
             (LastUsedHeader, row => row.LastUsed ?? DateTime.MinValue),
             (StatusHeader, row => row.IsOpen ? 0 : 1),
             (NetworkHeader, row => WorkspaceItem.NetworkText(row)));
+        _filters = new ColumnFilters<WorkspaceRow>(Refresh,
+            (PrefHeader, "preferred", row => row.Preferred ? "Preferred" : "Not preferred"),
+            (StatusHeader, "status", row => row.IsOpen ? "Open" : "Closed"),
+            (NetworkHeader, "network", row => WorkspaceItem.NetworkText(row)));
 
         // Coming back to the window is the moment the open/closed state is most likely stale.
         _activationRefresh = DispatcherQueue.CreateTimer();
@@ -73,8 +78,8 @@ public sealed partial class WorkspacesPage : Page
     private void Refresh()
     {
         var all = WorkspaceController.LoadRows(State.Config, State.ShowAllWorkspaces, NoTicks).ToList();
-        var rows = _sort.Apply(all
-            .Where(row => ItemActions.Matches(Search.Text, VsCodeUri.Title(row.Name, row.Uri), row.Location)))
+        var rows = _sort.Apply(_filters.Apply(all)
+            .Where(row => ItemActions.Matches(Search.Text, VsCodeUri.Title(row.Name, row.Uri), row.Location, row.IsOpen ? "Open" : null, WorkspaceItem.NetworkText(row))))
             .ToList();
 
         // A refresh happens whenever the window is activated; only the rows that changed are touched.

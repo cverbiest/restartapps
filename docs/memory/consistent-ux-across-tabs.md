@@ -19,5 +19,9 @@ the name column in the secondary text colour; the pin column header is "Pin" wit
 `LaunchItem.PinTooltip` as tooltip; intros say "Double-click … ; pin it to put it on the start page
 and in the tray".
 
+Added 2026-11-29: the search box matches every column shown; columns with a few repeated values (Pin,
+kind, status, network, credential...) get a funnel filter on their header (`ColumnFilters<T>`), not
+drop-downs in the toolbar - the toolbar has no room left.
+
 **How to apply:** when a feature lands on one grid, add it to the other grids in the same change, or ask
 when it doesn't obviously fit there. Related: [[tray-is-daily-ui]].

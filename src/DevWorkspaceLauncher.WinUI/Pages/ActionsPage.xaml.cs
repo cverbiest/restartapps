@@ -29,7 +29,26 @@ public sealed partial class ActionsPage : Page
             (DetailsHeader, item => item.Details),
             (StopHeader, item => item.StopMethod),
             (StatusHeader, item => item.Running ? 0 : item.Disabled ? 2 : 1));
+        _filters = new ColumnFilters<ActionItem>(Refresh,
+            (FavHeader, "pin", item => ColumnFilter.Pinned(item.Target.Favorite)),
+            (KindHeader, "kind", item => item.Kind),
+            (StopHeader, "stops by", item => item.Target switch
+            {
+                ApplicationAction { StopMethod: StopMethod.Window } => "Close windows",
+                ApplicationAction { StopMethod: StopMethod.None } => "Never stopped",
+                ApplicationAction => "Kill process",
+                _ => null
+            }),
+            (StatusHeader, "status", item => item.Target switch
+            {
+                ApplicationAction when item.Disabled => "Disabled",
+                ApplicationAction when item.Running => "Running",
+                ApplicationAction => "Not running",
+                _ => null
+            }));
     }
+
+    private readonly ColumnFilters<ActionItem> _filters;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -56,12 +75,15 @@ public sealed partial class ActionsPage : Page
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => Refresh();
 
-    /// <summary>Saving (a pin, an edit) refreshes the list; only the rows that changed are touched.</summary>
+    /// <summary>
+    /// Saving (a pin, an edit) refreshes the list; only the rows that changed are touched. The search
+    /// matches every column; the filters on the headers narrow it further.
+    /// </summary>
     private void Refresh()
     {
-        GridRows.Sync(List, _items, _sort.Apply(State.Config.Actions
-            .Select(action => new ActionItem(action, action is ApplicationAction { Disabled: false } app && AppController.IsRunning(app)))
-            .Where(item => ItemActions.Matches(Search.Text, item.Name, item.Kind, item.Details)))
+        GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(State.Config.Actions
+                .Select(action => new ActionItem(action, action is ApplicationAction { Disabled: false } app && AppController.IsRunning(app))))
+            .Where(item => ItemActions.Matches(Search.Text, item.Name, item.Kind, item.Details, item.StopMethod, item.Status)))
             .ToList());
 
         Count.Text = ItemActions.CountText(_items.Count, State.Config.Actions.Count, "action", "actions");

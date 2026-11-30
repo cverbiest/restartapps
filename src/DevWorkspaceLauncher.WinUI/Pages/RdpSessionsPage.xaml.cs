@@ -29,7 +29,14 @@ public sealed partial class RdpSessionsPage : Page
             (SizeHeader, session => session.SizeText),
             (CredentialHeader, session => session.Credential),
             (NetworkHeader, session => NetworkMenu.Text(session.Network)));
+        _filters = new ColumnFilters<RdpSession>(Refresh,
+            (FavHeader, "pin", session => ColumnFilter.Pinned(session.Favorite)),
+            (SizeHeader, "size", session => session.SizeText),
+            (CredentialHeader, "credential", session => session.Credential),
+            (NetworkHeader, "network", session => NetworkMenu.Text(session.Network)));
     }
+
+    private readonly ColumnFilters<RdpSession> _filters;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -49,8 +56,8 @@ public sealed partial class RdpSessionsPage : Page
     /// <summary>Saving (a pin, an edit) refreshes the list; only the rows that changed are touched.</summary>
     private void Refresh()
     {
-        GridRows.Sync(List, _items, _sort.Apply(State.Config.RdpSessions.Where(session =>
-                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential)))
+        GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(State.Config.RdpSessions).Where(session =>
+                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential, NetworkMenu.Text(session.Network))))
             .Select(session => new RdpSessionItem(session)).ToList());
 
         Count.Text = ItemActions.CountText(_items.Count, State.Config.RdpSessions.Count, "session", "sessions");

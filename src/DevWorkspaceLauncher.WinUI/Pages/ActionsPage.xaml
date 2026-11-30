@@ -114,7 +114,7 @@
                     <ColumnDefinition Width="100" />
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="72" />
+                    <ColumnDefinition Width="110" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="FavHeader" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Pin" Style="{StaticResource CaptionTextBlockStyle}" />
@@ -152,7 +152,7 @@
                                 <ColumnDefinition Width="100" />
                                 <ColumnDefinition Width="3*" />
                                 <ColumnDefinition Width="2*" />
-                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="110" />
                             </Grid.ColumnDefinitions>
                             <Button Click="Favorite_Click" Padding="6" Background="Transparent" BorderThickness="0"
                                     ToolTipService.ToolTip="{x:Bind FavoriteTooltip, Mode=OneWay}" AutomationProperties.Name="{x:Bind FavoriteTooltip, Mode=OneWay}">
@@ -168,8 +168,8 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Details, Mode=OneWay}" />
                             <TextBlock Grid.Column="4" Text="{x:Bind StopMethod, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Grid.Column="5" Text="{x:Bind Status, Mode=OneWay}" VerticalAlignment="Center"
-                                       Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                            <TextBlock Grid.Column="5" Text="{x:Bind Status, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource SystemFillColorSuccessBrush}" ToolTipService.ToolTip="{x:Bind Status, Mode=OneWay}" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
