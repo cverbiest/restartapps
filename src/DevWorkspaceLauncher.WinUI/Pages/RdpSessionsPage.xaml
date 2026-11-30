@@ -75,6 +75,15 @@
                         <MenuFlyout x:Name="ActivityMenu" Placement="Bottom" />
                     </DropDownButton.Flyout>
                 </DropDownButton>
+                <DropDownButton ToolTipService.ToolTip="The network the selected sessions need. Launching one while that network is not there offers to connect it first.">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xEC27;" FontSize="14" />
+                        <TextBlock Text="Network" />
+                    </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="NetworkMenuFlyout" Placement="Bottom" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
             </StackPanel>
             <TextBlock x:Name="Count" Grid.Column="1" VerticalAlignment="Center"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -100,6 +109,7 @@
                     <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="FavHeader" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Pin" Style="{StaticResource CaptionTextBlockStyle}" />
@@ -115,6 +125,9 @@
                 </Button>
                 <Button x:Name="CredentialHeader" Grid.Column="4" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Credential" Style="{StaticResource CaptionTextBlockStyle}" />
+                </Button>
+                <Button x:Name="NetworkHeader" Grid.Column="5" Style="{StaticResource SortHeader}">
+                    <TextBlock Text="Network" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Button>
             </Grid>
 
@@ -134,6 +147,7 @@
                                 <ColumnDefinition Width="2*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Button Click="Favorite_Click" Padding="6" Background="Transparent" BorderThickness="0"
                                     ToolTipService.ToolTip="{x:Bind FavoriteTooltip, Mode=OneWay}" AutomationProperties.Name="{x:Bind FavoriteTooltip, Mode=OneWay}">
@@ -146,6 +160,8 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Grid.Column="4" Text="{x:Bind Credential, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="5" Text="{x:Bind Network, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind NetworkTooltip, Mode=OneWay}" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>

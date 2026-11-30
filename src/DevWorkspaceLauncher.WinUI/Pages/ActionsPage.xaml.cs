@@ -178,6 +178,8 @@ public sealed partial class ActionsPage : Page
     private void EditConfig_Click(object sender, RoutedEventArgs e) =>
         ConfigFileOpener.Open(State.ConfigPath, State.LogMessage);
 
+    private static readonly string[] OutputChoices = ["Not captured (only its own window)", "In the activity log", "In an output window"];
+
     /// <summary>Shows the application's fields in a dialog and writes them back on OK.</summary>
     private async Task<bool> EditAsync(ApplicationAction app, string title)
     {
@@ -195,6 +197,16 @@ public sealed partial class ActionsPage : Page
             Header = "Window AppUserModelID (for Stop by Window; * and ? allowed)",
             Text = app.WindowAumid ?? string.Empty
         };
+        // The order of OutputChoices follows OutputCapture: None, Log, Window.
+        var output = new ComboBox
+        {
+            Header = "Show output (for scripts and command-line programs)",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = OutputChoices,
+            SelectedIndex = (int)app.Output
+        };
+        ToolTipService.SetToolTip(output, "Captures what it prints - also when it runs as administrator - while its own console window still shows it and can ask for input.");
+        var administrator = new CheckBox { Content = "Run as administrator (asks through the Windows UAC prompt)", IsChecked = app.RunAsAdministrator };
         var disabled = new CheckBox { Content = "Disabled (kept in the file, ignored everywhere)", IsChecked = app.Disabled };
         var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"] };
 
@@ -202,7 +214,7 @@ public sealed partial class ActionsPage : Page
         {
             XamlRoot = XamlRoot,
             Title = title,
-            Content = new StackPanel { Spacing = 8, MinWidth = 440, Children = { name, commandline, stopMethod, aumid, disabled, error } },
+            Content = new StackPanel { Spacing = 8, MinWidth = 440, Children = { name, commandline, stopMethod, aumid, output, administrator, disabled, error } },
             PrimaryButtonText = "OK",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary
@@ -231,6 +243,8 @@ public sealed partial class ActionsPage : Page
         app.Commandline = commandline.Text.Trim();
         app.StopMethod = Enum.Parse<StopMethod>((string)stopMethod.SelectedItem);
         app.WindowAumid = string.IsNullOrWhiteSpace(aumid.Text) ? null : aumid.Text.Trim();
+        app.RunAsAdministrator = administrator.IsChecked == true;
+        app.Output = (OutputCapture)output.SelectedIndex;
         app.Disabled = disabled.IsChecked == true;
         if (!app.CanStop)
         {

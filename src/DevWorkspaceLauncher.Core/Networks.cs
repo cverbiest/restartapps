@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
@@ -12,7 +13,13 @@ public enum NetworkKind
     Wired,
     WiFi,
     Mobile,
-    Vpn
+    Vpn,
+
+    /// <summary>
+    /// Not an adapter: a network the launcher only knows by whether a host answers, such as one reached
+    /// through routes a script adds. See <see cref="HostChecks"/>.
+    /// </summary>
+    Host
 }
 
 public sealed class NetworkKindConverter() : CaseInsensitiveEnumConverter<NetworkKind>("Kind");
@@ -30,9 +37,53 @@ public sealed class NetworkInterfaceSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Name { get; set; }
 
-    /// <summary>Not shown on the start page unless hidden interfaces are shown.</summary>
+    /// <summary>Never shown on the start page, connected or not (only on the Networks tab).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Hidden { get; set; }
+
+    /// <summary>Pinned: always shown on the start page, also while disconnected (to connect it from there).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Favorite { get; set; }
+
+    /// <summary>
+    /// Whether the start page shows a network: a pinned one always, a hidden one never, any other while
+    /// it is connected.
+    /// </summary>
+    public static bool IsOnStartPage(NetworkInterfaceStatus status, NetworkInterfaceSettings? settings) =>
+        settings?.Favorite == true || (settings?.Hidden != true && status.Connected);
+
+    /// <summary>
+    /// Pins or unpins <paramref name="status"/> (pinning also un-hides it), remembering its kind and name
+    /// so a pinned one is listed while its adapter is gone. An entry left saying nothing is removed.
+    /// </summary>
+    public static void SetFavorite(ConfigurationFile config, NetworkInterfaceStatus status, bool favorite)
+    {
+        var settings = Find(config, status.Id);
+        if (settings is null)
+        {
+            if (!favorite)
+            {
+                return;
+            }
+
+            settings = new NetworkInterfaceSettings { Id = status.Id };
+            config.NetworkInterfaces.Add(settings);
+        }
+
+        settings.Favorite = favorite;
+        if (favorite)
+        {
+            settings.Hidden = false;
+        }
+
+        if (!settings.IsHostCheck)
+        {
+            settings.Kind = status.Kind;
+            settings.Interface = status.InterfaceName;
+        }
+
+        NetworkRequirements.Tidy(config);
+    }
 
     /// <summary>
     /// The action Connect runs - the VPN client's app, say - instead of opening Windows' dialog. Matched
@@ -53,6 +104,16 @@ public sealed class NetworkInterfaceSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Interface { get; set; }
 
+    /// <summary>
+    /// For a host check (<see cref="NetworkKind.Host"/>): the host that answers when the network is
+    /// there, as <c>name</c> (ping) or <c>name:port</c> (a TCP connection to that port).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Host { get; set; }
+
+    [JsonIgnore]
+    public bool IsHostCheck => Host is not null;
+
     /// <summary>The settings for <paramref name="id"/> in <paramref name="config"/>, null when it has none.</summary>
     public static NetworkInterfaceSettings? Find(ConfigurationFile config, string id) =>
         config.NetworkInterfaces.FirstOrDefault(settings => string.Equals(settings.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -61,12 +122,23 @@ public sealed class NetworkInterfaceSettings
     /// Sets the name, hidden flag and connect action for <paramref name="status"/>, and remembers its kind
     /// and interface name; an entry left with none of the three is removed. Blank names clear them.
     /// </summary>
-    public static void Set(ConfigurationFile config, NetworkInterfaceStatus status, string? name, bool hidden, string? connect)
+    public static void Set(ConfigurationFile config, NetworkInterfaceStatus status, string? name, bool hidden, string? connect, bool favorite = false)
     {
         name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
         connect = string.IsNullOrWhiteSpace(connect) ? null : connect.Trim();
+        hidden = hidden && !favorite;
         var settings = Find(config, status.Id);
-        if (name is null && !hidden && connect is null)
+        if (settings is { IsHostCheck: true })
+        {
+            // A host check is its settings: it stays, and has no adapter to remember.
+            settings.Name = name;
+            settings.Hidden = hidden;
+            settings.Favorite = favorite;
+            settings.Connect = connect;
+            return;
+        }
+
+        if (name is null && !hidden && !favorite && connect is null && !NetworkRequirements.IsUsed(config, status.Id))
         {
             if (settings is not null)
             {
@@ -84,6 +156,7 @@ public sealed class NetworkInterfaceSettings
 
         settings.Name = name;
         settings.Hidden = hidden;
+        settings.Favorite = favorite;
         settings.Connect = connect;
         settings.Kind = status.Kind;
         settings.Interface = status.InterfaceName;
@@ -96,6 +169,7 @@ public sealed class NetworkInterfaceSettings
     public static IReadOnlyList<NetworkInterfaceStatus> WithAbsent(IReadOnlyList<NetworkInterfaceStatus> present, IEnumerable<NetworkInterfaceSettings> settings)
     {
         var absent = settings
+            .Where(entry => !entry.IsHostCheck)
             .Where(entry => !present.Any(status => string.Equals(status.Id, entry.Id, StringComparison.OrdinalIgnoreCase)))
             .Select(entry => new NetworkInterfaceStatus
             {
@@ -149,6 +223,9 @@ public sealed record NetworkInterfaceStatus
     /// <summary>The link speed in bits per second; 0 or less when unknown.</summary>
     public long Speed { get; init; }
 
+    /// <summary>For a host check: the host it tries, as configured (<see cref="NetworkInterfaceSettings.Host"/>).</summary>
+    public string? Host { get; init; }
+
     /// <summary>The Windows VPN connection (phonebook entry) this is, for a built-in VPN; null otherwise.</summary>
     public string? VpnEntry { get; init; }
 
@@ -163,6 +240,7 @@ public sealed record NetworkInterfaceStatus
             NetworkKind.WiFi => "ms-availablenetworks:",
             NetworkKind.Mobile => "ms-settings:network-cellular",
             NetworkKind.Vpn => "ms-settings:network-vpn",
+            NetworkKind.Host => "ms-settings:network-status",
             _ => "ms-settings:network-ethernet"
         }, null);
 
@@ -171,8 +249,14 @@ public sealed record NetworkInterfaceStatus
         NetworkKind.WiFi => "Wi-Fi",
         NetworkKind.Mobile => "Mobile",
         NetworkKind.Vpn => "VPN",
+        NetworkKind.Host => "Host check",
         _ => "Wired"
     };
+
+    /// <summary>Connected or not, as the details say it.</summary>
+    public string StatusText => Kind == NetworkKind.Host
+        ? Connected ? "Reachable" : "Not reachable"
+        : Connected ? (Internet == false ? "Connected, no internet" : "Connected") : "Disconnected";
 
     /// <summary>The name to show: the configured one, else the network's, else the adapter's.</summary>
     public string DisplayName(NetworkInterfaceSettings? settings) =>
@@ -188,10 +272,11 @@ public sealed record NetworkInterfaceStatus
         {
             ("Name", DisplayName(settings)),
             ("Kind", KindText),
-            ("Status", Connected ? (Internet == false ? "Connected, no internet" : "Connected") : "Disconnected"),
+            ("Status", StatusText),
+            ("Host", Host ?? string.Empty),
             ("Network", NetworkName ?? string.Empty),
-            ("Interface", InterfaceName),
-            ("Adapter", Description),
+            ("Interface", Kind == NetworkKind.Host ? string.Empty : InterfaceName),
+            (Kind == NetworkKind.Host ? "Checked by" : "Adapter", Description),
             ("IPv4", string.Join(Environment.NewLine, IPv4)),
             ("IPv6", string.Join(Environment.NewLine, IPv6)),
             ("Gateway", string.Join(Environment.NewLine, Gateways)),

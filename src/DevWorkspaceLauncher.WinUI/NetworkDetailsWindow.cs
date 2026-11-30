@@ -19,8 +19,12 @@ internal sealed class NetworkDetailsWindow : Window
     private readonly AppState _state;
     private readonly NetworkItem _item;
     private readonly TextBox _name;
-    private readonly CheckBox _hide;
+    private readonly ComboBox _startPage;
+
+    private static readonly string[] StartPageChoices = ["When connected", "Always (pinned)", "Never (hidden)"];
     private readonly AutoSuggestBox _connectWith;
+    private readonly TextBox? _host;
+    private readonly TextBlock _error;
     private readonly List<string> _applications;
 
     /// <summary>Shows the window for <paramref name="item"/>, or brings the open one to the front.</summary>
@@ -98,12 +102,28 @@ internal sealed class NetworkDetailsWindow : Window
         connectWithPanel.Children.Add(_connectWith);
         connectWithPanel.Children.Add(connectWithNote);
 
-        _hide = new CheckBox { Content = "Hide on the start page", IsChecked = item.Settings?.Hidden == true };
+        // The order of StartPageChoices: when connected, always (pinned), never (hidden).
+        _startPage = new ComboBox
+        {
+            ItemsSource = StartPageChoices,
+            SelectedIndex = item.Settings?.Favorite == true ? 1 : item.Settings?.Hidden == true ? 2 : 0
+        };
 
         AddRow(details, string.Empty, new Border { Height = 8 });
+        if (item.Settings is { IsHostCheck: true } hostCheck)
+        {
+            _host = new TextBox
+            {
+                Text = hostCheck.Host,
+                PlaceholderText = "host, address, or host:port to try a TCP port instead of ping"
+            };
+            ToolTipService.SetToolTip(_host, "The host that answers when this network is there: pinged, or with :port, a TCP connection to that port.");
+            AddRow(details, "Host to check", _host);
+        }
+
         AddRow(details, "Display name", _name);
         AddRow(details, "Connect with", connectWithPanel);
-        AddRow(details, "Start page", _hide);
+        AddRow(details, "On the start page", _startPage);
 
         var body = details;
 
@@ -145,6 +165,16 @@ internal sealed class NetworkDetailsWindow : Window
         var save = new Button { Content = "Save", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
         save.Click += (_, _) => Save();
 
+        _error = new TextBlock
+        {
+            Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
+            VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        };
+
+        var delete = new Button { Content = "Delete", Visibility = _host is null ? Visibility.Collapsed : Visibility.Visible };
+        delete.Click += (_, _) => Delete();
+
         var close = new Button { Content = "Close" };
         close.Click += (_, _) => Close();
 
@@ -154,10 +184,15 @@ internal sealed class NetworkDetailsWindow : Window
         buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(copy, 2);
-        Grid.SetColumn(save, 3);
-        Grid.SetColumn(close, 4);
+        buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(_error, 1);
+        Grid.SetColumn(delete, 2);
+        Grid.SetColumn(copy, 3);
+        Grid.SetColumn(save, 4);
+        Grid.SetColumn(close, 5);
         buttons.Children.Add(connect);
+        buttons.Children.Add(_error);
+        buttons.Children.Add(delete);
         buttons.Children.Add(copy);
         buttons.Children.Add(save);
         buttons.Children.Add(close);
@@ -254,8 +289,50 @@ internal sealed class NetworkDetailsWindow : Window
 
     private void Save()
     {
-        NetworkInterfaceSettings.Set(_state.Config, _item.Status, _name.Text, _hide.IsChecked == true, ConnectWith);
+        if (_host is not null)
+        {
+            if (HostChecks.Parse(_host.Text) is null)
+            {
+                _error.Text = "Give a host name or address, optionally with :port.";
+                return;
+            }
+
+            if (NetworkInterfaceSettings.Find(_state.Config, _item.Status.Id) is { } settings)
+            {
+                settings.Host = _host.Text.Trim();
+            }
+        }
+
+        NetworkInterfaceSettings.Set(_state.Config, _item.Status, _name.Text,
+            hidden: _startPage.SelectedIndex == 2, ConnectWith, favorite: _startPage.SelectedIndex == 1);
         _state.Save();
+        Close();
+    }
+
+    /// <summary>Removes the host check, after asking.</summary>
+    private async void Delete()
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Content.XamlRoot,
+            Title = $"Delete the host check '{_item.Name}'?",
+            PrimaryButtonText = "Delete",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        if (NetworkInterfaceSettings.Find(_state.Config, _item.Status.Id) is { } settings)
+        {
+            _state.Config.NetworkInterfaces.Remove(settings);
+            NetworkRequirements.Forget(_state.Config, settings.Id);
+            _state.Save();
+            _state.LogMessage($"Deleted host check '{_item.Name}'.");
+        }
+
         Close();
     }
 

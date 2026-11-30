@@ -15,11 +15,14 @@ public sealed partial class MainWindow : Window
     private const string ActionsTag = "page:actions";
     private const string RdpTag = "page:rdp";
     private const string SshTag = "page:ssh";
+    private const string NetworksTag = "page:networks";
     private const string LogTag = "page:log";
 
     private static AppState State => App.State;
 
     private readonly NavigationViewItem _startItem = Page("Start", "", StartTag);
+
+    private readonly NavigationViewItem _networksItem = Page("Networks", "", NetworksTag);
 
     /// <summary>The parameter the shown page was opened with; it tells All items from Activities.</summary>
     private string? _shownParameter;
@@ -71,6 +74,7 @@ public sealed partial class MainWindow : Window
         Nav.MenuItems.Add(Page("Actions", "", ActionsTag));
         Nav.MenuItems.Add(Page("RDP sessions", "", RdpTag));
         Nav.MenuItems.Add(Page("SSH hosts", "", SshTag));
+        Nav.MenuItems.Add(_networksItem);
         Nav.MenuItems.Add(Page("Activity log", "", LogTag));
         Nav.SelectedItem = _startItem;
         ContentFrame.Navigate(typeof(StartPage));
@@ -191,10 +195,21 @@ public sealed partial class MainWindow : Window
                 Show(typeof(SshHostsPage));
                 break;
 
+            case NetworksTag:
+                Show(typeof(NetworksPage));
+                break;
+
             case LogTag:
                 Show(typeof(LogPage));
                 break;
         }
+    }
+
+    /// <summary>Shows the Networks tab, as the start page's "All networks" link does.</summary>
+    public void ShowNetworks()
+    {
+        Nav.SelectedItem = _networksItem;
+        Show(typeof(NetworksPage));
     }
 
     /// <summary>Shows a page; All items and Activities are one page with a different parameter.</summary>

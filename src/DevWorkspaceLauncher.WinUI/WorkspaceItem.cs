@@ -19,6 +19,26 @@ public sealed class WorkspaceItem(WorkspaceRow row) : GridRow<WorkspaceItem>
     public bool IsOpen => Row.IsOpen;
     public string Status => Row.IsOpen ? "Open" : string.Empty;
 
+    /// <summary>The network it needs, by name: its own, else its SSH host's (said so); empty for none.</summary>
+    public string Network => NetworkText(Row);
+
+    public static string NetworkText(WorkspaceRow row)
+    {
+        var config = App.State.Config;
+        if (NetworkRequirements.OwnForWorkspace(config, row.Uri) is { } own)
+        {
+            return NetworkMenu.Text(own);
+        }
+
+        return NetworkRequirements.ForWorkspace(config, row.Uri) is { } inherited
+            ? $"{NetworkMenu.Text(inherited)} (SSH host)"
+            : string.Empty;
+    }
+
+    public string NetworkTooltip => Network.Length == 0
+        ? "Needs no particular network. Use Network on the toolbar to set one."
+        : $"Needs {Network}: launching it while that is not there offers to connect it first.";
+
     public string LastUsedText => Row.LastUsed?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? string.Empty;
 
     /// <summary>Filled star for a preferred workspace, outline otherwise (Segoe Fluent Icons).</summary>

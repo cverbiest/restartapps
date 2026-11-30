@@ -70,9 +70,10 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock x:Name="NoNetwork" Margin="0,8,0,0" Visibility="Collapsed" Text="No network interfaces"
+            <TextBlock x:Name="NoNetwork" Margin="0,8,0,0" Visibility="Collapsed" Text="No connected or pinned networks"
                        Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-            <HyperlinkButton x:Name="ShowHidden" Padding="0" Margin="0,4,0,0" Visibility="Collapsed" Click="ShowHidden_Click" />
+            <HyperlinkButton x:Name="AllNetworks" Padding="0" Margin="0,4,0,0" Click="AllNetworks_Click"
+                             ToolTipService.ToolTip="The start page shows the connected networks and the pinned ones. The Networks tab lists them all, and adds host checks." />
         </StackPanel>
 
         <TextBlock

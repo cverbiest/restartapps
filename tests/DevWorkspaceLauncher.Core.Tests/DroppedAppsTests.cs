@@ -32,6 +32,29 @@ public class DroppedAppsTests : IDisposable
     }
 
     [Fact]
+    public void Dropped_script_runs_with_powershell_and_is_never_stopped()
+    {
+        var path = CreateFile("Add routes.ps1");
+        var config = new ConfigurationFile();
+
+        var app = Assert.Single(DroppedApps.Add(config, [path], _log.Add));
+
+        Assert.Equal("Add routes", app.Name);
+        Assert.Equal(DroppedApps.ScriptCommandline(path, DroppedApps.IsPwshInstalled()), app.Commandline);
+        Assert.Equal(StopMethod.None, app.StopMethod);
+        Assert.False(app.Kill);
+        Assert.False(app.IsTracked);
+    }
+
+    [Theory]
+    [InlineData(true, "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\s\\a b.ps1\"")]
+    [InlineData(false, "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\s\\a b.ps1\"")]
+    public void Script_command_line_prefers_pwsh(bool pwshInstalled, string expected)
+    {
+        Assert.Equal(expected, DroppedApps.ScriptCommandline(@"C:\s\a b.ps1", pwshInstalled));
+    }
+
+    [Fact]
     public void Dropped_duplicate_name_is_skipped_and_logged()
     {
         var path = CreateFile("tool.exe");

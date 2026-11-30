@@ -79,6 +79,13 @@ public sealed class WorkspaceFavorite
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WindowTitle { get; set; }
+
+    /// <summary>
+    /// The network it needs, by id. Absent means that of its SSH host, if it is on one; see
+    /// <see cref="NetworkRequirements"/>.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Network { get; set; }
 }
 
 /// <summary>A named set of workspaces to open together. Opening only: profiles never close a window.</summary>

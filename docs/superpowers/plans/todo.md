@@ -50,6 +50,20 @@ can be marked as favorite = on start page and tray **done** (pin on All items, A
     chip to connect; renaming or deleting the action updates the link **done**
   * Refresh button on the start page, for changes Windows does not report (a renamed adapter); F5
     refreshes the Start, Actions, Workspaces and SSH hosts tabs (SSH hosts got a Refresh button) **done**
+  * Pseudo networks: host checks, a chip that is green while a host answers (ping, or a TCP port with
+    `host:port`), with Connect running a linked action, such as a script that adds routes. Added with
+    "Add host check..." on the start page; edited and deleted in their details window; checked again
+    every 15 seconds and several times in the minute after Connect **done**
+  * VS Code workspaces, RDP sessions and SSH hosts can need a network (Network on their toolbars, a
+    Network column on their grids; a workspace on an SSH host needs the host's network unless it has
+    its own). Launching one while that network is not there (from a tab, the start page, the tray or
+    an activity) asks: connect with the network's "Connect with" action and wait for it, continue
+    anyway, or cancel; without a connect action it says so, and continuing is always possible **done**
+    * When the connect action is a script, wait for the script to end before launching (the network
+      can answer before the script has set everything up) **done**
+  * A Networks tab with a grid of every network (interfaces, Windows VPN connections, host checks):
+    pin, connect, details, add host check, delete; the start page shows only the connected and the
+    pinned networks (never the hidden ones), with a link to the tab **done**
 ![alt text](image.png)
 ## Launcher window
 
@@ -97,6 +111,13 @@ can be marked as favorite = on start page and tray **done** (pin on All items, A
 * Built-in actions, provided by the launcher itself; the first is "Move all windows to the main display" **done**
   (always listed; in the file only while pinned or used by an activity; what an activity can do with one
   depends on the action - this one has Run)
+* A dropped PowerShell script (.ps1) becomes an action that runs it with pwsh (Windows PowerShell when
+  pwsh is not installed); never stopped. Actions run by pwsh, powershell, cmd, wscript or cscript are
+  never "running" (any terminal is the same process), so every click runs them **done**
+* Run as administrator option on an application (UAC prompt) **done**
+* Show output option on an application: not captured, in the activity log, or in an output window
+  (non-modal, live, copyable); works elevated too, and the program's console still shows it and can
+  ask for input **done**
 
 ## App definitions & profiles
 

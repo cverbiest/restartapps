@@ -12,6 +12,11 @@ public static class AppController
     /// </summary>
     public static bool IsRunning(ApplicationAction app)
     {
+        if (!app.IsTracked)
+        {
+            return false;
+        }
+
         if (app.StopMethod == StopMethod.Window)
         {
             return !string.IsNullOrWhiteSpace(app.WindowAumid) && WindowFinder.FindByAumid(app.WindowAumid).Count > 0;
@@ -101,6 +106,10 @@ public static class AppController
                 await CloseWindowsAsync(app, log);
                 return;
 
+            case StopMethod.Process when !app.IsTracked:
+                log($"Skipping {app.Name}: it runs a script, and stopping {CommandLineParser.GetProcessName(app.ExpandedCommandline)} would stop every other one too.");
+                return;
+
             default:
                 var processName = CommandLineParser.GetProcessName(app.ExpandedCommandline);
                 if (string.IsNullOrWhiteSpace(processName))
@@ -145,12 +154,70 @@ public static class AppController
         log($"Starting {app.Name}...");
         try
         {
-            StartCommand(app.ExpandedCommandline);
+            if (app.Output != OutputCapture.None)
+            {
+                CapturedOutput.Start(app)?.Dispose();
+            }
+            else if (app.RunAsAdministrator)
+            {
+                StartElevated(app.ExpandedCommandline);
+            }
+            else
+            {
+                StartCommand(app.ExpandedCommandline);
+            }
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
+        {
+            log($"{app.Name} was not started: the administrator prompt was cancelled.");
         }
         catch (Exception ex)
         {
             log($"Failed to start {app.Name}: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Starts the app directly (not through <c>cmd /c start</c>) and returns its process, for a caller that
+    /// waits for it to end - a script that sets something up. Elevated when it runs as administrator.
+    /// Null when it did not start; the reason is logged. The caller disposes the process.
+    /// </summary>
+    public static Process? StartAndReturnProcess(ApplicationAction app, Action<string> log)
+    {
+        log($"Starting {app.Name}...");
+        try
+        {
+            if (app.Output != OutputCapture.None)
+            {
+                // The wrapper ends when the program does, so it is the process to wait for.
+                return CapturedOutput.Start(app);
+            }
+
+            var (fileName, arguments) = CommandLineParser.Split(app.ExpandedCommandline);
+            var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = fileName,
+                Arguments = arguments,
+                Verb = app.RunAsAdministrator ? "runas" : string.Empty,
+                UseShellExecute = true
+            });
+            if (process is null)
+            {
+                log($"{app.Name} started, but Windows gave no process to wait for.");
+            }
+
+            return process;
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
+        {
+            log($"{app.Name} was not started: the administrator prompt was cancelled.");
+        }
+        catch (Exception ex)
+        {
+            log($"Failed to start {app.Name}: {ex.Message}");
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -211,6 +278,22 @@ public static class AppController
                 process.Dispose();
             }
         }
+    }
+
+    /// <summary>ShellExecute's error when the user answers No to the UAC prompt.</summary>
+    private const int ErrorCancelled = 1223;
+
+    /// <summary>Starts the command line elevated: Windows shows the UAC prompt first.</summary>
+    private static void StartElevated(string commandline)
+    {
+        var (fileName, arguments) = CommandLineParser.Split(commandline);
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = fileName,
+            Arguments = arguments,
+            Verb = "runas",
+            UseShellExecute = true
+        })?.Dispose();
     }
 
     private static void StartCommand(string commandline)

@@ -102,8 +102,25 @@ public sealed class ApplicationAction : ActionConfiguration
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WindowAumid { get; set; }
 
+    /// <summary>Started elevated, through the UAC prompt.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RunAsAdministrator { get; set; }
+
+    /// <summary>Where its output goes: not captured, the activity log, or a window; see <see cref="CapturedOutput"/>.</summary>
+    [JsonConverter(typeof(OutputCaptureConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public OutputCapture Output { get; set; }
+
     [JsonIgnore]
     public string ExpandedCommandline => Environment.ExpandEnvironmentVariables(Commandline);
+
+    /// <summary>
+    /// Whether the launcher can tell this one is running: not for a script run by <c>pwsh</c>, <c>cmd</c>
+    /// and the like, as any other script or terminal is the same process. Such an action is never
+    /// "running", so every start runs it, and it is never stopped by process.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsTracked => StopMethod == StopMethod.Window || !CommandLineParser.IsScriptHost(ExpandedCommandline);
 
     [JsonIgnore]
     public bool CanStop => StopMethod != StopMethod.None;

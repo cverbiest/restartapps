@@ -28,12 +28,14 @@ public sealed partial class WorkspacesPage : Page
         InitializeComponent();
         List.ItemsSource = _items;
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Select(item => (object)item.Row).ToList());
+        NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Select(item => (object)item.Row).ToList());
         _sort = new ColumnSort<WorkspaceRow>(Refresh,
             (PrefHeader, row => row.Preferred ? 0 : 1),
             (NameHeader, row => VsCodeUri.Title(row.Name, row.Uri)),
             (LocationHeader, row => row.Location),
             (LastUsedHeader, row => row.LastUsed ?? DateTime.MinValue),
-            (StatusHeader, row => row.IsOpen ? 0 : 1));
+            (StatusHeader, row => row.IsOpen ? 0 : 1),
+            (NetworkHeader, row => WorkspaceItem.NetworkText(row)));
 
         // Coming back to the window is the moment the open/closed state is most likely stale.
         _activationRefresh = DispatcherQueue.CreateTimer();
@@ -100,10 +102,11 @@ public sealed partial class WorkspacesPage : Page
     }
 
     /// <summary>Opens the workspace, or brings its window to the front when it is open.</summary>
-    private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    private async void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is WorkspaceItem item
-            && !LaunchItemsPage.IsInButton(e.OriginalSource as DependencyObject))
+            && !LaunchItemsPage.IsInButton(e.OriginalSource as DependencyObject)
+            && (item.IsOpen || await State.CheckWorkspaceNetworksAsync([(item.Uri, item.Name)])))
         {
             WorkspaceController.Launch(item.Row, State.Config.VsCodeExecutable, State.LogMessage);
         }
@@ -117,6 +120,12 @@ public sealed partial class WorkspacesPage : Page
         if (selected.Count == 0)
         {
             State.LogMessage("No workspace selected.");
+            return;
+        }
+
+        var closed = Selected().Where(item => !item.IsOpen).Select(item => (item.Uri, item.Name));
+        if (!await State.CheckWorkspaceNetworksAsync(closed))
+        {
             return;
         }
 

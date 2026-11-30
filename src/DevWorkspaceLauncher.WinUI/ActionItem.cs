@@ -43,7 +43,18 @@ public sealed class ActionItem(ActionConfiguration action, bool running) : GridR
 
     public bool Disabled => Target is ApplicationAction { Disabled: true };
 
-    public string Status => Disabled ? "Disabled" : Running ? "Running" : string.Empty;
+    /// <summary>Disabled or running, and whether it runs as administrator.</summary>
+    public string Status => string.Join(", ", new[]
+    {
+        Disabled ? "Disabled" : Running ? "Running" : null,
+        Target is ApplicationAction { RunAsAdministrator: true } ? "As administrator" : null,
+        Target switch
+        {
+            ApplicationAction { Output: OutputCapture.Log } => "Output to log",
+            ApplicationAction { Output: OutputCapture.Window } => "Output window",
+            _ => null
+        }
+    }.OfType<string>());
 
     public string FavoriteGlyph => LaunchItem.PinGlyph(Target.Favorite);
 

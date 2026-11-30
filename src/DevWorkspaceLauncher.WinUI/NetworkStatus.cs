@@ -14,13 +14,16 @@ public sealed class NetworkItem(NetworkInterfaceStatus status, NetworkInterfaceS
     public string Name => status.DisplayName(settings);
 
     /// <summary>The IP address when connected, else "disconnected".</summary>
-    public string Address => status.Connected ? status.PrimaryAddress ?? "no address" : "disconnected";
+    public string Address => status.Kind == NetworkKind.Host
+        ? status.Connected ? status.PrimaryAddress ?? status.Host ?? string.Empty : "not reachable"
+        : status.Connected ? status.PrimaryAddress ?? "no address" : "disconnected";
 
     /// <summary>Shown after the address when the interface is connected but does not reach the internet.</summary>
     public string Note => status.Connected && status.Internet == false ? "no internet" : string.Empty;
 
     public string Glyph => status.Kind switch
     {
+        NetworkKind.Host => "",
         NetworkKind.WiFi => "",
         NetworkKind.Mobile => "",
         NetworkKind.Vpn => "",
@@ -33,13 +36,15 @@ public sealed class NetworkItem(NetworkInterfaceStatus status, NetworkInterfaceS
     /// <summary>Hidden interfaces, when shown, are dimmed.</summary>
     public double Opacity => settings?.Hidden == true ? 0.55 : 1.0;
 
-    public string Tooltip => $"{status.KindText}: {status.InterfaceName} ({status.Description}){Environment.NewLine}Click for details, right-click to connect or copy";
+    public string Tooltip => status.Kind == NetworkKind.Host
+        ? $"{status.KindText}: {status.Host} ({status.Description.ToLowerInvariant()}), {status.StatusText.ToLowerInvariant()}{Environment.NewLine}Click for details, right-click to connect or copy"
+        : $"{status.KindText}: {status.InterfaceName} ({status.Description}){Environment.NewLine}Click for details, right-click to connect or copy";
 
     public string ConnectText => ConnectLabel(status, settings?.Connect);
 
     /// <summary>The Connect button's text: the linked action, or what Windows' dialog is for.</summary>
     public static string ConnectLabel(NetworkInterfaceStatus status, string? connectWith) => connectWith is not null
-        ? status.Connected ? $"Open {connectWith}" : $"Connect with {connectWith}"
+        ? status.Connected && status.Kind != NetworkKind.Host ? $"Open {connectWith}" : $"Connect with {connectWith}"
         : status.Connected ? "Network settings" : "Connect...";
 
     /// <summary>What the chip shows, to tell whether a refresh changed anything.</summary>
@@ -90,10 +95,37 @@ internal static class NetworkStatus
     /// The interfaces worth showing, connected first (see <see cref="NetworkInterfaces.Read"/>), plus those
     /// with <paramref name="settings"/> that are not there now.
     /// </summary>
-    public static IReadOnlyList<NetworkInterfaceStatus> Current(IReadOnlyList<NetworkInterfaceSettings> settings)
+    public static async Task<IReadOnlyList<NetworkInterfaceStatus>> CurrentAsync(IReadOnlyList<NetworkInterfaceSettings> settings)
     {
         var profiles = Profiles();
-        return NetworkInterfaceSettings.WithAbsent(NetworkInterfaces.Read(id => profiles.GetValueOrDefault(id)), settings);
+        var interfaces = NetworkInterfaceSettings.WithAbsent(NetworkInterfaces.Read(id => profiles.GetValueOrDefault(id)), settings);
+        var hosts = await Task.WhenAll(settings.Where(entry => entry.IsHostCheck).Select(HostChecks.CheckAsync));
+        return NetworkInterfaceStatus.Sorted([.. interfaces, .. hosts]);
+    }
+
+    /// <summary>
+    /// Every network there is to choose from, quickly: the interfaces, those with settings that are not
+    /// there now, and the host checks (not tried, so shown as not reachable).
+    /// </summary>
+    public static IReadOnlyList<NetworkInterfaceStatus> Listed(IReadOnlyList<NetworkInterfaceSettings> settings)
+    {
+        var profiles = Profiles();
+        var interfaces = NetworkInterfaceSettings.WithAbsent(NetworkInterfaces.Read(id => profiles.GetValueOrDefault(id)), settings);
+        var hosts = settings.Where(entry => entry.IsHostCheck).Select(entry => HostChecks.Status(entry, reachable: false, null));
+        return [.. interfaces, .. hosts];
+    }
+
+    /// <summary>
+    /// Raises <see cref="Changed"/> a few times over the next minute: what a connect action does (a VPN
+    /// client, a script adding routes) can take a while, and a route change raises no event of its own.
+    /// </summary>
+    public static async void RecheckSoon()
+    {
+        foreach (var seconds in new[] { 2, 3, 5, 10, 20, 20 })
+        {
+            await Task.Delay(TimeSpan.FromSeconds(seconds));
+            _changed?.Invoke(null, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -109,6 +141,7 @@ internal static class NetworkStatus
             if (action is not null)
             {
                 state.RunAction(action);
+                RecheckSoon();
                 return;
             }
 

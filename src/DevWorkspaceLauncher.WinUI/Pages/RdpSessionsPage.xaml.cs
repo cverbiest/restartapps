@@ -21,12 +21,14 @@ public sealed partial class RdpSessionsPage : Page
         InitializeComponent();
         List.ItemsSource = _items;
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
+        NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<RdpSession>(Refresh,
             (FavHeader, session => session.Favorite ? 0 : 1),
             (NameHeader, session => session.Name),
             (HostHeader, session => session.Host),
             (SizeHeader, session => session.SizeText),
-            (CredentialHeader, session => session.Credential));
+            (CredentialHeader, session => session.Credential),
+            (NetworkHeader, session => NetworkMenu.Text(session.Network)));
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -65,10 +67,7 @@ public sealed partial class RdpSessionsPage : Page
             return;
         }
 
-        foreach (var session in selected)
-        {
-            State.ConnectRdp(session);
-        }
+        State.ConnectRdp(selected);
     }
 
     private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

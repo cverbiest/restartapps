@@ -7,12 +7,37 @@ namespace DevWorkspaceLauncher;
 
 public static class CommandLineParser
 {
+    /// <summary>
+    /// Programs that run a script or command rather than being the application: their process name says
+    /// nothing about which script runs, so one running (a terminal) does not mean the action is.
+    /// </summary>
+    private static readonly string[] ScriptHosts = ["pwsh", "powershell", "powershell_ise", "cmd", "wscript", "cscript"];
+
     public static string GetProcessName(string commandline)
     {
         var executable = GetExecutablePath(commandline);
         return string.IsNullOrWhiteSpace(executable)
             ? string.Empty
             : Path.GetFileNameWithoutExtension(executable);
+    }
+
+    /// <summary>Whether the command line's program is a script host such as <c>pwsh</c> or <c>cmd</c>.</summary>
+    public static bool IsScriptHost(string commandline) =>
+        ScriptHosts.Contains(GetProcessName(commandline), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The program and the rest of the command line, as <c>ShellExecute</c> wants them.</summary>
+    public static (string FileName, string Arguments) Split(string commandline)
+    {
+        commandline = commandline.Trim();
+        var executable = GetExecutablePath(commandline);
+        var rest = string.Empty;
+        if (executable.Length > 0)
+        {
+            var end = commandline.StartsWith('"') ? executable.Length + 2 : executable.Length;
+            rest = commandline[Math.Min(end, commandline.Length)..].Trim();
+        }
+
+        return (executable, rest);
     }
 
     private static string GetExecutablePath(string commandline)

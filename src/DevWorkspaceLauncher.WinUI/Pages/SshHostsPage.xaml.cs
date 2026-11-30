@@ -23,13 +23,15 @@ public sealed partial class SshHostsPage : Page
         List.ItemsSource = _items;
         Intro.Text = $"The hosts in {State.SshConfigPath}. Double-click a host to connect (in WezTerm or Windows Terminal, as chosen in Settings); pin it to put it on the start page and in the tray. Edit changes the host name, user and identity file; anything else is edited in the file itself.";
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
+        NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<SshHost>(Refresh,
             (FavHeader, host => host.Favorite ? 0 : 1),
             (AliasHeader, host => host.Alias),
             (HostNameHeader, host => host.HostName),
             (UserHeader, host => host.User),
             (IdentityHeader, host => host.IdentityFile),
-            (AlsoHeader, host => host.Also));
+            (AlsoHeader, host => host.Also),
+            (NetworkHeader, host => NetworkMenu.Text(host.Network)));
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -77,10 +79,7 @@ public sealed partial class SshHostsPage : Page
             return;
         }
 
-        foreach (var host in selected)
-        {
-            State.ConnectSsh(host);
-        }
+        State.ConnectSsh(selected);
     }
 
     private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

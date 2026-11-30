@@ -12,6 +12,10 @@ public sealed class SshHostSettings : IFavorite
 {
     public required string Alias { get; set; }
 
+    /// <summary>The network it needs, by id; workspaces on this host need it too. See <see cref="NetworkRequirements"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Network { get; set; }
+
     /// <summary>Shown on the start page and in the tray menu.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Favorite { get; set; }
@@ -53,6 +57,13 @@ public sealed class SshHost(SshHostEntry entry, ConfigurationFile config) : IFav
         set => GetOrAddSettings().FavoriteOrder = value;
     }
 
+    /// <summary>The network it needs, by id; see <see cref="NetworkRequirements"/>.</summary>
+    public string? Network
+    {
+        get => Settings?.Network;
+        set => GetOrAddSettings().Network = value;
+    }
+
     private SshHostSettings? Settings =>
         config.SshHosts.FirstOrDefault(settings => string.Equals(settings.Alias, Alias, StringComparison.OrdinalIgnoreCase));
 
@@ -74,9 +85,9 @@ public sealed class SshHost(SshHostEntry entry, ConfigurationFile config) : IFav
 
     public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Alias);
 
-    /// <summary>Drops settings that no longer say anything, so only pinned hosts are written.</summary>
+    /// <summary>Drops settings that no longer say anything, so only pinned hosts and those needing a network are written.</summary>
     public static void Prune(ConfigurationFile config) =>
-        config.SshHosts.RemoveAll(settings => !settings.Favorite && settings.FavoriteOrder == 0);
+        config.SshHosts.RemoveAll(settings => !settings.Favorite && settings.FavoriteOrder == 0 && settings.Network is null);
 }
 
 public sealed record SshConfigSnapshot(SshConfigDocument Document, string Text);

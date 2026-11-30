@@ -1,0 +1,204 @@
+using System.Collections.ObjectModel;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+
+namespace DevWorkspaceLauncher.WinUI.Pages;
+
+/// <summary>
+/// Every network: the interfaces (connected or not, hidden ones too), Windows VPN connections and host
+/// checks. Connect, details, pin to the start page, add and delete host checks.
+/// </summary>
+public sealed partial class NetworksPage : Page
+{
+    /// <summary>How often the host checks are tried again: adding or removing a route raises no event.</summary>
+    private static readonly TimeSpan HostCheckInterval = TimeSpan.FromSeconds(15);
+
+    private readonly ObservableCollection<NetworkRow> _items = [];
+    private readonly ColumnSort<NetworkRow> _sort;
+    private IReadOnlyList<NetworkInterfaceStatus> _networks = [];
+    private int _refresh;
+    private DispatcherQueueTimer? _hostCheckTimer;
+
+    private static AppState State => App.State;
+
+    public NetworksPage()
+    {
+        InitializeComponent();
+        List.ItemsSource = _items;
+        _sort = new ColumnSort<NetworkRow>(Show,
+            (FavHeader, row => row.Favorite ? 0 : 1),
+            (NameHeader, row => row.Name),
+            (KindHeader, row => row.Status.Kind),
+            (StatusHeader, row => row.Status.Connected ? 0 : 1),
+            (AddressHeader, row => row.Address),
+            (StartPageHeader, row => row.StartPage),
+            (ConnectWithHeader, row => row.ConnectWith),
+            (SourceHeader, row => row.Source));
+    }
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        State.ConfigurationChanged += State_Changed;
+        NetworkStatus.Changed += Network_Changed;
+        _hostCheckTimer = DispatcherQueue.CreateTimer();
+        _hostCheckTimer.Interval = HostCheckInterval;
+        _hostCheckTimer.Tick += (_, _) =>
+        {
+            if (State.Config.NetworkInterfaces.Any(settings => settings.IsHostCheck))
+            {
+                Refresh();
+            }
+        };
+        _hostCheckTimer.Start();
+        Refresh();
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        State.ConfigurationChanged -= State_Changed;
+        NetworkStatus.Changed -= Network_Changed;
+        _hostCheckTimer?.Stop();
+        _hostCheckTimer = null;
+    }
+
+    private void State_Changed(object? sender, EventArgs e) => Refresh();
+
+    private void Network_Changed(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Refresh);
+
+    private void Search_TextChanged(object sender, TextChangedEventArgs e) => Show();
+
+    private void Refresh_Click(object sender, RoutedEventArgs e) => Refresh();
+
+    /// <summary>Reads the networks and tries the host checks off the UI thread; a refresh overtaken by a later one is dropped.</summary>
+    private async void Refresh()
+    {
+        var settings = State.Config.NetworkInterfaces.ToList();
+        var refresh = ++_refresh;
+        var networks = await Task.Run(() => NetworkStatus.CurrentAsync(settings));
+        if (refresh == _refresh)
+        {
+            _networks = networks;
+            Show();
+        }
+    }
+
+    /// <summary>Shows the last read networks, filtered and sorted; only the rows that changed are touched.</summary>
+    private void Show()
+    {
+        var rows = _networks.Select(status => new NetworkRow(status, NetworkInterfaceSettings.Find(State.Config, status.Id)));
+        GridRows.Sync(List, _items, _sort.Apply(rows
+                .Where(row => ItemActions.Matches(Search.Text, row.Name, row.Kind, row.StatusText, row.Address, row.ConnectWith, row.Source)))
+            .ToList());
+
+        Count.Text = ItemActions.CountText(_items.Count, _networks.Count, "network", "networks");
+    }
+
+    private List<NetworkRow> Selected() => List.SelectedItems.OfType<NetworkRow>().ToList();
+
+    private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is NetworkRow row
+            && !LaunchItemsPage.IsInButton(e.OriginalSource as DependencyObject))
+        {
+            NetworkDetailsWindow.Show(State, row.Item);
+        }
+    }
+
+    private void Favorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: NetworkRow row })
+        {
+            NetworkInterfaceSettings.SetFavorite(State.Config, row.Status, !row.Favorite);
+            State.Save();
+        }
+    }
+
+    private void Connect_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected();
+        if (selected.Count == 0)
+        {
+            State.LogMessage("No network selected.");
+            return;
+        }
+
+        foreach (var row in selected)
+        {
+            NetworkStatus.Connect(State, row.Status, row.Settings?.Connect);
+        }
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected();
+        if (selected.Count == 0)
+        {
+            State.LogMessage("No network selected.");
+            return;
+        }
+
+        foreach (var row in selected)
+        {
+            NetworkDetailsWindow.Show(State, row.Item);
+        }
+    }
+
+    private async void AddHostCheck_Click(object sender, RoutedEventArgs e) => await HostCheckDialog.AddAsync(XamlRoot);
+
+    /// <summary>
+    /// Deletes the selected host checks, and forgets the settings of the other selected networks (an
+    /// adapter that is not there then leaves the list). What needed them no longer needs a network.
+    /// </summary>
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected().Where(row => row.Settings is not null).ToList();
+        if (selected.Count == 0)
+        {
+            State.LogMessage("None of the selected networks has anything to delete: no host check, and no settings of the launcher.");
+            return;
+        }
+
+        var hostChecks = selected.Count(row => row.Settings!.IsHostCheck);
+        var others = selected.Count - hostChecks;
+        var parts = new List<string>();
+        if (hostChecks > 0)
+        {
+            parts.Add($"delete {hostChecks} host check{(hostChecks == 1 ? "" : "s")}");
+        }
+
+        if (others > 0)
+        {
+            parts.Add($"forget the name, pin and Connect with of {others} network{(others == 1 ? "" : "s")}");
+        }
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Delete?",
+            Content = new TextBlock
+            {
+                Text = $"This will {string.Join(" and ", parts)}. Sessions, hosts and workspaces that need {(selected.Count == 1 ? "it" : "them")} will no longer need a network.",
+                TextWrapping = TextWrapping.Wrap
+            },
+            PrimaryButtonText = "Delete",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        foreach (var row in selected)
+        {
+            State.Config.NetworkInterfaces.Remove(row.Settings!);
+            NetworkRequirements.Forget(State.Config, row.Status.Id);
+        }
+
+        State.Save();
+        State.LogMessage($"Deleted the settings of {string.Join(", ", selected.Select(row => row.Name))}.");
+    }
+}

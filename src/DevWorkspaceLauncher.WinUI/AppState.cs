@@ -236,12 +236,33 @@ public sealed class AppState
 
     // -------------------------------------------------------------- activities
 
-    public Task RunActivityAsync(Activity activity) =>
-        RunBusyAsync(async () =>
+    /// <summary>Runs the activity, after asking about the networks its connects and opens need (<see cref="NetworkGate"/>).</summary>
+    public async Task RunActivityAsync(Activity activity)
+    {
+        if (!await NetworkGate.CheckAsync(this, NetworkRequirements.ForActivity(Config, activity)))
         {
-            await ActivityRunner.RunAsync(activity, Config, LogMessage, ConnectRdp);
+            return;
+        }
+
+        await RunBusyAsync(async () =>
+        {
+            await ActivityRunner.RunAsync(activity, Config, LogMessage, session => RdpConnectWindow.Connect(this, session));
             RaiseWorkspacesChanged();
         });
+    }
+
+    // ---------------------------------------------------------------- networks
+
+    /// <summary>
+    /// Asks about the networks the workspaces need that are not there; true to go ahead. Open ones are
+    /// left out: focusing a window needs no network.
+    /// </summary>
+    public Task<bool> CheckWorkspaceNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces) =>
+        NetworkGate.CheckAsync(this, workspaces
+            .Select(workspace => (workspace.Name, Network: NetworkRequirements.ForWorkspace(Config, workspace.Uri)))
+            .Where(need => need.Network is not null)
+            .Select(need => new NetworkNeed(need.Name, need.Network!))
+            .ToList());
 
     // ------------------------------------------------------------ RDP sessions
 
@@ -249,7 +270,23 @@ public sealed class AppState
     /// Starts mstsc for a saved session, with a window that shows the connection until it is made, or
     /// why it failed. The clean-up runs on after it, while this app lives.
     /// </summary>
-    public void ConnectRdp(RdpSession session) => RdpConnectWindow.Connect(this, session);
+    public void ConnectRdp(RdpSession session) => ConnectRdp([session]);
+
+    /// <summary>Connects the sessions, after asking about the networks they need (one question per network).</summary>
+    public async void ConnectRdp(IReadOnlyList<RdpSession> sessions)
+    {
+        var needs = sessions.Where(session => session.Network is not null)
+            .Select(session => new NetworkNeed(session.Name, session.Network!)).ToList();
+        if (!await NetworkGate.CheckAsync(this, needs))
+        {
+            return;
+        }
+
+        foreach (var session in sessions)
+        {
+            RdpConnectWindow.Connect(this, session);
+        }
+    }
 
     // --------------------------------------------------------------- SSH hosts
 
@@ -316,7 +353,23 @@ public sealed class AppState
         }
     }
 
-    public void ConnectSsh(SshHost host) => _ = SshLauncher.ConnectAsync(host.Alias, Config.SshClient, LogMessage);
+    public void ConnectSsh(SshHost host) => ConnectSsh([host]);
+
+    /// <summary>Connects to the hosts, after asking about the networks they need (one question per network).</summary>
+    public async void ConnectSsh(IReadOnlyList<SshHost> hosts)
+    {
+        var needs = hosts.Where(host => host.Network is not null)
+            .Select(host => new NetworkNeed(host.Alias, host.Network!)).ToList();
+        if (!await NetworkGate.CheckAsync(this, needs))
+        {
+            return;
+        }
+
+        foreach (var host in hosts)
+        {
+            await SshLauncher.ConnectAsync(host.Alias, Config.SshClient, LogMessage);
+        }
+    }
 
     /// <summary>
     /// Turns app profiles and workspace sessions into activities, once: after a copy of the file is

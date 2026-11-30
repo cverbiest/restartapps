@@ -12,6 +12,13 @@ public sealed class RdpSessionItem(RdpSession session) : GridRow<RdpSessionItem>
     public string SizeText => Session.SizeText;
     public string Credential => Session.Credential ?? string.Empty;
 
+    /// <summary>The network it needs, by name; empty for none.</summary>
+    public string Network => NetworkMenu.Text(Session.Network);
+
+    public string NetworkTooltip => Network.Length == 0
+        ? "Needs no particular network. Use Network on the toolbar to set one."
+        : $"Needs {Network}: launching it while that is not there offers to connect it first.";
+
     public string FavoriteGlyph => LaunchItem.PinGlyph(Session.Favorite);
 
     public Microsoft.UI.Xaml.Media.Brush FavoriteBrush => LaunchItem.PinBrush(Session.Favorite);

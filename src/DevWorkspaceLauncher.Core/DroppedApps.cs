@@ -1,8 +1,31 @@
 namespace DevWorkspaceLauncher;
 
-/// <summary>Turns executables and shortcuts dropped on the window into application actions.</summary>
+/// <summary>Turns executables, shortcuts and PowerShell scripts dropped on the window into application actions.</summary>
 public static class DroppedApps
 {
+    /// <summary>
+    /// The command line that runs a PowerShell script: with PowerShell 7 (<c>pwsh</c>) when it is
+    /// installed, else Windows PowerShell; no profile, and not blocked by the execution policy.
+    /// </summary>
+    public static string ScriptCommandline(string path, bool pwshInstalled) =>
+        $"{(pwshInstalled ? "pwsh.exe" : "powershell.exe")} -NoProfile -ExecutionPolicy Bypass -File \"{path}\"";
+
+    /// <summary>Whether <c>pwsh.exe</c> is on the PATH.</summary>
+    public static bool IsPwshInstalled() =>
+        (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(folder =>
+            {
+                try
+                {
+                    return File.Exists(Path.Combine(Environment.ExpandEnvironmentVariables(folder), "pwsh.exe"));
+                }
+                catch (ArgumentException)
+                {
+                    return false;
+                }
+            });
+
     /// <summary>
     /// Appends an entry per dropped file to <paramref name="config"/>, skipping folders, missing files and
     /// names already present. Returns the added entries; the caller saves.
@@ -51,6 +74,19 @@ public static class DroppedApps
 
         var name = Path.GetFileNameWithoutExtension(path);
         var commandline = $"\"{path}\"";
+
+        if (string.Equals(Path.GetExtension(path), ".ps1", StringComparison.OrdinalIgnoreCase))
+        {
+            // A script runs and ends; there is nothing to stop, and pwsh's process is any other script's too.
+            return new ApplicationAction
+            {
+                Name = name,
+                Commandline = ScriptCommandline(path, IsPwshInstalled()),
+                Kill = false,
+                Restart = true,
+                StopMethod = StopMethod.None
+            };
+        }
 
         if (string.Equals(Path.GetExtension(path), ".lnk", StringComparison.OrdinalIgnoreCase))
         {

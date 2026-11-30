@@ -14,8 +14,12 @@ public sealed partial class StartPage : Page
     // An ObservableCollection, so the GridView can reorder it by drag and drop.
     private readonly ObservableCollection<LaunchItem> _tiles = [];
 
-    private bool _showHidden;
+    /// <summary>How often the host checks are tried again: adding or removing a route raises no event.</summary>
+    private static readonly TimeSpan HostCheckInterval = TimeSpan.FromSeconds(15);
+
     private string? _networksSignature;
+    private int _networksRefresh;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _hostCheckTimer;
 
     private static AppState State => App.State;
 
@@ -29,6 +33,16 @@ public sealed partial class StartPage : Page
     {
         State.ConfigurationChanged += State_Changed;
         NetworkStatus.Changed += Network_Changed;
+        _hostCheckTimer = DispatcherQueue.CreateTimer();
+        _hostCheckTimer.Interval = HostCheckInterval;
+        _hostCheckTimer.Tick += (_, _) =>
+        {
+            if (State.Config.NetworkInterfaces.Any(settings => settings.IsHostCheck))
+            {
+                RefreshNetworks();
+            }
+        };
+        _hostCheckTimer.Start();
         Refresh();
         RefreshNetworks();
     }
@@ -37,6 +51,8 @@ public sealed partial class StartPage : Page
     {
         State.ConfigurationChanged -= State_Changed;
         NetworkStatus.Changed -= Network_Changed;
+        _hostCheckTimer?.Stop();
+        _hostCheckTimer = null;
     }
 
     private void State_Changed(object? sender, EventArgs e)
@@ -57,13 +73,22 @@ public sealed partial class StartPage : Page
         RefreshNetworks();
     }
 
-    /// <summary>Reads the interfaces off the UI thread, then shows them; unchanged ones are left alone.</summary>
+    /// <summary>
+    /// Reads the interfaces and tries the host checks off the UI thread, then shows them; unchanged ones
+    /// are left alone. A refresh that finishes after a later one is dropped.
+    /// </summary>
     private async void RefreshNetworks()
     {
         var settings = State.Config.NetworkInterfaces.ToList();
-        var interfaces = await Task.Run(() => NetworkStatus.Current(settings));
+        var refresh = ++_networksRefresh;
+        var interfaces = await Task.Run(() => NetworkStatus.CurrentAsync(settings));
+        if (refresh != _networksRefresh)
+        {
+            return;
+        }
+
         var all = interfaces.Select(status => new NetworkItem(status, NetworkInterfaceSettings.Find(State.Config, status.Id))).ToList();
-        var shown = all.Where(item => _showHidden || item.Settings?.Hidden != true).ToList();
+        var shown = all.Where(item => NetworkInterfaceSettings.IsOnStartPage(item.Status, item.Settings)).ToList();
 
         var signature = string.Join("\n", shown.Select(item => item.Signature));
         if (signature != _networksSignature)
@@ -72,17 +97,12 @@ public sealed partial class StartPage : Page
             Networks.ItemsSource = shown;
         }
 
-        NoNetwork.Visibility = all.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        var hidden = all.Count(item => item.Settings?.Hidden == true);
-        ShowHidden.Visibility = hidden > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ShowHidden.Content = _showHidden ? "Leave out hidden interfaces" : $"Show {hidden} hidden interface{(hidden == 1 ? "" : "s")}";
+        NoNetwork.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        AllNetworks.Content = $"All networks ({all.Count})...";
     }
 
-    private void ShowHidden_Click(object sender, RoutedEventArgs e)
-    {
-        _showHidden = !_showHidden;
-        RefreshNetworks();
-    }
+    /// <summary>The Networks tab lists them all, connected or not, pinned or hidden.</summary>
+    private void AllNetworks_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.ShowNetworks();
 
     private void NetworkCopy_Click(object sender, RoutedEventArgs e)
     {

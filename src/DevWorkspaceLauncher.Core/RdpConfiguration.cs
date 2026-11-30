@@ -170,6 +170,10 @@ public sealed class RdpSession : RdpSettings, IFavorite
 {
     public required string Name { get; set; }
 
+    /// <summary>The network it needs, by id; see <see cref="NetworkRequirements"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Network { get; set; }
+
     /// <summary>Shown on the start page and in the tray menu.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Favorite { get; set; }
