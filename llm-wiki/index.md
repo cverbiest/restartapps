@@ -1,15 +1,15 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 70 pages, updated 2026-11-26.
+A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with the overview), updated 2026-11-30.
 
 ## Overview
-- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-11-26
+- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-11-30
 
 ## Decisions
 - [[activities-are-the-only-group]]: profiles and sessions became activities · permanent · 2026-10-27
 - [[apps-renamed-to-actions]]: apps become actions, plus built-in actions · permanent · 2026-11-03
 - [[configuration-belongs-to-one-pc]]: config stays on one PC; monitors change · permanent · 2026-10-31
-- [[consistent-ux-across-tabs]]: every grid works the same · permanent · 2026-10-27
+- [[consistent-ux-across-tabs]]: every grid works the same; search every column, header filters · permanent · 2026-10-27
 - [[core-holds-the-behaviour]]: UI-free Core, thin front ends · permanent · 2026-10-25
 - [[import-rdp-plus-favorites-from-a-listing]]: one-time import via a local decrypted listing · permanent · 2026-10-26
 - [[mstsc-state-is-not-trusted]]: explicit .rdp files, never mstsc's saved state · permanent · 2026-10-13
@@ -37,7 +37,8 @@ A catalog of every wiki page. Claude updates it on every ingest. 70 pages, updat
 - [[stopping-browser-pwas]]: WM_CLOSE by window AUMID · 3 attempts
 - [[keeping-the-rdp-plus-export-script-out-of-git]]: git-ignored, but still in pushed history · 3 attempts · partly resolved
 - [[navigationview-invoke-bounce]]: de-dup, no IsEnabled toggling · 3 attempts
-- [[network-changes-windows-does-not-report]]: events + Refresh/F5 + polling · 3 attempts · partly resolved
+- [[network-changes-windows-does-not-report]]: events + Refresh/F5 + polling + background logger · 4 attempts · partly resolved
+- [[column-filters-in-the-header-row]]: toolbar drop-downs, XAML funnels, generic funnel placed on Loaded · 3 attempts
 - [[detecting-a-failed-rdp-connection]]: watch mstsc's windows · 2 attempts
 - [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
 - [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
@@ -48,12 +49,15 @@ A catalog of every wiki page. Claude updates it on every ingest. 70 pages, updat
 - [[vscode-exits-when-launched-from-vscode]]: drop ELECTRON_RUN_AS_NODE · 1 attempt
 
 ## Features
-- [[actions]]: applications, scripts, built-ins; start/stop/restart · done (scripts and run-as-admin uncommitted)
+- [[actions]]: applications, scripts, built-ins; start/stop/restart, run as admin · done
 - [[activities]]: one click for a set of items · done
 - [[browser-integration]]: Brave profiles, URLs as actions · planned
 - [[configuration-live-reload]]: edits to the config file show up live · done
-- [[host-checks]]: chips green while a host answers · partial (uncommitted)
-- [[network-status]]: network chips, details, Connect · done
+- [[grid-search-and-filters]]: search every column, funnel filters on headers · done
+- [[host-checks]]: chips green while a host answers · done
+- [[network-requirements]]: items need a network; ask before launching without it · done
+- [[network-status]]: chips, Networks tab, details, Connect, connection log · done
+- [[output-capture]]: an app's output in the log or a live window, elevated too · done
 - [[rdp-sessions]]: RDP+ replacement, CLI, connect window · done
 - [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect · done
 - [[start-at-logon]]: Run key, tray only by default · done
@@ -88,3 +92,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 70 pages, updat
 - [[project-memory-and-dev-docs]]: docs/memory, docs/development, README (partly) · ingested 2026-11-26
 - [[uncommitted-work-2026-11-26]]: host checks, script actions, run as admin · ingested 2026-11-26
 - [[commit-c237dae-fictional-names]]: employer-specific names replaced with fictional ones · ingested 2026-11-28
+- [[commits-d6fecd6-to-61e4e91]]: networks, network logging, grid filters, wiki · ingested 2026-11-30

@@ -24,3 +24,11 @@ watermark: c237dae
 - created: [[commit-c237dae-fictional-names]], [[no-employer-specific-names]]
 - updated: [[overview]] (open question 5, sources), [[secret-scan-before-claude-commits]] (link), index
 - notes: text-only commit; real names remain in earlier pushed commits (open question)
+
+## [2026-11-30] ingest | commits d6fecd6..61e4e91
+watermark: 61e4e91
+- created: [[commits-d6fecd6-to-61e4e91]], [[network-requirements]], [[output-capture]], [[grid-search-and-filters]], [[column-filters-in-the-header-row]]
+- updated: [[host-checks]] (done), [[network-status]], [[actions]], [[consistent-ux-across-tabs]], [[network-changes-windows-does-not-report]] (4 attempts), [[rdp-sessions]], [[ssh-hosts]], [[vscode-workspaces]], [[uncommitted-work-2026-11-26]] (landed), [[overview]], index
+- read: the 4 commit messages and stats; NetworkRequirements, NetworkPromptWindow, CapturedOutput, OutputWindow, NetworkChanges, NetworkLogger, ColumnFilters
+- notes: [[column-filters-in-the-header-row]] draws on the Claude Code session of 2026-11-29 that wrote the change (summarized; the intermediate attempts were never committed)
+- notes: index page count corrected to the files on disk (it said 70; there were 73)

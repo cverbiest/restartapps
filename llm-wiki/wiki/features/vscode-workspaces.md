@@ -2,9 +2,9 @@
 type: feature
 title: VS Code workspaces
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 status: done
-sources: [eb15447, b9d7856, ff85244, 96d7ee3, 8d7d829, docs/superpowers/specs/2026-08-26-vscode-workspace-launcher-design.md]
+sources: [d6fecd6, 10a3136, eb15447, b9d7856, ff85244, 96d7ee3, 8d7d829, docs/superpowers/specs/2026-08-26-vscode-workspace-launcher-design.md]
 tags: [vscode]
 ---
 
@@ -18,6 +18,10 @@ tags: [vscode]
 - Open or Close the selected rows. Close posts `WM_CLOSE`, never kills, and only when exactly one
   window matches. An optional `WindowTitle` wildcard resolves ambiguity.
 - Pin workspaces and put them in [[activities]].
+- A workspace can need a network (Network on the toolbar, a Network column); launching it without
+  that network asks first; on an SSH host it needs the host's network unless it
+  names its own ([[network-requirements]]). The grid has column filters
+  ([[grid-search-and-filters]]). (`d6fecd6`, `10a3136`)
 
 ## How it works
 - Discovery reads `%APPDATA%\Code\User\workspaceStorage\<id>\workspace.json`, and open state comes from
@@ -44,3 +48,4 @@ tags: [vscode]
 - `eb15447`, `b9d7856`, `ff85244`, `96d7ee3`, `8d7d829`, `0c2b155`
 - `docs/superpowers/specs/2026-08-26-vscode-workspace-launcher-design.md`
 - `docs/superpowers/plans/2026-08-27-vscode-workspace-launcher.md`
+- `d6fecd6`, `10a3136`

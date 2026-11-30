@@ -2,7 +2,7 @@
 type: source
 title: Uncommitted work as of 2026-11-26
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 sources: [git diff (working tree)]
 tags: [uncommitted]
 ---
@@ -22,6 +22,9 @@ The working tree held changes on top of `cd0a0e7`, waiting for the user's review
 
 These are recorded as work in progress. The next ingest should confirm them against the commit that
 lands them.
+
+**Landed 2026-11-29 in `d6fecd6`**, together with the Networks tab, network requirements and output
+capture ([[commits-d6fecd6-to-61e4e91]]).
 
 ## Sources
 - `git status`, `git diff` in the repo, 2026-11-26

@@ -2,9 +2,9 @@
 type: feature
 title: RDP sessions
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 status: done
-sources: [e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
+sources: [d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
 tags: [rdp]
 ---
 
@@ -29,6 +29,9 @@ command line.
   ([[detecting-a-failed-rdp-connection]]).
 - Windows key combinations always go to the session (`keyboardhook:i:1`, `ba273da`). The clipboard is
   shared by default.
+- A session can need a network (Network on the toolbar, a Network column); launching it without
+  that network asks first ([[network-requirements]]). The grid has column filters
+  ([[grid-search-and-filters]]). (`d6fecd6`, `10a3136`)
 
 ## How it works
 See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-state-is-not-trusted]],
@@ -53,3 +56,4 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`
+- `d6fecd6`, `10a3136`

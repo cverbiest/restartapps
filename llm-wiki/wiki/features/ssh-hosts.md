@@ -2,9 +2,9 @@
 type: feature
 title: SSH hosts
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 status: done
-sources: [f04c088, f812e3b, docs/superpowers/specs/2026-10-29-ssh-hosts-design.md]
+sources: [d6fecd6, 10a3136, f04c088, f812e3b, docs/superpowers/specs/2026-10-29-ssh-hosts-design.md]
 tags: [ssh]
 ---
 
@@ -19,6 +19,9 @@ tags: [ssh]
   them.
 - Connect opens a tab in the host's `SSH:<alias>` domain in the running WezTerm, or runs `ssh` in
   Windows Terminal. The choice is in Settings.
+- A host can need a network (Network on the toolbar, a Network column); launching it without
+  that network asks first ([[network-requirements]]). The grid has column filters
+  ([[grid-search-and-filters]]). (`d6fecd6`, `10a3136`)
 
 ## How it works
 - `~/.ssh/config` is the only list ([[ssh-config-is-the-one-list]]). The parser keeps the file as
@@ -37,3 +40,4 @@ tags: [ssh]
 ## Sources
 - `f04c088`, `f812e3b`
 - `docs/superpowers/specs/2026-10-29-ssh-hosts-design.md`
+- `d6fecd6`, `10a3136`
