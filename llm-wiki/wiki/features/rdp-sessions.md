@@ -1,0 +1,55 @@
+---
+type: feature
+title: RDP sessions
+created: 2026-11-26
+updated: 2026-11-26
+status: done
+sources: [e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
+tags: [rdp]
+---
+
+# RDP sessions
+
+The feature meant to **replace [[remote-desktop-plus]]** (unmaintained since 2018) for daily use:
+connect to a named server, at a known window size, logged in automatically, with one click or one
+command line.
+
+## What the user can do
+- RDP sessions tab: list, Connect, Add, Edit, Delete, pin, add to activity. A **Credentials** button
+  opens Credential Manager. The editor's Credential field is a dropdown of the `DevLauncher_*`
+  credentials, showing each one's username.
+- **Import RDP+** favorites ([[import-rdp-plus-favorites-from-a-listing]]).
+- Size presets: built-in `fit68` (68% of the working area, zoom 150%) and `full`, or your own
+  `RdpSizes`. Display modes: full screen, max, fit, absolute; target monitor; zoom.
+- Command line: `DevWorkspaceLauncher.WinUI.exe rdp <switches>` runs without a window and exits with
+  RDP+-style codes (0, 1, 2, 30, 87). Switches: `/session`, `/v`, `/cred` (or `/i`), `/u`, `/domain`,
+  `/size`, `/f`, `/max`, `/fit`, `/w /h`, `/mon`, `/zoom`, `/admin`, `/o`, `/title`, `/drives`,
+  `/wait`, and a base `.rdp` file.
+- A connect window shows progress and, on failure, why, with Retry, Close and a quick fix
+  ([[detecting-a-failed-rdp-connection]]).
+- Windows key combinations always go to the session (`keyboardhook:i:1`, `ba273da`). The clipboard is
+  shared by default.
+
+## How it works
+See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-state-is-not-trusted]],
+[[sign-generated-rdp-files]], [[rdp-winui-only-for-now]].
+
+## Still open
+- Choose a size preset by which monitors are connected (partial: presets and `Monitor` exist).
+- Set up the signing certificate from the app.
+- The tray's "active-session switching" mentioned in [[tray-is-the-daily-ui]] has no todo item yet.
+
+## History
+- 2026-10-13: brainstorming, plan in a Claude Docs document ("RDP Launcher – Feature Plan (RDP+
+  parity)", phases 0–6).
+- 2026-10-26: first slice (`e59e4c8`), Credentials button (`2082db0`), RDP+ import, `/title` and
+  `/drives`.
+- 2026-10-27: in activities and favorites (`8d7d829`).
+- 2026-11-03: connect window (`95b8b51`).
+- 2026-11-11: signed `.rdp` files (`43efc06`).
+- 2026-11-21: `keyboardhook` (`ba273da`). 2026-11-22: file named after the connection (`0ca8ac5`).
+
+## Sources
+- `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
+- `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
+- `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`

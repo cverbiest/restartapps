@@ -1,0 +1,90 @@
+# Index
+
+A catalog of every wiki page. Claude updates it on every ingest. 70 pages, updated 2026-11-26.
+
+## Overview
+- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-11-26
+
+## Decisions
+- [[activities-are-the-only-group]]: profiles and sessions became activities · permanent · 2026-10-27
+- [[apps-renamed-to-actions]]: apps become actions, plus built-in actions · permanent · 2026-11-03
+- [[configuration-belongs-to-one-pc]]: config stays on one PC; monitors change · permanent · 2026-10-31
+- [[consistent-ux-across-tabs]]: every grid works the same · permanent · 2026-10-27
+- [[core-holds-the-behaviour]]: UI-free Core, thin front ends · permanent · 2026-10-25
+- [[import-rdp-plus-favorites-from-a-listing]]: one-time import via a local decrypted listing · permanent · 2026-10-26
+- [[mstsc-state-is-not-trusted]]: explicit .rdp files, never mstsc's saved state · permanent · 2026-10-13
+- [[no-commit-before-feedback]]: review first; publish before asking (working agreement) · permanent · 2026-10-26
+- [[no-employer-specific-names]]: placeholders and fictional names (Contoso), never real ones · permanent · 2026-11-28
+- [[no-import-from-rdp-plus]]: no RDP+ import · **superseded** · 2026-10-13
+- [[project-memory-lives-in-the-repo]]: memory and todo in git; per-PC steps not · permanent · 2026-10-26
+- [[rdp-credentials-by-reference]]: Credential Manager by name, temporary TERMSRV · permanent · 2026-10-13
+- [[rdp-winui-only-for-now]]: RDP tab in WinUI only · **temporary** · 2026-10-26
+- [[rename-to-developer-workspace-launcher]]: new name, one `AppIdentity` · permanent · 2026-10-25
+- [[secret-scan-before-claude-commits]]: TruffleHog hook blocks Claude's commits on findings · permanent · 2026-10-30
+- [[shared-configuration-in-appdata]]: one config in %APPDATA%, portable override, migrations · permanent · 2026-10-25
+- [[sign-generated-rdp-files]]: rdpsign with a trusted certificate · permanent · 2026-11-11
+- [[ssh-config-is-the-one-list]]: ~/.ssh/config is the source of truth · permanent · 2026-10-29
+- [[tray-is-the-daily-ui]]: the tray first; RDP plan phase order is suspect · permanent · 2026-10-26
+- [[two-front-ends-trial]]: WinForms and WinUI side by side until one wins · **temporary** · 2026-10-25
+- [[vscode-open-state-from-the-storage-lock]]: lock probe on state.vscdb · permanent · 2026-08-26
+- [[wezterm-is-the-default-ssh-client]]: WezTerm SSH domains, WT as an option · permanent · 2026-10-29
+- [[window-positions-restored-by-hand]]: manual restore · **revisit** · 2026-11-26
+- [[winforms-left-behind-for-now]]: WinForms doesn't see activities' predecessors · **temporary** · 2026-10-27
+
+## Solutions
+- [[opening-a-tab-in-the-running-wezterm]]: explicit WEZTERM_UNIX_SOCKET · 4 attempts
+- [[detecting-open-vscode-workspaces]]: workspace.json + lock probe · 4 attempts
+- [[stopping-browser-pwas]]: WM_CLOSE by window AUMID · 3 attempts
+- [[keeping-the-rdp-plus-export-script-out-of-git]]: git-ignored, but still in pushed history · 3 attempts · partly resolved
+- [[navigationview-invoke-bounce]]: de-dup, no IsEnabled toggling · 3 attempts
+- [[network-changes-windows-does-not-report]]: events + Refresh/F5 + polling · 3 attempts · partly resolved
+- [[detecting-a-failed-rdp-connection]]: watch mstsc's windows · 2 attempts
+- [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
+- [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
+- [[rdp-window-title-shows-a-guid]]: /title, then file named after the connection · 2 attempts
+- [[mstsc-unknown-connection-warning]]: sign the .rdp files · 1 attempt
+- [[published-winui-app-crashes-at-startup]]: copy the .pri on publish · 1 attempt
+- [[slimming-the-winui-publish]]: no metapackage, fewer languages, single-file · 1 attempt
+- [[vscode-exits-when-launched-from-vscode]]: drop ELECTRON_RUN_AS_NODE · 1 attempt
+
+## Features
+- [[actions]]: applications, scripts, built-ins; start/stop/restart · done (scripts and run-as-admin uncommitted)
+- [[activities]]: one click for a set of items · done
+- [[browser-integration]]: Brave profiles, URLs as actions · planned
+- [[configuration-live-reload]]: edits to the config file show up live · done
+- [[host-checks]]: chips green while a host answers · partial (uncommitted)
+- [[network-status]]: network chips, details, Connect · done
+- [[rdp-sessions]]: RDP+ replacement, CLI, connect window · done
+- [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect · done
+- [[start-at-logon]]: Run key, tray only by default · done
+- [[start-page-and-favorites]]: pins, tiles, ordering · done
+- [[tray]]: orange rocket, favorites menu, single instance · done
+- [[vscode-workspaces]]: recent workspaces, open state, launch/focus · done
+- [[window-positions-per-monitor-setup]]: record/restore per monitor setup · done (untested on laptop)
+
+## Components
+- [[app-controller]]: is it running, start, stop, elevate
+- [[configuration-store]]: file contents, location, migrations, safety
+- [[core-library]]: the UI-free library and its types
+- [[rdp-launcher]]: the RDP launch pipeline step by step
+- [[restartapps-ps1-prototype]]: the January 2026 PowerShell v1
+- [[winforms-app]]: the Krypton app, now behind
+- [[winui-app]]: the daily app; structure, build, lessons
+
+## Concepts
+- [[credential-manager-termsrv]]: generic vs TERMSRV/ credentials
+- [[launch-item]]: the kinds of things the launcher starts
+- [[monitor-setup]]: docks, monitors, how a setup is keyed
+- [[mstsc]]: the Remote Desktop client's quirks
+- [[pwa-aumid]]: identifying PWA windows
+- [[remote-desktop-plus]]: what is being replaced
+- [[todo-list]]: the user's list and its open items
+- [[wezterm]]: SSH domains and sockets
+- [[windows-app-sdk]]: WinUI 3 and its pitfalls
+
+## Sources
+- [[git-history-16b301f-to-cd0a0e7]]: 53 commits in 5 phases · ingested 2026-11-26
+- [[specs-and-plans]]: 4 specs, 2 plans, todo.md · ingested 2026-11-26
+- [[project-memory-and-dev-docs]]: docs/memory, docs/development, README (partly) · ingested 2026-11-26
+- [[uncommitted-work-2026-11-26]]: host checks, script actions, run as admin · ingested 2026-11-26
+- [[commit-c237dae-fictional-names]]: employer-specific names replaced with fictional ones · ingested 2026-11-28

@@ -20,3 +20,18 @@ the machine this is developed on: the fictional company Contoso (`contoso.local`
 `contoso-vpn`. That covers the employer's name, internal host names, domains, IP addresses, network
 and VPN names, share paths, user names, colleagues and customers. The `LICENSE` copyright line is
 the author's, not an example, and stays.
+
+## Project wiki
+
+`llm-wiki/` is an LLM-maintained wiki about this project: decisions (with permanent/temporary
+status), hard-won solutions (what was tried and failed), features, components and concepts.
+Its catalog is `llm-wiki/index.md`.
+
+- Before changing a feature or its design, read `llm-wiki/index.md` and the related pages under
+  `llm-wiki/wiki/decisions/` and `wiki/features/`. Don't undo a decision marked permanent without
+  asking; for a temporary one, check whether its end trigger has happened.
+- Before debugging, check `llm-wiki/wiki/solutions/` for the same area: don't retry an approach
+  that is already recorded as failed.
+- During normal coding work, don't edit the wiki. After a change is committed, suggest
+  "update the wiki" so it gets ingested by the wiki's own workflow (`llm-wiki/CLAUDE.md`).
+- The wiki can lag behind the code. When they disagree, the code wins; mention the difference.
