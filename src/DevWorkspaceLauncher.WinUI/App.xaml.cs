@@ -59,6 +59,7 @@ public partial class App : Application
         // Here, on the UI thread, so the configuration watcher reports back on it.
         State.Initialize();
         OutputFollower.Attach(State, dispatcher);
+        NetworkLogger.Attach(State, dispatcher);
 
         _window = new MainWindow();
         WindowMessageHook.Attach(_window, OnWindowMessage);
