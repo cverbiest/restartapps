@@ -10,7 +10,7 @@
         <TextBlock Text="Configuration file" Style="{StaticResource BodyStrongTextBlockStyle}" />
         <TextBlock x:Name="ConfigPath" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
         <TextBlock
-            Text="Shared with the WinForms app. Activities, sessions and profiles are edited here; saving the file reloads both apps."
+            Text="Everything the tabs edit is kept in this file; settings no tab edits can be changed in it directly. Saving the file reloads the launcher. The older WinForms app reads the same file."
             TextWrapping="Wrap"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <StackPanel Orientation="Horizontal" Spacing="8">

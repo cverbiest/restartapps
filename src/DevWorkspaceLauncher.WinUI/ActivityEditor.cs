@@ -95,6 +95,9 @@ internal static class ActivityEditor
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary
         };
+        // A ContentDialog is at most 548 wide by default, about 500 for its content: too narrow for a
+        // row of kind, name, what it does and the remove button, which was cut off.
+        dialog.Resources["ContentDialogMaxWidth"] = 720.0;
 
         dialog.PrimaryButtonClick += (_, args) =>
         {

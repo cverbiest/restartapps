@@ -26,7 +26,8 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <!-- Wraps: a narrow window puts the last buttons on a second line. -->
+            <local:WrapPanel HorizontalAlignment="Left">
                 <Button Click="Run_Click" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Run the selected items.">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE768;" FontSize="14" />
@@ -60,10 +61,10 @@
                         <MenuFlyout x:Name="ActivityMenu" Placement="Bottom" />
                     </DropDownButton.Flyout>
                 </DropDownButton>
-            </StackPanel>
-            <TextBlock x:Name="Count" Grid.Column="1" VerticalAlignment="Center"
+            </local:WrapPanel>
+            <TextBlock x:Name="Count" Grid.Column="1" VerticalAlignment="Top" Margin="0,6,0,0"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <TextBox x:Name="Search" Grid.Column="2" Width="240" PlaceholderText="Search" TextChanged="Search_TextChanged" />
+            <TextBox x:Name="Search" Grid.Column="2" VerticalAlignment="Top" Width="240" PlaceholderText="Search" TextChanged="Search_TextChanged" />
         </Grid>
 
         <Grid Grid.Row="2"

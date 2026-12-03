@@ -105,11 +105,23 @@ public sealed partial class SettingsPage : Page
 
     private void Startup_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_showingStartup && Startup.SelectedIndex >= 0)
+        if (_showingStartup || Startup.SelectedIndex < 0)
         {
-            TrayMenu.SetStartup(StartupModes[Startup.SelectedIndex]);
-            ShowStartup();
+            return;
         }
+
+        // RadioButtons raises SelectionChanged again when it loads, after ShowStartup, with the mode
+        // that is already registered. Acting on that rewrote the Run key on every visit to Settings
+        // ("No longer starts with Windows"), and removed another copy's registration (shown as Off).
+        var exe = Environment.ProcessPath;
+        var chosen = StartupModes[Startup.SelectedIndex];
+        if (chosen == (exe is null ? StartupMode.Off : StartupRegistration.Mode(exe)))
+        {
+            return;
+        }
+
+        TrayMenu.SetStartup(chosen);
+        ShowStartup();
     }
 
     private void SshClient_SelectionChanged(object sender, SelectionChangedEventArgs e)

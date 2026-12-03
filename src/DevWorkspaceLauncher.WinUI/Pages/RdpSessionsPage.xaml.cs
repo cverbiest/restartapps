@@ -201,9 +201,21 @@ public sealed partial class RdpSessionsPage : Page
             IsEditable = true,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             PlaceholderText = "Empty: mstsc asks for the password",
-            ItemsSource = known.Select(item => item.Name).ToList(),
-            Text = session.Credential ?? string.Empty
+            ItemsSource = known.Select(item => item.Name).ToList()
         };
+        // Not Text in the initializer: an editable ComboBox without a selected item clears its text when
+        // it loads, so the box showed empty and OK then saved the session without its credential.
+        var currentCredential = session.Credential ?? string.Empty;
+        var listed = known.Select(item => item.Name)
+            .FirstOrDefault(item => string.Equals(item, currentCredential, StringComparison.OrdinalIgnoreCase));
+        if (listed is not null)
+        {
+            credential.SelectedItem = listed;
+        }
+        else
+        {
+            credential.Loaded += (_, _) => credential.Text = currentCredential;
+        }
         var credentialUser = new TextBlock
         {
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
@@ -223,7 +235,7 @@ public sealed partial class RdpSessionsPage : Page
 
         credential.SelectionChanged += (_, _) => ShowCredentialUser(credential.SelectedItem as string ?? credential.Text);
         credential.TextSubmitted += (_, args) => ShowCredentialUser(args.Text);
-        ShowCredentialUser(credential.Text);
+        ShowCredentialUser(currentCredential);
         var username = new TextBox
         {
             Header = "Username (optional, overrides the credential's)",
