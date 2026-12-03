@@ -1,18 +1,20 @@
 # Development guide
 
 How the Developer Workspace Launcher code is organised, and how to build, run and test it. The
-top-level [README](../../README.md) is the user guide; this folder is for whoever changes the code.
-Keep it current: a change that alters the layout, the build or a behaviour described here updates
-this folder in the same commit.
+[user guide](../user/README.md) is for the people using the app; this folder is for whoever changes
+the code. Keep it current: a change that alters the layout, the build or a behaviour described here
+updates this folder in the same commit. A change users can see also updates the user guide
+([how](../user/MAINTAINING.md)).
 
 ## Projects
 
 | Project | What it is |
 | --- | --- |
 | `src/DevWorkspaceLauncher.Core` | UI-free shared library (`net10.0-windows`): configuration, app and workspace operations, Win32 helpers. |
-| `src/DevWorkspaceLauncher.WinForms` | The WinForms app, themed with Krypton. |
-| `src/DevWorkspaceLauncher.WinUI` | The WinUI 3 app (Windows App SDK 2.5.1), unpackaged. A trial next to the WinForms app; both stay current. |
-| `tests/DevWorkspaceLauncher.Core.Tests` | xUnit tests for Core. |
+| `src/DevWorkspaceLauncher.WinUI` | The WinUI 3 app (Windows App SDK 2.5.1), unpackaged. The app in daily use, and the only one with activities, RDP, SSH, networks, the tray and the start page. |
+| `src/DevWorkspaceLauncher.WinForms` | The WinForms app, themed with Krypton. Behind for now: it still uses app profiles and workspace sessions, and gets no new features. |
+| `tests/DevWorkspaceLauncher.Core.Tests` | xUnit tests for Core, including `UserGuideSampleTests`, which keep the user guide's demo configuration loadable. |
+| `tools/docs` | Takes the user guide's screenshots in a clean Windows: a Hyper-V VM (`vm/`) or Windows Sandbox; see [MAINTAINING](../user/MAINTAINING.md). |
 
 `DevWorkspaceLauncher.slnx` at the root holds them all.
 
@@ -55,8 +57,10 @@ Output: `src\DevWorkspaceLauncher.WinUI\bin\Release\net10.0-windows10.0.26100.0\
 (`WindowsAppSDKSelfContained`), so it runs where that runtime is not installed; .NET itself is
 framework-dependent, as for the WinForms app. The project sets no `Platforms`, so solution and
 project builds share one output folder (`bin\<config>\<tfm>`); the runtime identifier pins x64.
-The publish folder is about 150 MB, most of it the Windows App SDK runtime and its resources
-(`RestartAgent.exe` in it belongs to the Windows App SDK).
+The publish folder is about 100 files and 91 MB, most of it the Windows App SDK runtime and its
+resources (`RestartAgent.exe` in it belongs to the Windows App SDK). The project leaves out the parts
+of the Windows App SDK the app does not use and keeps WinUI's strings only in the languages in
+`PublishXamlLanguages`. `-p:SingleFile=true` publishes one `.exe` instead, to `publish-single`.
 The project copies the app's own `DevWorkspaceLauncher.WinUI.pri` into the publish folder after
 publishing (target `CopyAppPriToPublishDir`): an unpackaged publish leaves it out, and without it
 the compiled XAML cannot load, so the published app dies at startup with 0xC000027B. Always start

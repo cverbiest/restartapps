@@ -1,0 +1,172 @@
+{
+  // A fictional configuration for Alex, a developer at Contoso, used for every screenshot in this
+  // guide. Nothing here is real: hosts, users and programs are made up. Copy parts of it into your own
+  // %APPDATA%\DevWorkspaceLauncher\devworkspacelauncher.json, or start the launcher with an empty file
+  // and build yours up in the app.
+  "Actions": [
+    {
+      "Kind": "Application",
+      "Name": "Contoso VPN client",
+      "Commandline": "\"%ProgramFiles%\\Contoso\\VPN Client\\vpnclient.exe\" /minimized",
+      "Restart": true,
+      "StopMethod": "Process"
+    },
+    {
+      "Kind": "Application",
+      "Name": "Teams",
+      "Commandline": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\ms-teams.exe",
+      "Restart": true,
+      "StopMethod": "Process",
+      "Favorite": true,
+      "FavoriteOrder": 4
+    },
+    {
+      "Kind": "Application",
+      "Name": "Outlook (web app)",
+      "Commandline": "\"C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\chrome_proxy.exe\" --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn",
+      "StopMethod": "Window",
+      "WindowAumid": "*_crx_faolngohbobgegn*"
+    },
+    {
+      "Kind": "Application",
+      "Name": "Docker Desktop",
+      "Commandline": "\"%ProgramFiles%\\Docker\\Docker\\Docker Desktop.exe\"",
+      "StopMethod": "None"
+    },
+    {
+      "Kind": "Application",
+      "Name": "Notepad",
+      "Commandline": "notepad.exe",
+      "Kill": false
+    },
+    {
+      "Kind": "Application",
+      "Name": "Add lab routes",
+      "Commandline": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\src\\scripts\\Add-LabRoutes.ps1\"",
+      "Kill": false,
+      "StopMethod": "None",
+      "RunAsAdministrator": true,
+      "Output": "Window"
+    },
+    {
+      "Kind": "Application",
+      "Name": "Old ticket tool",
+      "Commandline": "\"C:\\Tools\\TicketTool\\tickets.exe\"",
+      "Disabled": true
+    },
+    {
+      "Kind": "BuiltIn",
+      "BuiltIn": "MoveWindowsToMainDisplay",
+      "Name": "Move all windows to the main display",
+      "Favorite": true,
+      "FavoriteOrder": 5
+    },
+    {
+      "Kind": "BuiltIn",
+      "BuiltIn": "RestoreWindowPositions",
+      "Name": "Restore window positions"
+    }
+  ],
+  "Activities": [
+    {
+      "Name": "Start of day",
+      "Favorite": true,
+      "FavoriteOrder": 1,
+      "Actions": [
+        { "Name": "Contoso VPN client", "Action": "Start" },
+        { "Name": "Teams", "Action": "Start" },
+        { "Name": "Outlook (web app)", "Action": "Start" }
+      ],
+      "Workspaces": [
+        { "Uri": "file:///c%3A/src/contoso-portal", "Action": "Open" }
+      ]
+    },
+    {
+      "Name": "Docked at the office",
+      "Favorite": true,
+      "FavoriteOrder": 2,
+      "Actions": [
+        { "Name": "Teams", "Action": "Restart" },
+        { "Name": "Contoso VPN client", "Action": "Restart" },
+        { "Name": "Restore window positions", "Action": "Run" }
+      ]
+    },
+    {
+      "Name": "Release night",
+      "Actions": [
+        { "Name": "Add lab routes", "Action": "Start" }
+      ],
+      "Workspaces": [
+        { "Uri": "vscode-remote://ssh-remote%2Bbuild01/home/alex/src/inventory-api", "Action": "Open" }
+      ],
+      "RdpSessions": [ { "Name": "Build server" } ],
+      "SshHosts": [ { "Name": "build01" } ]
+    },
+    {
+      "Name": "Wind down",
+      "Favorite": true,
+      "FavoriteOrder": 3,
+      "Actions": [
+        { "Name": "Teams", "Action": "Stop" },
+        { "Name": "Outlook (web app)", "Action": "Stop" }
+      ],
+      "Workspaces": [
+        { "Uri": "file:///c%3A/src/contoso-portal", "Action": "Close" }
+      ]
+    }
+  ],
+  "Workspaces": [
+    { "Name": "contoso-portal", "Uri": "file:///c%3A/src/contoso-portal" },
+    { "Name": "inventory-api [SSH: build01]", "Uri": "vscode-remote://ssh-remote%2Bbuild01/home/alex/src/inventory-api" }
+  ],
+  "RdpSessions": [
+    {
+      "Name": "Build server",
+      "Host": "build01.contoso.local",
+      "Credential": "DevLauncher_contoso-admin",
+      "Size": "fit68",
+      "Network": "host:contoso-lab",
+      "Favorite": true,
+      "FavoriteOrder": 6
+    },
+    {
+      "Name": "Remote desktop host",
+      "Host": "rds01.contoso.local",
+      "Credential": "DevLauncher_contoso-alex",
+      "Size": "full",
+      "Monitor": 2,
+      "Network": "vpn:contoso-vpn"
+    },
+    {
+      "Name": "Customer demo",
+      "Host": "demo01.example.com:3390",
+      "Credential": "DevLauncher_demo",
+      "Size": "half"
+    }
+  ],
+  "RdpSizes": [
+    { "Name": "half", "Mode": "Fit", "Fit": 50 }
+  ],
+  "SshHosts": [
+    { "Alias": "build01", "Network": "host:contoso-lab", "Favorite": true, "FavoriteOrder": 7 }
+  ],
+  "NetworkInterfaces": [
+    {
+      "Id": "vpn:contoso-vpn",
+      "Name": "Contoso VPN",
+      "Kind": "Vpn",
+      "Interface": "contoso-vpn",
+      "Connect": "Contoso VPN client",
+      "Favorite": true
+    },
+    {
+      "Id": "host:contoso-lab",
+      "Name": "Contoso lab",
+      "Kind": "Host",
+      "Host": "build01.contoso.local:22",
+      "Connect": "Add lab routes",
+      "Favorite": true
+    }
+  ],
+  "SshClient": "WezTerm"
+}

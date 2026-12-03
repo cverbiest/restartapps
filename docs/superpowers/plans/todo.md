@@ -187,3 +187,19 @@ start with what's feasible
 * add "pin" as option to an URL
 * if possible, add option to focus on exising / open new
 * add dialog to pick from history / bookmarks
+# User documentation
+
+* User guide in `docs/user`, easy to update when features change, with a fictional sample
+  configuration, screenshots, and a screen recording where it adds value: **started** 2026-11-30
+  (a page per tab, Contoso demo data, screenshots taken in a clean Windows by
+  `tools/docs/Update-Screenshots.ps1`: Windows Sandbox would not start on this PC, so a Hyper-V
+  screenshot VM, `tools/docs/vm/New-CaptureVM.ps1`)
+* Tray menu picture (the sandbox capture cannot open the native tray menu yet)
+* Found while taking the screenshots, fixed: **done**
+  * Toolbars cut off their last buttons in a narrow window; they wrap to a second line now
+  * Edit activity dialog too narrow: the remove buttons were cut off
+  * Edit RDP session showed an empty Credential box, and OK then saved the session without it
+  * Opening Settings rewrote the start-at-logon entry ("No longer starts with Windows"), and removed
+    another copy's entry; the outdated "sessions and profiles" text in Settings replaced
+* Slim the top-level README down to an overview, now that the guide has its user content: **done**
+  (WinForms-only content moved to `docs/user/winforms-app.md`; `docs/development` brought up to date)

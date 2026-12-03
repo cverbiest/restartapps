@@ -1,0 +1,7 @@
+[
+  { "folder": "file:///c%3A/src/contoso-portal", "hoursAgo": 0, "open": true },
+  { "folder": "vscode-remote://ssh-remote%2Bbuild01/home/alex/src/inventory-api", "hoursAgo": 3, "open": true },
+  { "workspace": "file:///c%3A/src/contoso.code-workspace", "hoursAgo": 26 },
+  { "folder": "vscode-remote://wsl%2BUbuntu/home/alex/src/release-tools", "hoursAgo": 50 },
+  { "folder": "file:///c%3A/src/docs-site", "hoursAgo": 120 }
+]

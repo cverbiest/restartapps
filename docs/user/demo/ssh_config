@@ -1,0 +1,19 @@
+# A fictional ~/.ssh/config for the screenshots in this guide. Every name is made up.
+
+Host build01
+    HostName build01.contoso.local
+    User alex
+    IdentityFile ~/.ssh/id_ed25519
+
+Host dev-host-01
+    HostName dev-host-01.contoso.local
+    User alex
+    IdentityFile ~/.ssh/id_ed25519
+
+Host demo01
+    HostName demo01.example.com
+    User demo
+    Port 2222
+
+Host *.contoso.local
+    ForwardAgent no
