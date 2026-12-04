@@ -2,7 +2,7 @@
 type: decision
 title: No employer- or environment-specific names in the repo
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-03
 status: permanent
 decided: 2026-11-28
 sources: [c237dae, CLAUDE.md]
@@ -36,11 +36,15 @@ Permanent: stated as a standing rule in the root `CLAUDE.md`, with no end trigge
 - The wiki schema (`llm-wiki/CLAUDE.md`) has the same rule for wiki pages, and lint checks for it.
 - Real names from configs, commit messages or transcripts must be replaced when they are quoted.
 - Complements [[secret-scan-before-claude-commits]], which looks for credentials, not names.
+- The [[user-guide]] uses one fictional setup (Contoso, user `alex`) in `docs/user/demo/`, and its
+  screenshots are made only in a clean Windows, never on the developer's desktop
+  ([[screenshot-tooling]]), so images can't leak names either.
 
 ## History
 - 2026-11-28: decided; applied to the wiki, then to the repo in `c237dae`.
+- 2026-12-03: extended to images by the user guide's screenshot rule (`025e886`).
 
 ## Sources
-- `c237dae`
+- `c237dae`, `025e886`
 - `CLAUDE.md` (repo root), section "No employer- or environment-specific names"
 - [[commit-c237dae-fictional-names]]

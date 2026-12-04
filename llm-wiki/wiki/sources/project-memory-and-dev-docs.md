@@ -2,7 +2,7 @@
 type: source
 title: Project memory, developer docs and README
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 sources: [docs/memory/MEMORY.md, docs/development/README.md, docs/development/architecture.md, README.md, CLAUDE.md]
 tags: [memory, docs]
 ---
@@ -38,9 +38,17 @@ types, how WinUI wires Core, conventions, activities, RDP). They feed [[core-lib
 The docs' own rule is "a change that alters … a behaviour described here updates this folder in the
 same commit", so these are worth fixing in the repo.
 
+> [!note] Resolved 2026-12-03
+> `025e886` brought `docs/development/README.md` and `architecture.md` up to date; all four
+> contradictions above are gone, and the callouts on those pages are marked resolved.
+> `app-rename-expected.md`'s description still says "is being renamed".
+
 ## README.md (user guide, 482 lines)
 Only partly read: its outline, plus the "Stopping browser-hosted PWAs" section
 ([[stopping-browser-pwas]], [[pwa-aumid]]). A later ingest could read the configuration reference.
+
+Since `025e886` the README is a short overview; the user content is in the [[user-guide]]
+(`docs/user/`), and the WinForms part in `docs/user/winforms-app.md`.
 
 ## Sources
 - `docs/memory/*.md`, `docs/development/README.md`, `docs/development/architecture.md`, `README.md`,

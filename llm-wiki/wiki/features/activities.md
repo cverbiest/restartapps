@@ -2,9 +2,9 @@
 type: feature
 title: Activities
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 status: done
-sources: [1971e75, 1f55c4d, 8d7d829, f04c088, docs/development/architecture.md, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md]
+sources: [c0e9ba8, 1971e75, 1f55c4d, 8d7d829, f04c088, docs/development/architecture.md, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md]
 tags: [activities]
 ---
 
@@ -43,12 +43,14 @@ An **activity** is one click that starts (and stops) everything linked to a piec
 - 2026-10-25: added next to profiles and sessions, edited in JSON only (`1971e75`, `1f55c4d`).
 - 2026-10-27: the only group, with an editor, RDP sessions and Add to activity (`8d7d829`).
 - 2026-10-30: SSH hosts (`f04c088`).
+- 2026-12-03: the editor dialog widened to 720; at WinUI's default 548 the remove buttons were cut
+  off (`c0e9ba8`, see [[windows-app-sdk]]).
 - Later (todo): activities inside activities.
 
 ## Related
 [[navigationview-invoke-bounce]], [[vscode-exits-when-launched-from-vscode]], [[launch-item]]
 
 ## Sources
-- `1971e75`, `1f55c4d`, `8e5adfa`, `8d7d829`, `f04c088`
+- `1971e75`, `1f55c4d`, `8e5adfa`, `8d7d829`, `f04c088`, `c0e9ba8`
 - `docs/development/architecture.md` ("Activities")
 - `docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md`

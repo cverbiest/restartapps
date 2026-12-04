@@ -32,3 +32,10 @@ watermark: 61e4e91
 - read: the 4 commit messages and stats; NetworkRequirements, NetworkPromptWindow, CapturedOutput, OutputWindow, NetworkChanges, NetworkLogger, ColumnFilters
 - notes: [[column-filters-in-the-header-row]] draws on the Claude Code session of 2026-11-29 that wrote the change (summarized; the intermediate attempts were never committed)
 - notes: index page count corrected to the files on disk (it said 70; there were 73)
+
+## [2026-12-03] ingest | commits c0e9ba8..025e886
+watermark: 025e886
+- created: [[commits-c0e9ba8-to-025e886]], [[user-guide]], [[screenshot-tooling]], [[taking-screenshots-in-a-clean-windows]], [[user-guide-kept-with-the-code]]
+- updated: [[consistent-ux-across-tabs]] (toolbars wrap), [[activities]], [[rdp-sessions]], [[start-at-logon]], [[windows-app-sdk]] (3 pitfalls), [[todo-list]], [[project-memory-and-dev-docs]], [[winforms-app]], [[no-employer-specific-names]], [[overview]] (open question 4 narrowed), index
+- resolved: the four dev-docs contradictions; callouts on [[core-library]], [[activities-are-the-only-group]], [[winforms-left-behind-for-now]], [[slimming-the-winui-publish]] now say "Resolved 2026-12-03"
+- notes: [[taking-screenshots-in-a-clean-windows]] draws on the Claude Code sessions of 2026-11-30 to 2026-12-03 (summarized); only the final state is committed

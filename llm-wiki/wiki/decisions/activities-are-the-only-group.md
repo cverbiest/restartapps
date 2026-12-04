@@ -2,7 +2,7 @@
 type: decision
 title: Activities are the only kind of group
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 status: permanent
 decided: 2026-10-27
 sources: [1971e75, 8d7d829, docs/superpowers/plans/todo.md, docs/development/architecture.md]
@@ -38,10 +38,11 @@ Permanent. The old structures are converted, and the [[winui-app]] no longer sho
 - The [[winforms-app]] lost sight of profiles and sessions ([[winforms-left-behind-for-now]]).
 - The profile rule "unlisted apps are cleared" is gone. An activity leaves unlisted items alone.
 
-> [!warning] Contradiction
-> `docs/development/architecture.md` still lists `ProfileOperations` and `SessionOperations`, and
-> says "RDP sessions are expected to become a third item list on `Activity` … nothing for that exists
-> yet". Since `8d7d829` activities do connect RDP sessions, and since `f04c088` SSH hosts too.
+> [!note] Resolved 2026-12-03
+> `docs/development/architecture.md` used to say "RDP sessions are expected to become a third item
+> list on `Activity` … nothing for that exists yet", although activities connect RDP sessions since
+> `8d7d829` and SSH hosts since `f04c088`. Rewritten in `025e886`; `ProfileOperations` and
+> `SessionOperations` are now described as WinForms-only.
 
 ## History
 - 2026-10-25: activities added next to profiles and sessions (`1971e75`).

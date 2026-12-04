@@ -2,7 +2,7 @@
 type: decision
 title: The WinForms app is not updated for the new configuration (for now)
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 status: temporary
 decided: 2026-10-27
 sources: [8d7d829, docs/superpowers/plans/todo.md, docs/development/README.md]
@@ -27,11 +27,12 @@ WinForms is updated, or when the [[two-front-ends-trial]] ends with WinForms ret
 ## Consequences
 The rule in [[core-holds-the-behaviour]] ("different behaviour is a bug") is knowingly broken.
 
-> [!warning] Contradiction
-> `docs/development/README.md` says the WinUI app is "a trial next to the WinForms app; both stay
-> current". `8d7d829` and the todo list say the WinForms app no longer sees profiles and sessions.
+> [!note] Resolved 2026-12-03
+> `docs/development/README.md` used to say "both stay current". Since `025e886` it says the WinForms
+> app is "behind for now: it still uses app profiles and workspace sessions, and gets no new
+> features", matching this decision.
 
 ## Sources
-- `8d7d829`
+- `8d7d829`, `025e886`
 - `docs/superpowers/plans/todo.md` ("WinForms app")
 - `docs/development/README.md`

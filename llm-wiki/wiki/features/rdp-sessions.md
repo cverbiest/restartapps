@@ -2,9 +2,9 @@
 type: feature
 title: RDP sessions
 created: 2026-11-26
-updated: 2026-11-30
+updated: 2026-12-03
 status: done
-sources: [d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
+sources: [c0e9ba8, d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
 tags: [rdp]
 ---
 
@@ -51,9 +51,12 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 - 2026-11-03: connect window (`95b8b51`).
 - 2026-11-11: signed `.rdp` files (`43efc06`).
 - 2026-11-21: `keyboardhook` (`ba273da`). 2026-11-22: file named after the connection (`0ca8ac5`).
+- 2026-12-03: the editor showed an empty Credential box (the editable ComboBox cleared its text on
+  load), and **OK then saved the session without its credential**, so editing anything else removed
+  it. Fixed in `c0e9ba8` ([[windows-app-sdk]]); found while taking the [[user-guide]] screenshots.
 
 ## Sources
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`
-- `d6fecd6`, `10a3136`
+- `d6fecd6`, `10a3136`, `c0e9ba8`

@@ -2,7 +2,7 @@
 type: component
 title: DevWorkspaceLauncher.Core
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 sources: [167d7ae, e1bd046, aab0a3c, docs/development/architecture.md, docs/development/README.md]
 tags: [architecture, core]
 ---
@@ -35,11 +35,11 @@ The UI-free library that holds everything the launcher *does* ([[core-holds-the-
 - Pure planning functions where possible (`ActivityPlanner.Plan`), so rules are tested without starting
   anything.
 
-> [!warning] Contradiction
-> `docs/development/architecture.md`'s table still lists `ProfileOperations` and `SessionOperations`,
-> describes the `.rdp` file as `%TEMP%\<guid>.rdp`, and says RDP sessions in activities don't exist
-> yet. All three are out of date (see [[activities-are-the-only-group]],
-> [[rdp-window-title-shows-a-guid]]).
+> [!note] Resolved 2026-12-03
+> `docs/development/architecture.md` used to list `ProfileOperations` and `SessionOperations` as
+> current, describe the `.rdp` file as `%TEMP%\<guid>.rdp`, and say RDP sessions in activities didn't
+> exist yet. Rewritten in `025e886`: those two types are now marked "for the WinForms app only", and
+> the `.rdp` file is named after the connection ([[rdp-window-title-shows-a-guid]]).
 
 ## Related
 [[winui-app]], [[winforms-app]]

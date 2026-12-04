@@ -2,8 +2,8 @@
 type: component
 title: DevWorkspaceLauncher.WinForms (the Krypton app)
 created: 2026-11-26
-updated: 2026-11-26
-sources: [83c8615, edad97e, ff85244, 167d7ae, 1f55c4d, 8d7d829, docs/development/README.md]
+updated: 2026-12-03
+sources: [83c8615, edad97e, ff85244, 167d7ae, 1f55c4d, 8d7d829, 025e886, docs/development/README.md]
 tags: [winforms]
 ---
 
@@ -22,7 +22,9 @@ Kill/Restart ticks, profiles, drag-and-drop, and from 2026-10-10 a Workspaces ta
   ([[winforms-left-behind-for-now]]).
 - It has none of RDP, SSH, tray, start page, actions rename or network status.
 - Its future depends on the [[two-front-ends-trial]].
+- Its user documentation, until 2026-12-03 most of `README.md`, is now one page of the
+  [[user-guide]]: `docs/user/winforms-app.md` (`025e886`).
 
 ## Sources
-- `83c8615`, `edad97e`, `ff85244`, `167d7ae`, `1f55c4d`, `8d7d829`
-- `docs/development/README.md`
+- `83c8615`, `edad97e`, `ff85244`, `167d7ae`, `1f55c4d`, `8d7d829`, `025e886`
+- `docs/development/README.md`, `docs/user/winforms-app.md`

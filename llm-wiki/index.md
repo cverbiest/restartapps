@@ -1,9 +1,9 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with the overview), updated 2026-11-30.
+A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with the overview), updated 2026-12-03.
 
 ## Overview
-- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-11-30
+- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-03
 
 ## Decisions
 - [[activities-are-the-only-group]]: profiles and sessions became activities · permanent · 2026-10-27
@@ -25,6 +25,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with 
 - [[sign-generated-rdp-files]]: rdpsign with a trusted certificate · permanent · 2026-11-11
 - [[ssh-config-is-the-one-list]]: ~/.ssh/config is the source of truth · permanent · 2026-10-29
 - [[tray-is-the-daily-ui]]: the tray first; RDP plan phase order is suspect · permanent · 2026-10-26
+- [[user-guide-kept-with-the-code]]: visible changes update docs/user; shots only in a clean Windows · permanent · 2026-11-30
 - [[two-front-ends-trial]]: WinForms and WinUI side by side until one wins · **temporary** · 2026-10-25
 - [[vscode-open-state-from-the-storage-lock]]: lock probe on state.vscdb · permanent · 2026-08-26
 - [[wezterm-is-the-default-ssh-client]]: WezTerm SSH domains, WT as an option · permanent · 2026-10-29
@@ -39,6 +40,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with 
 - [[navigationview-invoke-bounce]]: de-dup, no IsEnabled toggling · 3 attempts
 - [[network-changes-windows-does-not-report]]: events + Refresh/F5 + polling + background logger · 4 attempts · partly resolved
 - [[column-filters-in-the-header-row]]: toolbar drop-downs, XAML funnels, generic funnel placed on Loaded · 3 attempts
+- [[taking-screenshots-in-a-clean-windows]]: Sandbox, VM pressing Enter, VM pressing Tab; UIA gotchas · 3 attempts
 - [[detecting-a-failed-rdp-connection]]: watch mstsc's windows · 2 attempts
 - [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
 - [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
@@ -63,6 +65,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with 
 - [[start-at-logon]]: Run key, tray only by default · done
 - [[start-page-and-favorites]]: pins, tiles, ordering · done
 - [[tray]]: orange rocket, favorites menu, single instance · done
+- [[user-guide]]: docs/user, Contoso demo data, scripted screenshots · done (tray picture, GIF open)
 - [[vscode-workspaces]]: recent workspaces, open state, launch/focus · done
 - [[window-positions-per-monitor-setup]]: record/restore per monitor setup · done (untested on laptop)
 
@@ -72,6 +75,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with 
 - [[core-library]]: the UI-free library and its types
 - [[rdp-launcher]]: the RDP launch pipeline step by step
 - [[restartapps-ps1-prototype]]: the January 2026 PowerShell v1
+- [[screenshot-tooling]]: tools/docs, shot list, Hyper-V screenshot VM, UIA capture
 - [[winforms-app]]: the Krypton app, now behind
 - [[winui-app]]: the daily app; structure, build, lessons
 
@@ -93,3 +97,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 78 pages (with 
 - [[uncommitted-work-2026-11-26]]: host checks, script actions, run as admin · ingested 2026-11-26
 - [[commit-c237dae-fictional-names]]: employer-specific names replaced with fictional ones · ingested 2026-11-28
 - [[commits-d6fecd6-to-61e4e91]]: networks, network logging, grid filters, wiki · ingested 2026-11-30
+- [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03

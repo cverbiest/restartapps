@@ -2,7 +2,7 @@
 type: concept
 title: The todo list
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 sources: [70c6bb2, docs/superpowers/plans/todo.md, docs/memory/todo-list.md]
 tags: [process]
 ---
@@ -16,14 +16,16 @@ user adds and removes items, so Claude never drops or rewords them.
 For this wiki it is the best source of *how features grew*: sub-bullets show rounds of refinement
 (e.g. [[network-status]] in about six rounds) and record decisions with dates.
 
-Open items as of 2026-11-26:
+Open items as of 2026-12-03:
 - Set up the RDP signing certificate from the app.
 - Choose an RDP size preset by monitor setup.
 - Update the [[winforms-app]] to the new configuration.
 - Activities inside activities.
 - Profile-management items (now meaning activities), partly superseded.
 - [[browser-integration]].
+- [[user-guide]]: a picture of the tray menu (the scripted capture can't open it). The guide itself
+  is "started", and the four bugs its screenshots showed are done (`c0e9ba8`).
 
 ## Sources
-- `70c6bb2`
+- `70c6bb2`, `025e886`
 - `docs/superpowers/plans/todo.md`, `docs/memory/todo-list.md`

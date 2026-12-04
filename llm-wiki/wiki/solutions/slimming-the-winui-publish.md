@@ -2,7 +2,7 @@
 type: solution
 title: Slimming the WinUI publish folder and adding a single-file build
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-03
 attempts: 1
 resolved: yes
 sources: [30dc912, docs/development/README.md]
@@ -34,8 +34,9 @@ One commit (`30dc912`), so no failed tries are recorded. The causes it found:
 - On one PC, the single exe is copied to `H:\` after publishing. That step lives in that machine's
   Claude memory ([[project-memory-lives-in-the-repo]]).
 
-> [!warning] Contradiction
-> `docs/development/README.md`: "The publish folder is about 150 MB". `30dc912`: 99 files, 91 MB.
+> [!note] Resolved 2026-12-03
+> `docs/development/README.md` said "about 150 MB"; since `025e886` it says about 100 files and
+> 91 MB, matching `30dc912`.
 
 ## Related
 [[published-winui-app-crashes-at-startup]], [[windows-app-sdk]], [[winui-app]]

@@ -2,10 +2,10 @@
 type: decision
 title: Consistent UX across the tabs
 created: 2026-11-26
-updated: 2026-11-30
+updated: 2026-12-03
 status: permanent
 decided: 2026-10-27
-sources: [8d7d829, dc3bd9c, bc2469a, 10a3136, docs/memory/consistent-ux-across-tabs.md]
+sources: [8d7d829, dc3bd9c, bc2469a, 10a3136, c0e9ba8, docs/memory/consistent-ux-across-tabs.md]
 tags: [ux, grids]
 ---
 
@@ -38,6 +38,11 @@ change**, or ask when it doesn't obviously fit.
 - Columns with a few repeated values get a **funnel filter on their header**, not drop-downs in the
   toolbar: the toolbar has no room left ([[grid-search-and-filters]], [[column-filters-in-the-header-row]]).
 
+## Convention added 2026-12-03 (`c0e9ba8`)
+- The toolbar **wraps** to a second line in a narrow window, so no button is ever cut off; labels
+  stay on the buttons. The count and the search box stay at the top right. Applied to all six grids
+  at once. At the guide's 1400-pixel screenshots, Actions, RDP sessions and SSH hosts take two lines.
+
 ## Consequences
 - Every grid keeps its selection when it refreshes, and rows are updated in place
   ([[grid-flicker-on-every-save]]).
@@ -46,7 +51,8 @@ change**, or ask when it doesn't obviously fit.
 ## History
 - 2026-10-27: decided. 2026-11-17: conventions settled. 2026-11-29: search on every column and
   header filters added; the filters went onto all six grids in the same change, as the rule asks.
+  2026-12-03: wrapping toolbars, found while taking the [[user-guide]] screenshots.
 
 ## Sources
-- `8d7d829`, `dc3bd9c`, `bc2469a`, `f812e3b`, `10a3136`
+- `8d7d829`, `dc3bd9c`, `bc2469a`, `f812e3b`, `10a3136`, `c0e9ba8`
 - `docs/memory/consistent-ux-across-tabs.md`
