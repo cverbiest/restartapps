@@ -28,6 +28,9 @@ public sealed partial class NetworksPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<NetworkRow>(List, CopyMenuFlyout,
+            [("name", row => row.Name), ("IP address", row => row.Address), ("all details", row => row.Status.DetailsText(row.Settings))],
+            [row => row.Name, row => row.Kind, row => row.StatusText, row => row.Address, row => row.StartPage, row => row.ConnectWith, row => row.Source]);
         _sort = new ColumnSort<NetworkRow>(Show,
             (FavHeader, row => row.Favorite ? 0 : 1),
             (NameHeader, row => row.Name),

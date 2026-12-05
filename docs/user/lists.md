@@ -15,6 +15,12 @@ Networks) works the same way.
   show only those rows. The funnel is coloured while it filters. Filters on several columns combine
   with each other and with the search. The count next to the search box then reads "3 of 12".
 - **Sort** by clicking a column header; click it again to reverse the order.
+- **Add**, **Edit** and **Delete** are the buttons with just a plus, a pencil and a bin; hover over
+  any button for what it does.
+- **Copy** (the button with two sheets) copies a column of the selected rows, such as the names or
+  the host names, one per line. **Copy rows** copies every column, separated by tabs, so it pastes
+  into a spreadsheet as cells. The same menu opens when you right-click a row, and **Ctrl+C** in the
+  list copies the rows.
 - **Add to activity** puts the selected rows into an [activity](activities.md).
 - **Refresh** (or F5) reads the list again, for changes Windows or another program made.
 
@@ -22,3 +28,8 @@ Networks) works the same way.
 
 Only columns with a few repeated values have a filter: pin, kind, status, network, credential and
 the like.
+
+## Typing in a form
+
+When you move into a text field with Tab, its text is selected, so typing replaces it. A click
+places the cursor instead. This works in every dialog and on every tab, the search box included.

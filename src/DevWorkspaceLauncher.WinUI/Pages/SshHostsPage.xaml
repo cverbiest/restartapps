@@ -35,22 +35,30 @@
                         <TextBlock Text="Connect" />
                     </StackPanel>
                 </Button>
-                <Button Click="Add_Click" ToolTipService.ToolTip="Add a host to ~/.ssh/config.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock Text="Add" />
-                    </StackPanel>
+                <Button Click="Add_Click" ToolTipService.ToolTip="Add a host to ~/.ssh/config."
+                        AutomationProperties.Name="Add">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
                 </Button>
-                <Button Click="Edit_Click" ToolTipService.ToolTip="Edit the selected host.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                        <TextBlock Text="Edit" />
-                    </StackPanel>
+                <Button Click="Edit_Click" ToolTipService.ToolTip="Edit the selected host."
+                        AutomationProperties.Name="Edit">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
                 </Button>
-                <Button Click="Delete_Click" ToolTipService.ToolTip="Remove the selected hosts from ~/.ssh/config.">
+                <Button Click="Delete_Click" ToolTipService.ToolTip="Remove the selected hosts from ~/.ssh/config."
+                        AutomationProperties.Name="Delete">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                </Button>
+                <DropDownButton ToolTipService.ToolTip="Copy a column of the selected rows, or the rows themselves (Ctrl+C). Also on a right-click in the list."
+                                AutomationProperties.Name="Copy">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="CopyMenuFlyout" Placement="Bottom" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <Button Click="CopyId_Click"
+                        ToolTipService.ToolTip="Copy your public key to the selected hosts (ssh-copy-id), so ssh stops asking for their password. ssh asks for it once, in a console window.">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                        <TextBlock Text="Delete" />
+                        <FontIcon Glyph="&#xE8D7;" FontSize="14" />
+                        <TextBlock Text="Copy key" />
                     </StackPanel>
                 </Button>
                 <Button Click="Refresh_Click" ToolTipService.ToolTip="Read ~/.ssh/config again (F5)."

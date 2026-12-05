@@ -50,6 +50,13 @@ public sealed partial class LogPage : Page
             ? App.State.Log
             : App.State.Log.Where(line => ItemActions.Matches(Search.Text, line)).ToList();
 
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        var lines = (IList<string>)Lines.ItemsSource;
+        Clipboard.Copy(string.Join(Environment.NewLine, lines));
+        App.State.LogMessage($"Copied {lines.Count} log line(s) to the clipboard.");
+    }
+
     private void ScrollToEnd()
     {
         if (Lines.ItemsSource is IList<string> { Count: > 0 } lines)

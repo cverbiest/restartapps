@@ -35,26 +35,27 @@
                         <TextBlock Text="Connect" />
                     </StackPanel>
                 </Button>
-                <Button Click="Details_Click" ToolTipService.ToolTip="Show the selected network's details: name, Connect with, start page.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                        <TextBlock Text="Details" />
-                    </StackPanel>
+                <Button Click="Details_Click" ToolTipService.ToolTip="Show the selected network's details: name, Connect with, start page."
+                        AutomationProperties.Name="Details">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
                 </Button>
                 <Button Click="AddHostCheck_Click"
-                        ToolTipService.ToolTip="Add a network known by whether a host answers, such as one reached through routes a script adds.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock Text="Add host check" />
-                    </StackPanel>
+                        ToolTipService.ToolTip="Add a network known by whether a host answers, such as one reached through routes a script adds."
+                        AutomationProperties.Name="Add host check">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
                 </Button>
                 <Button Click="Delete_Click"
-                        ToolTipService.ToolTip="Delete the selected host checks; for other networks, forget the launcher's settings (name, pin, Connect with).">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                        <TextBlock Text="Delete" />
-                    </StackPanel>
+                        ToolTipService.ToolTip="Delete the selected host checks; for other networks, forget the launcher's settings (name, pin, Connect with)."
+                        AutomationProperties.Name="Delete">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
                 </Button>
+                <DropDownButton ToolTipService.ToolTip="Copy a column of the selected rows, or the rows themselves (Ctrl+C). Also on a right-click in the list."
+                                AutomationProperties.Name="Copy">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="CopyMenuFlyout" Placement="Bottom" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <Button Click="Refresh_Click" ToolTipService.ToolTip="Read the networks and try the host checks again (F5)."
                         KeyboardAcceleratorPlacementMode="Hidden">
                     <Button.KeyboardAccelerators>

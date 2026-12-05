@@ -372,6 +372,25 @@ public sealed class AppState
     }
 
     /// <summary>
+    /// Adds a public key to each host's authorized keys (ssh-copy-id), one host after the other, after
+    /// asking about the networks they need.
+    /// </summary>
+    public async Task CopySshIdAsync(IReadOnlyList<(SshHost Host, string PublicKey)> hosts)
+    {
+        var needs = hosts.Where(entry => entry.Host.Network is not null)
+            .Select(entry => new NetworkNeed(entry.Host.Alias, entry.Host.Network!)).ToList();
+        if (!await NetworkGate.CheckAsync(this, needs))
+        {
+            return;
+        }
+
+        foreach (var (host, publicKey) in hosts)
+        {
+            await SshCopyId.RunAsync(host.Alias, publicKey, LogMessage);
+        }
+    }
+
+    /// <summary>
     /// Turns app profiles and workspace sessions into activities, once: after a copy of the file is
     /// kept next to it, the converted configuration is saved. Also catches a file edited by hand, or by
     /// the WinForms app, that has them again.

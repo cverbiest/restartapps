@@ -60,6 +60,7 @@ public partial class App : Application
         State.Initialize();
         OutputFollower.Attach(State, dispatcher);
         NetworkLogger.Attach(State, dispatcher);
+        SelectOnTab.Attach();
 
         _window = new MainWindow();
         WindowMessageHook.Attach(_window, OnWindowMessage);

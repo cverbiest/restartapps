@@ -25,7 +25,7 @@ from it.
 | [RDP sessions](rdp-sessions.md) | Remote desktops with saved size and credentials; the `rdp` command line |
 | [SSH hosts](ssh-hosts.md) | Hosts from `~/.ssh/config`, opened in WezTerm or Windows Terminal |
 | [Networks](networks.md) | Network status, host checks, and items that need a network |
-| [Settings](settings.md) | Start at logon, SSH client, window positions per monitor setup |
+| [Settings](settings.md) | Start at logon, tab order, SSH client, window positions per monitor setup |
 | [Configuration file](configuration.md) | Every field of `devworkspacelauncher.json` |
 
 This guide is about the WinUI app (`DevWorkspaceLauncher.WinUI.exe`). The older WinForms app reads

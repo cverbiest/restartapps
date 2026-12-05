@@ -15,8 +15,9 @@ To build either one yourself, see [Build and run](../../README.md#build-and-run)
 ## The window and the tray
 
 The window has a navigation rail on the left with one tab per kind of item. **Start** shows your
-favorites; the other tabs are lists. The most recent message shows in a bar above the page. The full
-history is on the **Activity log** tab.
+favorites; the other tabs are lists. Right-click a tab to move or hide it, or arrange them all in
+[Settings](settings.md#tabs). The most recent message shows in a bar above the page. The full
+history is on the **Activity log** tab, whose copy button copies the lines shown.
 
 ![The Activities tab](images/activities.png)
 

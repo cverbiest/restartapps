@@ -21,6 +21,10 @@ public sealed partial class SshHostsPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<SshHostItem>(List, CopyMenuFlyout,
+            [("host", item => item.Alias), ("host name", item => item.HostName.Length > 0 ? item.HostName : item.Alias),
+             ("ssh command", item => $"ssh {item.Alias}")],
+            [item => item.Alias, item => item.HostName, item => item.User, item => item.IdentityFile, item => item.Also, item => item.Network]);
         Intro.Text = $"The hosts in {State.SshConfigPath}. Double-click a host to connect (in WezTerm or Windows Terminal, as chosen in Settings); pin it to put it on the start page and in the tray. Edit changes the host name, user and identity file; anything else is edited in the file itself.";
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
         NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
@@ -147,6 +151,48 @@ public sealed partial class SshHostsPage : Page
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
         await ItemActions.DeleteAsync(XamlRoot, Selected().Cast<object>().ToList());
+
+    /// <summary>ssh-copy-id: after saying which key goes where, copies it to each selected host.</summary>
+    private async void CopyId_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected();
+        if (selected.Count == 0)
+        {
+            State.LogMessage("No SSH host selected.");
+            return;
+        }
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var withKey = new List<(SshHost Host, string PublicKey)>();
+        foreach (var host in selected)
+        {
+            if (SshCopyId.FindPublicKey(host.IdentityFile, home, File.Exists) is { } key)
+            {
+                withKey.Add((host, key));
+            }
+            else
+            {
+                State.LogMessage(host.IdentityFile.Length > 0
+                    ? $"No public key for {host.Alias}: {host.IdentityFile}.pub is not there."
+                    : $"No public key for {host.Alias}: create one with 'ssh-keygen -t ed25519', then try again.");
+            }
+        }
+
+        if (withKey.Count == 0)
+        {
+            return;
+        }
+
+        var list = string.Join("\n", withKey.Select(entry => $"• {entry.PublicKey} → {entry.Host.Alias}"));
+        if (!await Dialogs.ConfirmAsync(XamlRoot, "Copy SSH key",
+                $"Add your public key to ~/.ssh/authorized_keys on the host, so ssh stops asking for the password?\n\n{list}\n\n" +
+                "ssh asks for the password once per host, in a console window."))
+        {
+            return;
+        }
+
+        await State.CopySshIdAsync(withKey);
+    }
 
     private void OpenFile_Click(object sender, RoutedEventArgs e) => ConfigFileOpener.Open(State.SshConfigPath, State.LogMessage);
 

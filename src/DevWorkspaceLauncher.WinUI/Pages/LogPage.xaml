@@ -12,9 +12,14 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="Activity log" Style="{StaticResource TitleTextBlockStyle}" />
-            <TextBox x:Name="Search" Grid.Column="1" Width="240" PlaceholderText="Search" TextChanged="Search_TextChanged" />
+            <Button Grid.Column="1" Click="Copy_Click" AutomationProperties.Name="Copy"
+                    ToolTipService.ToolTip="Copy the lines shown: the whole log, or the lines matching the search.">
+                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+            </Button>
+            <TextBox x:Name="Search" Grid.Column="2" Width="240" PlaceholderText="Search" TextChanged="Search_TextChanged" />
         </Grid>
         <ListView
             x:Name="Lines"

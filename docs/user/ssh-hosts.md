@@ -9,6 +9,9 @@ here.
 - **Connect** (or double-click) opens a terminal on the host.
 - **Add**, **Edit** and **Delete** change `~/.ssh/config`. They change only the host you edit; the
   rest of the file, comments included, stays as it was.
+- **Copy key** does what `ssh-copy-id` does on Linux, which Windows does not have: it adds your
+  public key to the host's `~/.ssh/authorized_keys`, so ssh stops asking for the password. See
+  [Logging in without a password](#logging-in-without-a-password).
 - **Edit config file** opens `~/.ssh/config` in your editor.
 - Pin a host to put it on the start page and in the tray, or use **Add to activity**.
 - **Network** sets the network a host needs. VS Code workspaces on that host need it too. See
@@ -44,3 +47,15 @@ Pins and networks are the only things the launcher keeps about a host itself, in
 ```json
 "SshHosts": [ { "Alias": "build01", "Network": "host:contoso-lab", "Favorite": true } ]
 ```
+
+## Logging in without a password
+
+Select one or more hosts and click **Copy key**. The launcher says which public key goes to which
+host and asks first. Then, for each host, a console window opens where ssh asks for the password
+once. The key is added unless the host has it already. If something goes wrong, the window stays
+open with ssh's message.
+
+The key sent is the host's identity file with `.pub` added, or, for a host without one, the first of
+`~/.ssh/id_ed25519.pub`, `id_ecdsa.pub` and `id_rsa.pub`. Without a key, the launcher says so: create
+one with `ssh-keygen -t ed25519` and try again. The host needs a Linux or macOS shell; Windows hosts
+keep their keys elsewhere.

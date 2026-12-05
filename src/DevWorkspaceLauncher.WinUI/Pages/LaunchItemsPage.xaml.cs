@@ -26,6 +26,9 @@ public sealed partial class LaunchItemsPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<LaunchItem>(List, CopyMenuFlyout,
+            [("name", item => item.Name)],
+            [item => item.Name, item => item.Kind]);
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Select(item => item.Target).ToList());
         _sort = new ColumnSort<LaunchItem>(Refresh,
             (FavHeader, item => item.Favorite ? 0 : 1),

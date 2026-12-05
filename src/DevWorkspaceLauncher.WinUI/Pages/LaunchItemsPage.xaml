@@ -34,24 +34,25 @@
                         <TextBlock Text="Run" />
                     </StackPanel>
                 </Button>
-                <Button x:Name="NewButton" Click="New_Click" ToolTipService.ToolTip="Create an empty activity; add items to it from any tab.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock Text="New" />
-                    </StackPanel>
+                <Button x:Name="NewButton" Click="New_Click" ToolTipService.ToolTip="Create an empty activity; add items to it from any tab."
+                        AutomationProperties.Name="New">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
                 </Button>
-                <Button x:Name="EditButton" Click="Edit_Click" ToolTipService.ToolTip="Rename the selected activity and change what it does with each item.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                        <TextBlock Text="Edit" />
-                    </StackPanel>
+                <Button x:Name="EditButton" Click="Edit_Click" ToolTipService.ToolTip="Rename the selected activity and change what it does with each item."
+                        AutomationProperties.Name="Edit">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
                 </Button>
-                <Button Click="Delete_Click" ToolTipService.ToolTip="Delete the selected items.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                        <TextBlock Text="Delete" />
-                    </StackPanel>
+                <Button Click="Delete_Click" ToolTipService.ToolTip="Delete the selected items."
+                        AutomationProperties.Name="Delete">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
                 </Button>
+                <DropDownButton ToolTipService.ToolTip="Copy a column of the selected rows, or the rows themselves (Ctrl+C). Also on a right-click in the list."
+                                AutomationProperties.Name="Copy">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="CopyMenuFlyout" Placement="Bottom" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <DropDownButton ToolTipService.ToolTip="Add the selected items to an activity.">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE8F4;" FontSize="14" />

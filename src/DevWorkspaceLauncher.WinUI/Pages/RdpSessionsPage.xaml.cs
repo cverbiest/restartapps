@@ -20,6 +20,9 @@ public sealed partial class RdpSessionsPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<RdpSessionItem>(List, CopyMenuFlyout,
+            [("name", item => item.Name), ("computer", item => item.Host)],
+            [item => item.Name, item => item.Host, item => item.SizeText, item => item.Credential, item => item.Network]);
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
         NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<RdpSession>(Refresh,

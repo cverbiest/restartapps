@@ -28,6 +28,72 @@ public sealed partial class SettingsPage : Page
         ShowStartup();
         // Monitors come and go while the app runs, so look again each time the page is shown.
         Loaded += (_, _) => ShowLayouts();
+        Loaded += (_, _) =>
+        {
+            ShowNav();
+            App.State.ConfigurationChanged += State_Changed;
+        };
+        Unloaded += (_, _) => App.State.ConfigurationChanged -= State_Changed;
+    }
+
+    private void State_Changed(object? sender, EventArgs e) => ShowNav();
+
+    /// <summary>Every tab in order: a box to show or hide it, and buttons to move it.</summary>
+    private void ShowNav()
+    {
+        var config = App.State.Config;
+        var order = NavigationLayout.Arrange(config.NavigationOrder);
+        NavList.Children.Clear();
+        for (var i = 0; i < order.Count; i++)
+        {
+            var page = NavPages.Get(order[i]);
+            var hidden = config.HiddenPages?.Contains(page.Id) == true && page.Id != NavigationLayout.Start;
+            var show = new CheckBox
+            {
+                Content = page.Text,
+                IsChecked = !hidden,
+                IsEnabled = page.Id != NavigationLayout.Start,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            show.Click += (_, _) => MainWindow.HideNav(page.Id, show.IsChecked != true);
+
+            var up = MoveButton("", $"Move {page.Text} up", page.Id, -1, i > 0);
+            var down = MoveButton("", $"Move {page.Text} down", page.Id, +1, i < order.Count - 1);
+            var row = new Grid { ColumnSpacing = 4 };
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(up, 1);
+            Grid.SetColumn(down, 2);
+            row.Children.Add(show);
+            row.Children.Add(up);
+            row.Children.Add(down);
+            NavList.Children.Add(row);
+        }
+    }
+
+    /// <summary>
+    /// Moves a tab past its neighbour in the full list, hidden tabs included, so this list and the
+    /// window agree on where a hidden tab comes back.
+    /// </summary>
+    private static Button MoveButton(string glyph, string tooltip, string id, int direction, bool enabled)
+    {
+        var button = new Button { Content = new FontIcon { Glyph = glyph, FontSize = 14 }, IsEnabled = enabled };
+        ToolTipService.SetToolTip(button, tooltip);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, tooltip);
+        button.Click += (_, _) =>
+        {
+            var config = App.State.Config;
+            config.NavigationOrder = NavigationLayout.Move(config.NavigationOrder, null, id, direction);
+            App.State.Save();
+        };
+        return button;
+    }
+
+    private void ResetNav_Click(object sender, RoutedEventArgs e)
+    {
+        App.State.Config.NavigationOrder = null;
+        App.State.Save();
     }
 
     private List<WindowLayout> _layouts = [];

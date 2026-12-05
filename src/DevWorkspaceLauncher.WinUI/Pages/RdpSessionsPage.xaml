@@ -35,24 +35,25 @@
                         <TextBlock Text="Connect" />
                     </StackPanel>
                 </Button>
-                <Button Click="Add_Click" ToolTipService.ToolTip="Add a session.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        <TextBlock Text="Add" />
-                    </StackPanel>
+                <Button Click="Add_Click" ToolTipService.ToolTip="Add a session."
+                        AutomationProperties.Name="Add">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
                 </Button>
-                <Button Click="Edit_Click" ToolTipService.ToolTip="Edit the selected session.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
-                        <TextBlock Text="Edit" />
-                    </StackPanel>
+                <Button Click="Edit_Click" ToolTipService.ToolTip="Edit the selected session."
+                        AutomationProperties.Name="Edit">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
                 </Button>
-                <Button Click="Delete_Click" ToolTipService.ToolTip="Delete the selected sessions.">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                        <TextBlock Text="Delete" />
-                    </StackPanel>
+                <Button Click="Delete_Click" ToolTipService.ToolTip="Delete the selected sessions."
+                        AutomationProperties.Name="Delete">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
                 </Button>
+                <DropDownButton ToolTipService.ToolTip="Copy a column of the selected rows, or the rows themselves (Ctrl+C). Also on a right-click in the list."
+                                AutomationProperties.Name="Copy">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="CopyMenuFlyout" Placement="Bottom" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <Button Click="Credentials_Click"
                         ToolTipService.ToolTip="Open Windows Credential Manager. Add a generic credential there and put its name in a session's Credential field.">
                     <StackPanel Orientation="Horizontal" Spacing="8">

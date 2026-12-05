@@ -164,6 +164,14 @@ public sealed class ConfigurationFile
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? RdpSigningCertificate { get; set; }
 
+    /// <summary>The main window's tabs in the user's order, by page id; see <see cref="NavigationLayout"/>. Absent means the default order.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? NavigationOrder { get; set; }
+
+    /// <summary>The tabs the user hid, by page id; they stay reachable through Settings.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? HiddenPages { get; set; }
+
     /// <summary>Overrides where VS Code is looked for. Absent means the usual install locations.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? VsCodeExecutable { get; set; }

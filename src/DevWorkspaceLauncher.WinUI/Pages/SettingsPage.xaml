@@ -31,6 +31,14 @@
             TextWrapping="Wrap"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
+        <TextBlock Text="Tabs" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,0" />
+        <StackPanel x:Name="NavList" Spacing="2" MaxWidth="420" HorizontalAlignment="Left" />
+        <Button Content="Restore the default order" Click="ResetNav_Click" />
+        <TextBlock
+            Text="The tabs on the left of the window, in this order; untick one to hide it. A right-click on a tab moves or hides it too. The Start tab is always there."
+            TextWrapping="Wrap"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
         <TextBlock Text="SSH hosts" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,0" />
         <ComboBox x:Name="SshClient" Header="Open SSH hosts in" MinWidth="320" SelectionChanged="SshClient_SelectionChanged" />
         <TextBlock

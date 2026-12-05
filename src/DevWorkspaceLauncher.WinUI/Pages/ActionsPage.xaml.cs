@@ -21,6 +21,9 @@ public sealed partial class ActionsPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<ActionItem>(List, CopyMenuFlyout,
+            [("name", item => item.Name), ("command line", item => item.Details)],
+            [item => item.Name, item => item.Kind, item => item.Details, item => item.StopMethod, item => item.Status]);
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<ActionItem>(Refresh,
             (FavHeader, item => item.Target.Favorite ? 0 : 1),

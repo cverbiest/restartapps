@@ -18,6 +18,13 @@ This sets the launcher's entry under `HKCU\Software\Microsoft\Windows\CurrentVer
 copy you set it from. If Windows would start another copy (an older folder, or the single `.exe`),
 Settings says so and offers to start this copy instead.
 
+## Tabs
+
+The tabs on the left of the window, in their order. Untick a tab to hide it, and use the arrows to
+move it. **Restore the default order** puts them back as they came. Right-clicking a tab in the
+window also moves or hides it. The **Start** tab is always shown. The order is saved in the
+configuration file as `NavigationOrder` and `HiddenPages`.
+
 ## SSH client
 
 **Open SSH hosts in** chooses WezTerm or Windows Terminal. See [SSH hosts](ssh-hosts.md#which-terminal).

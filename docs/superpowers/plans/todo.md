@@ -203,3 +203,18 @@ start with what's feasible
     another copy's entry; the outdated "sessions and profiles" text in Settings replaced
 * Slim the top-level README down to an overview, now that the guide has its user content: **done**
   (WinForms-only content moved to `docs/user/winforms-app.md`; `docs/development` brought up to date)
+
+# UX remarks (2026-12-04)
+
+* Add a copy button where applicable **done** (to try): a Copy drop-down on every grid (a column of
+  the selected rows, or Copy rows, tab-separated; also on right-click and Ctrl+C), and a copy button
+  on the Activity log
+* Make the CRUD buttons icon only with tooltips **done** (to try): Add/New/Add host check, Edit/Details,
+  Delete on every grid
+* When tabbing through a form, select the text on entry so typing replaces the value **done** (to try):
+  every text field in every window and dialog; a click still places the cursor
+* Add ssh-copy-id to SSH hosts **done** (to try): Copy key on the SSH hosts tab
+* Activity bar **done** (to try)
+  * Re-order: Start, Activities, VS Code (VS Code-like icon), RDP, SSH, Actions, All items, Log
+    (Networks, not in the list, sits before All items)
+  * Allow reordering and hiding items: right-click a tab, or Settings > Tabs

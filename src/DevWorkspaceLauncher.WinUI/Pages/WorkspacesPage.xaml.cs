@@ -28,6 +28,9 @@ public sealed partial class WorkspacesPage : Page
     {
         InitializeComponent();
         List.ItemsSource = _items;
+        CopyMenu.Attach<WorkspaceItem>(List, CopyMenuFlyout,
+            [("name", item => item.Name), ("location", item => item.Location), ("URI", item => item.Uri)],
+            [item => item.Title, item => item.Location, item => item.LastUsedText, item => item.Status, item => item.Network]);
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Select(item => (object)item.Row).ToList());
         NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Select(item => (object)item.Row).ToList());
         _sort = new ColumnSort<WorkspaceRow>(Refresh,
