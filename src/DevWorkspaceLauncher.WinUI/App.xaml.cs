@@ -66,12 +66,12 @@ public partial class App : Application
         WindowMessageHook.Attach(_window, OnWindowMessage);
 
         _tray = new TrayIcon(AppIdentity.DisplayName, TrayMenu.Build);
-        State.MessageLogged += (_, message) =>
+        State.MessageLogged += (_, entry) =>
         {
             // While only the tray is showing, a failed launch would go unnoticed in the log.
-            if (_window.AppWindow.IsVisible == false && TrayMenu.IsProblem(message))
+            if (_window.AppWindow.IsVisible == false && entry.IsProblem)
             {
-                _tray.ShowWarning(AppIdentity.DisplayName, message);
+                _tray.ShowWarning(AppIdentity.DisplayName, entry.Message);
             }
         };
 

@@ -51,12 +51,6 @@ internal static class TrayMenu
         }
     }
 
-    /// <summary>Whether a log line reports a problem - the same test as the window's status banner.</summary>
-    public static bool IsProblem(string message) =>
-        message.StartsWith("Failed", StringComparison.Ordinal)
-        || message.StartsWith("Error", StringComparison.Ordinal)
-        || message.StartsWith("Could not", StringComparison.Ordinal);
-
     private static bool IsStartupEnabled() =>
         Environment.ProcessPath is { } exe && StartupRegistration.Mode(exe) != StartupMode.Off;
 

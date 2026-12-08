@@ -64,6 +64,12 @@ can be marked as favorite = on start page and tray **done** (pin on All items, A
   * A Networks tab with a grid of every network (interfaces, Windows VPN connections, host checks):
     pin, connect, details, add host check, delete; the start page shows only the connected and the
     pinned networks (never the hidden ones), with a link to the tab **done**
+  * Host checks: choose how to check - ping, a TCP port (presets such as SSH 22, RDP 3389) or an
+    HTTP(S) URL where any response counts; stored as before (`host`, `host:port`, a URL). Ping failed
+    on a routed network that SSH reached **done** (to try)
+  * Log host check changes: adding, editing or deleting one is logged and re-checked at once, and the
+    network state at start-up is logged as one line (a check reachable from the start never showed)
+    **done** (to try)
 ![alt text](image.png)
 ## Launcher window
 
@@ -82,6 +88,9 @@ can be marked as favorite = on start page and tray **done** (pin on All items, A
   * delete **done**
   * add to activity **done**
 * Quick search field on every grid **done** (also on the Activity log)
+* Activity log: a type per entry (Network, Actions, Activities, Workspaces, RDP, SSH, Configuration,
+  General) with a type filter, plus "Problems"; Clear; Export all or the entries shown (tab-separated,
+  with dates); Copy always copies the entries shown **done** (to try)
 
 ## VS Code workspaces
 

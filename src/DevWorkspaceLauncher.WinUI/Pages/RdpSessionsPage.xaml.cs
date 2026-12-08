@@ -73,7 +73,7 @@ public sealed partial class RdpSessionsPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("No RDP session selected.");
+            State.LogMessage(LogCategory.Rdp, "No RDP session selected.");
             return;
         }
 
@@ -108,7 +108,7 @@ public sealed partial class RdpSessionsPage : Page
 
         State.Config.RdpSessions.Add(session);
         State.Save();
-        State.LogMessage($"Added RDP session '{session.Name}'.");
+        State.LogMessage(LogCategory.Rdp, $"Added RDP session '{session.Name}'.");
     }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
@@ -116,7 +116,7 @@ public sealed partial class RdpSessionsPage : Page
         var selected = Selected();
         if (selected.Count != 1)
         {
-            State.LogMessage("Select one RDP session to edit.");
+            State.LogMessage(LogCategory.Rdp, "Select one RDP session to edit.");
             return;
         }
 
@@ -129,14 +129,14 @@ public sealed partial class RdpSessionsPage : Page
             }
 
             State.Save();
-            State.LogMessage($"Updated RDP session '{selected[0].Name}'.");
+            State.LogMessage(LogCategory.Rdp, $"Updated RDP session '{selected[0].Name}'.");
         }
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
         await ItemActions.DeleteAsync(XamlRoot, Selected().Cast<object>().ToList());
 
-    private void Credentials_Click(object sender, RoutedEventArgs e) => CredentialStore.OpenManager(State.LogMessage);
+    private void Credentials_Click(object sender, RoutedEventArgs e) => CredentialStore.OpenManager(State.Logger(LogCategory.Rdp));
 
     private async void Import_Click(object sender, RoutedEventArgs e)
     {
@@ -155,19 +155,19 @@ public sealed partial class RdpSessionsPage : Page
             var entries = RdpPlusImport.ParseListing(await File.ReadAllTextAsync(file.Path));
             if (entries.Count == 0)
             {
-                State.LogMessage($"Could not find any favorites in {file.Path}. Expected one 'name | secure=False | command line' per line.");
+                State.LogMessage(LogCategory.Rdp, $"Could not find any favorites in {file.Path}. Expected one 'name | secure=False | command line' per line.");
                 return;
             }
 
             var result = RdpPlusImport.AddTo(State.Config, entries);
             foreach (var entry in entries.Where(entry => entry.Unsupported.Count > 0))
             {
-                State.LogMessage($"Imported '{entry.Name}' without {string.Join(" ", entry.Unsupported)} (not supported yet).");
+                State.LogMessage(LogCategory.Rdp, $"Imported '{entry.Name}' without {string.Join(" ", entry.Unsupported)} (not supported yet).");
             }
 
             if (result.Skipped.Count > 0)
             {
-                State.LogMessage($"Skipped {result.Skipped.Count} favorite(s) whose name is already a session: {string.Join(", ", result.Skipped)}.");
+                State.LogMessage(LogCategory.Rdp, $"Skipped {result.Skipped.Count} favorite(s) whose name is already a session: {string.Join(", ", result.Skipped)}.");
             }
 
             if (result.Added.Count > 0)
@@ -180,11 +180,11 @@ public sealed partial class RdpSessionsPage : Page
             var missing = credentials.Where(name => CredentialStore.ReadGeneric(name) is null).ToList();
             var suffix = missing.Count == 0 ? string.Empty
                 : $" Add these generic credentials in Credential Manager: {string.Join(", ", missing)}.";
-            State.LogMessage($"Imported {result.Added.Count} RDP session(s) from Remote Desktop Plus.{suffix}");
+            State.LogMessage(LogCategory.Rdp, $"Imported {result.Added.Count} RDP session(s) from Remote Desktop Plus.{suffix}");
         }
         catch (Exception ex)
         {
-            State.LogMessage($"Failed to import {file.Path}: {ex.Message}");
+            State.LogMessage(LogCategory.Rdp, $"Failed to import {file.Path}: {ex.Message}");
         }
     }
 
@@ -316,7 +316,7 @@ public sealed partial class RdpSessionsPage : Page
         }
         catch (Exception ex)
         {
-            State.LogMessage($"Could not list credentials: {ex.Message}");
+            State.LogMessage(LogCategory.Rdp, $"Could not list credentials: {ex.Message}");
             return [];
         }
     }

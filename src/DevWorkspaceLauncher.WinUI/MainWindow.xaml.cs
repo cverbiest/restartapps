@@ -51,7 +51,7 @@ public sealed partial class MainWindow : Window
         };
 
         State.BusyChanged += (_, _) => Working.Visibility = State.Busy ? Visibility.Visible : Visibility.Collapsed;
-        State.MessageLogged += (_, message) => ShowStatus(message);
+        State.MessageLogged += (_, entry) => ShowStatus(entry);
 
         BuildNav();
         State.ConfigurationChanged += (_, _) => BuildNav();
@@ -244,14 +244,10 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Shows the latest log line in the banner; problems as warnings.</summary>
-    private void ShowStatus(string message)
+    private void ShowStatus(LogEntry entry)
     {
-        var problem = message.StartsWith("Failed", StringComparison.Ordinal)
-            || message.StartsWith("Error", StringComparison.Ordinal)
-            || message.StartsWith("Could not", StringComparison.Ordinal);
-
-        Status.Severity = problem ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
-        Status.Message = message;
+        Status.Severity = entry.IsProblem ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
+        Status.Message = entry.Message;
         Status.IsOpen = true;
     }
 

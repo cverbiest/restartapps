@@ -43,6 +43,18 @@ public static class NetworkChanges
         return lines;
     }
 
+    /// <summary>
+    /// The first reading as one line: the connected networks, and every host check reachable or not. Later
+    /// lines only say what changed, so without it a check already reachable at start-up never shows.
+    /// </summary>
+    public static string Summary(IReadOnlyList<NetworkInterfaceStatus> current, ConfigurationFile config)
+    {
+        var parts = current.Where(status => status.Connected || status.Kind == NetworkKind.Host)
+            .Select(status => $"{Label(status, config)} {(status.Connected ? Connected(status) + Address(status) : Disconnected(status))}")
+            .ToList();
+        return parts.Count == 0 ? "Networks: none connected." : $"Networks: {string.Join("; ", parts)}.";
+    }
+
     private static bool SameId(NetworkInterfaceStatus a, NetworkInterfaceStatus b) =>
         string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase);
 

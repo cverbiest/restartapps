@@ -132,7 +132,7 @@ public sealed partial class NetworksPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("No network selected.");
+            State.LogMessage(LogCategory.Network, "No network selected.");
             return;
         }
 
@@ -147,7 +147,7 @@ public sealed partial class NetworksPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("No network selected.");
+            State.LogMessage(LogCategory.Network, "No network selected.");
             return;
         }
 
@@ -168,7 +168,7 @@ public sealed partial class NetworksPage : Page
         var selected = Selected().Where(row => row.Settings is not null).ToList();
         if (selected.Count == 0)
         {
-            State.LogMessage("None of the selected networks has anything to delete: no host check, and no settings of the launcher.");
+            State.LogMessage(LogCategory.Network, "None of the selected networks has anything to delete: no host check, and no settings of the launcher.");
             return;
         }
 
@@ -210,6 +210,6 @@ public sealed partial class NetworksPage : Page
         }
 
         State.Save();
-        State.LogMessage($"Deleted the settings of {string.Join(", ", selected.Select(row => row.Name))}.");
+        State.LogMessage(LogCategory.Network, $"Deleted the settings of {string.Join(", ", selected.Select(row => row.Name))}.");
     }
 }

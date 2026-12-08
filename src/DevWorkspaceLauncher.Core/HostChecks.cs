@@ -5,6 +5,34 @@ using System.Net.Sockets;
 
 namespace DevWorkspaceLauncher;
 
+/// <summary>How a host check tries its host.</summary>
+public enum HostCheckMethod
+{
+    /// <summary>An ICMP echo; blocked by many firewalls.</summary>
+    Ping,
+
+    /// <summary>A TCP connection to a port, closed as soon as it is made: no login, no credentials.</summary>
+    Tcp,
+
+    /// <summary>An HTTP(S) request; any response counts, whatever its status.</summary>
+    Http
+}
+
+/// <summary>
+/// What a host check's <see cref="NetworkInterfaceSettings.Host"/> says: <c>host</c> is a ping,
+/// <c>host:port</c> a TCP connection, an <c>http://</c> or <c>https://</c> URL a request.
+/// </summary>
+public sealed record HostCheckTarget(HostCheckMethod Method, string Host, int? Port = null, Uri? Url = null)
+{
+    /// <summary>As it is stored in the settings.</summary>
+    public override string ToString() => Method switch
+    {
+        HostCheckMethod.Http => Url!.OriginalString,
+        HostCheckMethod.Tcp => Host.Contains(':') ? $"[{Host}]:{Port}" : $"{Host}:{Port}",
+        _ => Host
+    };
+}
+
 /// <summary>
 /// Networks the launcher knows only by whether a host answers: a host reached through routes a script
 /// adds, say. Each is a <see cref="NetworkInterfaceSettings"/> with a <see cref="NetworkInterfaceSettings.Host"/>,
@@ -16,6 +44,38 @@ public static class HostChecks
 
     /// <summary>How long a ping or TCP connection may take before the host counts as not reachable.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
+
+    /// <summary>How long an HTTP(S) request may take: longer, for the TLS handshake and a proxy.</summary>
+    public static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>Well-known ports the TCP choice offers, with what usually listens there.</summary>
+    public static IReadOnlyList<(int Port, string Service)> CommonPorts { get; } =
+    [
+        (22, "SSH"), (3389, "RDP"), (443, "HTTPS"), (80, "HTTP"), (445, "SMB"), (5985, "WinRM")
+    ];
+
+    /// <summary>
+    /// What <paramref name="target"/> says to try: a ping, a TCP port or an HTTP(S) request; null when it is
+    /// none of those. See <see cref="Parse"/> for host and port.
+    /// </summary>
+    public static HostCheckTarget? ParseTarget(string? target)
+    {
+        target = target?.Trim();
+        if (target is not null
+            && (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || target.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+        {
+            return Uri.TryCreate(target, UriKind.Absolute, out var url) && url.Host.Length > 0 && !target.Any(char.IsWhiteSpace)
+                ? new HostCheckTarget(HostCheckMethod.Http, url.IdnHost.Trim('[', ']'), url.Port, url)
+                : null;
+        }
+
+        return Parse(target) switch
+        {
+            null => null,
+            { Port: { } port } parsed => new HostCheckTarget(HostCheckMethod.Tcp, parsed.Host, port),
+            var parsed => new HostCheckTarget(HostCheckMethod.Ping, parsed.Value.Host)
+        };
+    }
 
     /// <summary>Adds a host check to <paramref name="config"/>; the caller saves.</summary>
     public static NetworkInterfaceSettings Add(ConfigurationFile config, string? name, string host, string? connect)
@@ -77,10 +137,11 @@ public static class HostChecks
             : null;
 
     /// <summary>How <paramref name="host"/> is tried, for the details.</summary>
-    public static string Method(string? host) => Parse(host) switch
+    public static string Method(string? host) => ParseTarget(host) switch
     {
         null => "Not a valid host",
-        { Port: { } port } => $"TCP connection to port {port}",
+        { Method: HostCheckMethod.Http, Url: { } url } => $"{url.Scheme.ToUpperInvariant()} request (any response counts)",
+        { Method: HostCheckMethod.Tcp, Port: { } port } => $"TCP connection to port {port}",
         _ => "Ping"
     };
 
@@ -89,24 +150,22 @@ public static class HostChecks
     {
         IPAddress? address = null;
         var reachable = false;
-        if (Parse(settings.Host) is var (host, port))
+        if (ParseTarget(settings.Host) is { } target)
         {
-            using var cancel = new CancellationTokenSource(Timeout);
+            using var cancel = new CancellationTokenSource(target.Method == HostCheckMethod.Http ? HttpTimeout : Timeout);
             try
             {
-                var addresses = IPAddress.TryParse(host, out var literal)
-                    ? [literal]
-                    : await Dns.GetHostAddressesAsync(host, cancel.Token);
-                address = addresses.FirstOrDefault(candidate => candidate.AddressFamily == AddressFamily.InterNetwork)
-                    ?? addresses.FirstOrDefault();
-                if (address is not null)
+                address = await ResolveAsync(target.Host, cancel.Token);
+                reachable = target.Method switch
                 {
-                    reachable = port is { } tcpPort
-                        ? await ConnectsAsync(address, tcpPort, cancel.Token)
-                        : await PingsAsync(address);
-                }
+                    // Sent even when the name does not resolve here: a proxy may resolve it.
+                    HostCheckMethod.Http => await RespondsAsync(target.Url!, cancel.Token),
+                    _ when address is null => false,
+                    HostCheckMethod.Tcp => await ConnectsAsync(address, target.Port!.Value, cancel.Token),
+                    _ => await PingsAsync(address)
+                };
             }
-            catch (Exception ex) when (ex is SocketException or OperationCanceledException or PingException)
+            catch (Exception ex) when (ex is SocketException or OperationCanceledException or PingException or HttpRequestException)
             {
                 // Not found, or no answer in time: not reachable.
             }
@@ -127,6 +186,49 @@ public static class HostChecks
         IPv4 = address is { AddressFamily: AddressFamily.InterNetwork } ? [address.ToString()] : [],
         IPv6 = address is { AddressFamily: AddressFamily.InterNetworkV6 } ? [address.ToString()] : []
     };
+
+    /// <summary>The host's address, IPv4 preferred; null when the name does not resolve.</summary>
+    private static async Task<IPAddress?> ResolveAsync(string host, CancellationToken cancel)
+    {
+        if (IPAddress.TryParse(host, out var literal))
+        {
+            return literal;
+        }
+
+        try
+        {
+            var addresses = await Dns.GetHostAddressesAsync(host, cancel);
+            return addresses.FirstOrDefault(candidate => candidate.AddressFamily == AddressFamily.InterNetwork)
+                ?? addresses.FirstOrDefault();
+        }
+        catch (SocketException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// One client for every request. Redirects are not followed and any certificate is accepted: any answer
+    /// at all - a 401, a 404, a self-signed certificate - shows the network is there. Only a HEAD request is
+    /// sent, and nothing of the response is read beyond its headers.
+    /// </summary>
+    private static readonly HttpClient Http = new(new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        PooledConnectionLifetime = TimeSpan.Zero,
+        SslOptions = { RemoteCertificateValidationCallback = (_, _, _, _) => true }
+    })
+    {
+        Timeout = System.Threading.Timeout.InfiniteTimeSpan
+    };
+
+    private static async Task<bool> RespondsAsync(Uri url, CancellationToken cancel)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, url);
+        using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel);
+        return true;
+    }
 
     private static async Task<bool> PingsAsync(IPAddress address)
     {

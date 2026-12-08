@@ -91,7 +91,7 @@ public sealed partial class LaunchItemsPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("Nothing selected.");
+            State.LogMessage(LogCategory.Activities, "Nothing selected.");
             return;
         }
 
@@ -112,7 +112,7 @@ public sealed partial class LaunchItemsPage : Page
         var activity = new Activity { Name = ActivityOperations.UniqueName(State.Config.Activities, name.Trim()) };
         State.Config.Activities.Add(activity);
         State.Save();
-        State.LogMessage($"Created activity '{activity.Name}'. Add items to it with Add to activity on any tab.");
+        State.LogMessage(LogCategory.Activities, $"Created activity '{activity.Name}'. Add items to it with Add to activity on any tab.");
     }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
@@ -120,14 +120,14 @@ public sealed partial class LaunchItemsPage : Page
         var selected = Selected();
         if (selected is not [{ Target: Activity activity }])
         {
-            State.LogMessage("Select one activity to edit.");
+            State.LogMessage(LogCategory.Activities, "Select one activity to edit.");
             return;
         }
 
         if (await ActivityEditor.EditAsync(XamlRoot, activity))
         {
             State.Save();
-            State.LogMessage($"Updated activity '{activity.Name}'.");
+            State.LogMessage(LogCategory.Activities, $"Updated activity '{activity.Name}'.");
         }
     }
 

@@ -125,7 +125,7 @@ internal sealed class RdpConnectWindow : Window
         ShowConnecting();
         try
         {
-            var (mstsc, _) = RdpLauncher.Launch(RdpResolver.Resolve(_state.Config, session), session.Name, _state.LogMessage);
+            var (mstsc, _) = RdpLauncher.Launch(RdpResolver.Resolve(_state.Config, session), session.Name, _state.Logger(LogCategory.Rdp));
             switch (await RdpLauncher.WaitForConnectionAsync(mstsc, _closed.Token))
             {
                 case RdpConnectOutcome.Connected:
@@ -162,7 +162,7 @@ internal sealed class RdpConnectWindow : Window
 
     private void ShowFailure(string message, RdpFix fix)
     {
-        _state.LogMessage($"Could not connect to '{_session.Name}': {message}");
+        _state.LogMessage(LogCategory.Rdp, $"Could not connect to '{_session.Name}': {message}");
         _heading.Text = $"Could not connect to {_session.Name}";
         _message.Text = message;
         _progress.Visibility = Visibility.Collapsed;
@@ -193,7 +193,7 @@ internal sealed class RdpConnectWindow : Window
         switch (_shownFix)
         {
             case RdpFix.OpenCredentialManager:
-                CredentialStore.OpenManager(_state.LogMessage);
+                CredentialStore.OpenManager(_state.Logger(LogCategory.Rdp));
                 break;
         }
     }

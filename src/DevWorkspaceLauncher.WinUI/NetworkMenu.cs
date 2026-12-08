@@ -97,7 +97,7 @@ internal static class NetworkMenu
                         // Only preferred workspaces have settings; this makes it one.
                         favorite = new WorkspaceFavorite { Name = row.Name, Uri = row.Uri };
                         State.Config.Workspaces.Add(favorite);
-                        State.LogMessage($"Added {row.Name} to the preferred workspaces, to remember its network.");
+                        State.LogMessage(LogCategory.Network, $"Added {row.Name} to the preferred workspaces, to remember its network.");
                     }
 
                     if (favorite is not null)
@@ -116,7 +116,7 @@ internal static class NetworkMenu
 
         NetworkRequirements.Tidy(State.Config);
         State.Save();
-        State.LogMessage(network is null
+        State.LogMessage(LogCategory.Network, network is null
             ? $"{selected.Count} item(s) need no network."
             : $"{selected.Count} item(s) need {NetworkRequirements.NameOf(State.Config, network.Id)}.");
     }

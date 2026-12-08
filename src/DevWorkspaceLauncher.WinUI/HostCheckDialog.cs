@@ -12,11 +12,7 @@ internal static class HostCheckDialog
     public static async Task AddAsync(XamlRoot xamlRoot)
     {
         var name = new TextBox { Header = "Name", PlaceholderText = "The host, unless you name it" };
-        var host = new TextBox
-        {
-            Header = "Host that answers when the network is there",
-            PlaceholderText = "server.example.com, 10.1.2.3, or host:port to try a TCP port instead of ping"
-        };
+        var editor = new HostCheckEditor(null);
         var applications = State.Config.Applications.Where(app => !app.Disabled).Select(app => app.Name)
             .Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         var connect = new ComboBox
@@ -44,17 +40,19 @@ internal static class HostCheckDialog
                         TextWrapping = TextWrapping.Wrap,
                         Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
                     },
-                    name, host, connect, error
+                    name, editor.View, connect, error
                 }
             },
             PrimaryButtonText = "Add",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary
         };
+        string? target = null;
         dialog.PrimaryButtonClick += (_, args) =>
         {
-            error.Text = HostChecks.Parse(host.Text) is null ? "Give a host name or address, optionally with :port." : string.Empty;
-            args.Cancel = error.Text.Length > 0;
+            target = editor.Target(out var message);
+            error.Text = message;
+            args.Cancel = target is null;
         };
 
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
@@ -62,8 +60,9 @@ internal static class HostCheckDialog
             return;
         }
 
-        var settings = HostChecks.Add(State.Config, name.Text, host.Text, connect.SelectedIndex > 0 ? (string)connect.SelectedItem : null);
+        var settings = HostChecks.Add(State.Config, name.Text, target!, connect.SelectedIndex > 0 ? (string)connect.SelectedItem : null);
         State.Save();
-        State.LogMessage($"Added host check '{settings.Name ?? settings.Host}'.");
+        State.LogMessage(LogCategory.Network, $"Added host check '{settings.Name ?? settings.Host}': tries {settings.Host} ({HostChecks.Method(settings.Host)}).");
+        NetworkLogger.ReadNow();
     }
 }

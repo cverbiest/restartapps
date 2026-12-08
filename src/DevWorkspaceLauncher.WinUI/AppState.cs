@@ -18,16 +18,16 @@ public sealed class AppState
 
     public string ConfigPath => AppConfigurationStore.FilePath;
 
-    /// <summary>Every log line, timestamped, oldest first.</summary>
-    public ObservableCollection<string> Log { get; } = [];
+    /// <summary>Every log entry, oldest first.</summary>
+    public ObservableCollection<LogEntry> Log { get; } = [];
 
     public bool Busy { get; private set; }
 
     /// <summary>Whether the Workspaces page shows every recent workspace rather than the preferred ones.</summary>
     public bool ShowAllWorkspaces { get; set; }
 
-    /// <summary>Raised with each message as it is logged (without the timestamp).</summary>
-    public event EventHandler<string>? MessageLogged;
+    /// <summary>Raised with each entry as it is logged.</summary>
+    public event EventHandler<LogEntry>? MessageLogged;
 
     /// <summary>
     /// Raised after the configuration was reloaded from disk or saved from here - either way the rail
@@ -60,7 +60,7 @@ public sealed class AppState
             _loaded = true;
             if (setupMessage is not null)
             {
-                LogMessage(setupMessage);
+                LogMessage(LogCategory.Configuration, setupMessage);
             }
 
             if (ConvertToActivities() | ConvertToActions())
@@ -70,7 +70,7 @@ public sealed class AppState
         }
         catch (Exception ex)
         {
-            LogMessage($"Failed to load configuration: {ex.Message} Nothing will be saved until the file loads; fix it and it reloads.");
+            LogMessage(LogCategory.Configuration, $"Failed to load configuration: {ex.Message} Nothing will be saved until the file loads; fix it and it reloads.");
         }
 
         // ~/.ssh/config is read again whenever the window comes to the front, so edits made elsewhere show.
@@ -81,21 +81,30 @@ public sealed class AppState
         {
             _watcher = new ConfigurationWatcher(ConfigPath) { LastKnownJson = lastKnownJson };
             _watcher.Reloaded += (_, reloaded) => ApplyReload(reloaded);
-            _watcher.Failed += (_, message) => LogMessage(message);
+            _watcher.Failed += (_, message) => LogMessage(LogCategory.Configuration, message);
             _watcher.Start();
-            LogMessage($"Watching {ConfigPath} for changes.");
+            LogMessage(LogCategory.Configuration, $"Watching {ConfigPath} for changes.");
         }
         catch (Exception ex)
         {
-            LogMessage($"Could not watch the configuration file: {ex.Message}");
+            LogMessage(LogCategory.Configuration, $"Could not watch the configuration file: {ex.Message}");
         }
     }
 
-    public void LogMessage(string message)
+    public void LogMessage(string message) => LogMessage(LogCategory.General, message);
+
+    public void LogMessage(LogCategory category, string message)
     {
-        Log.Add($"{DateTime.Now:HH:mm:ss}: {message}");
-        MessageLogged?.Invoke(this, message);
+        var entry = new LogEntry(DateTime.Now, category, message);
+        Log.Add(entry);
+        MessageLogged?.Invoke(this, entry);
     }
+
+    /// <summary>A log callback for Core code that takes one, logging under <paramref name="category"/>.</summary>
+    public Action<string> Logger(LogCategory category) => message => LogMessage(category, message);
+
+    /// <summary>Empties the log.</summary>
+    public void ClearLog() => Log.Clear();
 
     /// <summary>
     /// Writes the configuration back. Refused while the file has never loaded: what is in memory then is
@@ -105,7 +114,7 @@ public sealed class AppState
     {
         if (!_loaded)
         {
-            LogMessage($"Not saved: {ConfigPath} did not load. Fix the file - it reloads automatically - and try again.");
+            LogMessage(LogCategory.Configuration, $"Not saved: {ConfigPath} did not load. Fix the file - it reloads automatically - and try again.");
             return;
         }
 
@@ -118,12 +127,12 @@ public sealed class AppState
                 _watcher.LastKnownJson = json;
             }
 
-            LogMessage($"Saved {ConfigPath}.");
+            LogMessage(LogCategory.Configuration, $"Saved {ConfigPath}.");
             ConfigurationChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
-            LogMessage($"Failed to save configuration: {ex.Message}");
+            LogMessage(LogCategory.Configuration, $"Failed to save configuration: {ex.Message}");
         }
     }
 
@@ -160,11 +169,11 @@ public sealed class AppState
             {
                 if (AppController.IsRunning(app))
                 {
-                    LogMessage($"{app.Name} is already running.");
+                    LogMessage(LogCategory.Actions, $"{app.Name} is already running.");
                 }
                 else
                 {
-                    AppController.Start(app, LogMessage);
+                    AppController.Start(app, Logger(LogCategory.Actions));
                 }
             }
 
@@ -176,7 +185,7 @@ public sealed class AppState
         {
             foreach (var app in apps)
             {
-                await AppController.StopAsync(app, LogMessage);
+                await AppController.StopAsync(app, Logger(LogCategory.Actions));
             }
         });
 
@@ -186,7 +195,7 @@ public sealed class AppState
         {
             foreach (var app in apps.Where(app => app.CanStop))
             {
-                await AppController.StopAsync(app, LogMessage);
+                await AppController.StopAsync(app, Logger(LogCategory.Actions));
             }
 
             await Task.Delay(TimeSpan.FromSeconds(1));
@@ -195,11 +204,11 @@ public sealed class AppState
                 // One that cannot be stopped is still running; starting it again would make a second one.
                 if (!app.CanStop && AppController.IsRunning(app))
                 {
-                    LogMessage($"{app.Name} cannot be stopped (StopMethod None) and is already running.");
+                    LogMessage(LogCategory.Actions, $"{app.Name} cannot be stopped (StopMethod None) and is already running.");
                 }
                 else
                 {
-                    AppController.Start(app, LogMessage);
+                    AppController.Start(app, Logger(LogCategory.Actions));
                 }
             }
         });
@@ -217,7 +226,7 @@ public sealed class AppState
                 break;
 
             case BuiltInAction builtIn:
-                BuiltInActionRunner.Run(builtIn, LogMessage);
+                BuiltInActionRunner.Run(builtIn, Logger(LogCategory.Actions));
                 break;
         }
     }
@@ -226,11 +235,11 @@ public sealed class AppState
     {
         try
         {
-            AppController.StartOrFocus(app, LogMessage);
+            AppController.StartOrFocus(app, Logger(LogCategory.Actions));
         }
         catch (Exception ex)
         {
-            LogMessage($"Could not start {app.Name}: {ex.Message}");
+            LogMessage(LogCategory.Actions, $"Could not start {app.Name}: {ex.Message}");
         }
     }
 
@@ -246,7 +255,7 @@ public sealed class AppState
 
         await RunBusyAsync(async () =>
         {
-            await ActivityRunner.RunAsync(activity, Config, LogMessage, session => RdpConnectWindow.Connect(this, session));
+            await ActivityRunner.RunAsync(activity, Config, Logger(LogCategory.Activities), session => RdpConnectWindow.Connect(this, session));
             RaiseWorkspacesChanged();
         });
     }
@@ -312,7 +321,7 @@ public sealed class AppState
         }
         catch (Exception ex)
         {
-            LogMessage($"Could not read {SshConfigPath}: {ex.Message}");
+            LogMessage(LogCategory.Ssh, $"Could not read {SshConfigPath}: {ex.Message}");
         }
     }
 
@@ -329,7 +338,7 @@ public sealed class AppState
             {
                 _ssh = current;
                 ConfigurationChanged?.Invoke(this, EventArgs.Empty);
-                LogMessage($"Not saved: {SshConfigPath} changed outside the launcher. It has been read again; please redo the change.");
+                LogMessage(LogCategory.Ssh, $"Not saved: {SshConfigPath} changed outside the launcher. It has been read again; please redo the change.");
                 return false;
             }
 
@@ -341,13 +350,13 @@ public sealed class AppState
             var text = current.Document.ToText();
             SshConfigStore.Save(SshConfigPath, current.Text, text);
             _ssh = new SshConfigSnapshot(SshConfigDocument.Parse(text), text);
-            LogMessage($"Saved {SshConfigPath}.");
+            LogMessage(LogCategory.Ssh, $"Saved {SshConfigPath}.");
             ConfigurationChanged?.Invoke(this, EventArgs.Empty);
             return true;
         }
         catch (Exception ex)
         {
-            LogMessage($"Failed to save {SshConfigPath}: {ex.Message}");
+            LogMessage(LogCategory.Ssh, $"Failed to save {SshConfigPath}: {ex.Message}");
             ReloadSshHosts();
             return false;
         }
@@ -367,7 +376,7 @@ public sealed class AppState
 
         foreach (var host in hosts)
         {
-            await SshLauncher.ConnectAsync(host.Alias, Config.SshClient, LogMessage);
+            await SshLauncher.ConnectAsync(host.Alias, Config.SshClient, Logger(LogCategory.Ssh));
         }
     }
 
@@ -386,7 +395,7 @@ public sealed class AppState
 
         foreach (var (host, publicKey) in hosts)
         {
-            await SshCopyId.RunAsync(host.Alias, publicKey, LogMessage);
+            await SshCopyId.RunAsync(host.Alias, publicKey, Logger(LogCategory.Ssh));
         }
     }
 
@@ -408,16 +417,16 @@ public sealed class AppState
             File.Copy(ConfigPath, backup, overwrite: false);
             foreach (var message in ActivityMigration.Convert(Config))
             {
-                LogMessage(message);
+                LogMessage(LogCategory.Configuration, message);
             }
 
-            LogMessage($"Kept the configuration from before the conversion as {backup}.");
+            LogMessage(LogCategory.Configuration, $"Kept the configuration from before the conversion as {backup}.");
             Save();
             return true;
         }
         catch (Exception ex)
         {
-            LogMessage($"Failed to convert profiles and sessions into activities: {ex.Message}");
+            LogMessage(LogCategory.Configuration, $"Failed to convert profiles and sessions into activities: {ex.Message}");
             return false;
         }
     }
@@ -439,16 +448,16 @@ public sealed class AppState
             File.Copy(ConfigPath, backup, overwrite: false);
             foreach (var message in ActionMigration.Convert(Config))
             {
-                LogMessage(message);
+                LogMessage(LogCategory.Configuration, message);
             }
 
-            LogMessage($"Kept the configuration from before the conversion as {backup}.");
+            LogMessage(LogCategory.Configuration, $"Kept the configuration from before the conversion as {backup}.");
             Save();
             return true;
         }
         catch (Exception ex)
         {
-            LogMessage($"Failed to convert apps into actions: {ex.Message}");
+            LogMessage(LogCategory.Configuration, $"Failed to convert apps into actions: {ex.Message}");
             return false;
         }
     }
@@ -464,7 +473,7 @@ public sealed class AppState
         var visible = VisibleApplications.Count;
         var hidden = Config.Applications.Count() - visible;
         var hiddenText = hidden == 0 ? string.Empty : $", {hidden} disabled";
-        LogMessage($"Configuration reloaded ({visible} application(s){hiddenText}, {Config.Activities.Count} activity(ies), {Config.RdpSessions.Count} RDP session(s)).");
+        LogMessage(LogCategory.Configuration, $"Configuration reloaded ({visible} application(s){hiddenText}, {Config.Activities.Count} activity(ies), {Config.RdpSessions.Count} RDP session(s)).");
     }
 
     private void SetBusy(bool busy)

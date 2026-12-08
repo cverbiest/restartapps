@@ -58,4 +58,14 @@ public class NetworkChangesTests
 
         Assert.Equal(["Wi-Fi Office connected, 10.0.0.5."], Describe(Wifi(false), Wifi(true), config));
     }
+
+    [Fact]
+    public void Summary_lists_connected_networks_and_every_host_check() =>
+        Assert.Equal(
+            "Networks: Wi-Fi contoso-guest connected, 10.0.0.5; Host check rds01 is not reachable.",
+            NetworkChanges.Summary([Wifi(true), Host(false)], new ConfigurationFile()));
+
+    [Fact]
+    public void Summary_says_when_nothing_is_connected() =>
+        Assert.Equal("Networks: none connected.", NetworkChanges.Summary([Wifi(false)], new ConfigurationFile()));
 }

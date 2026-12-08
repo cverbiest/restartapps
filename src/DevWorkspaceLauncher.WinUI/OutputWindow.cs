@@ -38,13 +38,13 @@ internal static class OutputFollower
             var exitCode = CapturedOutput.ExitCode(run);
             foreach (var line in tail.ReadNew(final: exitCode is not null).Where(line => line.Trim().Length > 0))
             {
-                state.LogMessage($"{run.App.Name}: {line}");
+                state.LogMessage(LogCategory.Actions, $"{run.App.Name}: {line}");
             }
 
             if (exitCode is { } code)
             {
                 timer.Stop();
-                state.LogMessage(code == 0 ? $"{run.App.Name} finished." : $"Failed: {run.App.Name} ended with exit code {code}.");
+                state.LogMessage(LogCategory.Actions, code == 0 ? $"{run.App.Name} finished." : $"Failed: {run.App.Name} ended with exit code {code}.");
                 CapturedOutput.Delete(run);
             }
         };
@@ -178,7 +178,7 @@ internal sealed class OutputWindow : Window
                 _status.Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
             }
 
-            _state.LogMessage(code == 0 ? $"{_run.App.Name} finished." : $"Failed: {_run.App.Name} ended with exit code {code}.");
+            _state.LogMessage(LogCategory.Actions, code == 0 ? $"{_run.App.Name} finished." : $"Failed: {_run.App.Name} ended with exit code {code}.");
         }
     }
 

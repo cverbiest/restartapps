@@ -145,7 +145,7 @@ internal static class NetworkStatus
                 return;
             }
 
-            state.LogMessage($"No action '{connectWith}' to connect {status.InterfaceName} with; opening Windows' dialog instead.");
+            state.LogMessage(LogCategory.Network, $"No action '{connectWith}' to connect {status.InterfaceName} with; opening Windows' dialog instead.");
         }
 
         var (fileName, arguments) = status.ConnectCommand;
@@ -155,7 +155,7 @@ internal static class NetworkStatus
         }
         catch (Exception ex)
         {
-            state.LogMessage($"Could not open {fileName}: {ex.Message}");
+            state.LogMessage(LogCategory.Network, $"Could not open {fileName}: {ex.Message}");
         }
     }
 

@@ -104,7 +104,7 @@ public sealed partial class ActionsPage : Page
         var builtIns = Selected().OfType<BuiltInAction>().ToList();
         if (builtIns.Count > 0)
         {
-            State.LogMessage($"Built-in actions cannot {verb}; {string.Join(", ", builtIns.Select(action => $"'{action.Name}'"))} skipped.");
+            State.LogMessage(LogCategory.Actions, $"Built-in actions cannot {verb}; {string.Join(", ", builtIns.Select(action => $"'{action.Name}'"))} skipped.");
         }
 
         await RunApplicationsAsync(run);
@@ -119,7 +119,7 @@ public sealed partial class ActionsPage : Page
         }
         else if (!Selected().OfType<BuiltInAction>().Any())
         {
-            State.LogMessage("No (enabled) action selected.");
+            State.LogMessage(LogCategory.Actions, "No (enabled) action selected.");
         }
 
         Refresh();
@@ -164,7 +164,7 @@ public sealed partial class ActionsPage : Page
         {
             State.Config.Actions.Add(app);
             State.Save();
-            State.LogMessage($"Added application '{app.Name}'.");
+            State.LogMessage(LogCategory.Actions, $"Added application '{app.Name}'.");
         }
     }
 
@@ -173,7 +173,7 @@ public sealed partial class ActionsPage : Page
         switch (Selected())
         {
             case [BuiltInAction builtIn]:
-                State.LogMessage($"'{builtIn.Name}' is built in; it has nothing to edit.");
+                State.LogMessage(LogCategory.Actions, $"'{builtIn.Name}' is built in; it has nothing to edit.");
                 return;
 
             case [ApplicationAction app]:
@@ -186,13 +186,13 @@ public sealed partial class ActionsPage : Page
                     }
 
                     State.Save();
-                    State.LogMessage($"Updated application '{app.Name}'.");
+                    State.LogMessage(LogCategory.Actions, $"Updated application '{app.Name}'.");
                 }
 
                 return;
 
             default:
-                State.LogMessage("Select one application to edit.");
+                State.LogMessage(LogCategory.Actions, "Select one application to edit.");
                 return;
         }
     }
@@ -201,7 +201,7 @@ public sealed partial class ActionsPage : Page
         await ItemActions.DeleteAsync(XamlRoot, Selected().Cast<object>().ToList());
 
     private void EditConfig_Click(object sender, RoutedEventArgs e) =>
-        ConfigFileOpener.Open(State.ConfigPath, State.LogMessage);
+        ConfigFileOpener.Open(State.ConfigPath, State.Logger(LogCategory.Actions));
 
     private static readonly string[] OutputChoices = ["Not captured (only its own window)", "In the activity log", "In an output window"];
 

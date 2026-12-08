@@ -86,7 +86,7 @@ public sealed partial class SshHostsPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("No SSH host selected.");
+            State.LogMessage(LogCategory.Ssh, "No SSH host selected.");
             return;
         }
 
@@ -120,7 +120,7 @@ public sealed partial class SshHostsPage : Page
                 return true;
             }))
         {
-            State.LogMessage($"Added SSH host '{fields.Alias}'.");
+            State.LogMessage(LogCategory.Ssh, $"Added SSH host '{fields.Alias}'.");
         }
     }
 
@@ -129,7 +129,7 @@ public sealed partial class SshHostsPage : Page
         var selected = Selected();
         if (selected.Count != 1)
         {
-            State.LogMessage("Select one SSH host to edit.");
+            State.LogMessage(LogCategory.Ssh, "Select one SSH host to edit.");
             return;
         }
 
@@ -146,7 +146,7 @@ public sealed partial class SshHostsPage : Page
             State.Save();
         }
 
-        State.LogMessage($"Updated SSH host '{fields.Alias}'.");
+        State.LogMessage(LogCategory.Ssh, $"Updated SSH host '{fields.Alias}'.");
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
@@ -158,7 +158,7 @@ public sealed partial class SshHostsPage : Page
         var selected = Selected();
         if (selected.Count == 0)
         {
-            State.LogMessage("No SSH host selected.");
+            State.LogMessage(LogCategory.Ssh, "No SSH host selected.");
             return;
         }
 
@@ -172,7 +172,7 @@ public sealed partial class SshHostsPage : Page
             }
             else
             {
-                State.LogMessage(host.IdentityFile.Length > 0
+                State.LogMessage(LogCategory.Ssh, host.IdentityFile.Length > 0
                     ? $"No public key for {host.Alias}: {host.IdentityFile}.pub is not there."
                     : $"No public key for {host.Alias}: create one with 'ssh-keygen -t ed25519', then try again.");
             }
@@ -194,7 +194,7 @@ public sealed partial class SshHostsPage : Page
         await State.CopySshIdAsync(withKey);
     }
 
-    private void OpenFile_Click(object sender, RoutedEventArgs e) => ConfigFileOpener.Open(State.SshConfigPath, State.LogMessage);
+    private void OpenFile_Click(object sender, RoutedEventArgs e) => ConfigFileOpener.Open(State.SshConfigPath, State.Logger(LogCategory.Ssh));
 
     /// <summary>Shows the host's fields in a dialog; returns them on OK, null on Cancel.</summary>
     private async Task<SshHostFields?> EditAsync(SshHostEntry? entry, string title)

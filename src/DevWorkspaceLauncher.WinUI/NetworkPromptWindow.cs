@@ -25,7 +25,7 @@ internal static class NetworkGate
             var items = network.Select(need => need.Item).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (!await NetworkPromptWindow.AskAsync(state, network.Key, items))
             {
-                state.LogMessage($"Cancelled {string.Join(", ", items)}: {NetworkRequirements.NameOf(state.Config, network.Key)} is not available.");
+                state.LogMessage(LogCategory.Network, $"Cancelled {string.Join(", ", items)}: {NetworkRequirements.NameOf(state.Config, network.Key)} is not available.");
                 return false;
             }
         }
@@ -180,7 +180,7 @@ internal sealed class NetworkPromptWindow : Window
         System.Diagnostics.Process? script = null;
         if (ConnectAction is ApplicationAction { IsTracked: false } app)
         {
-            script = AppController.StartAndReturnProcess(app, _state.LogMessage);
+            script = AppController.StartAndReturnProcess(app, _state.Logger(LogCategory.Network));
             if (script is null)
             {
                 // Not started (the UAC prompt cancelled, say); the log says why.
@@ -200,7 +200,7 @@ internal sealed class NetworkPromptWindow : Window
             }
             catch (Exception ex)
             {
-                _state.LogMessage($"Could not open the VPN dialog for {entry}: {ex.Message}");
+                _state.LogMessage(LogCategory.Network, $"Could not open the VPN dialog for {entry}: {ex.Message}");
             }
         }
 
@@ -230,11 +230,11 @@ internal sealed class NetworkPromptWindow : Window
                     return;
                 }
 
-                _state.LogMessage($"{scriptName} finished{ExitCodeText(script)}.");
+                _state.LogMessage(LogCategory.Network, $"{scriptName} finished{ExitCodeText(script)}.");
                 NetworkStatus.RecheckSoon();
                 if (await NetworkRequirements.IsAvailableAsync(_state.Config, _networkId))
                 {
-                    _state.LogMessage($"{_networkName} is available.");
+                    _state.LogMessage(LogCategory.Network, $"{_networkName} is available.");
                     Answer(true);
                     return;
                 }
@@ -277,7 +277,7 @@ internal sealed class NetworkPromptWindow : Window
 
                 if (await NetworkRequirements.IsAvailableAsync(_state.Config, _networkId))
                 {
-                    _state.LogMessage($"{_networkName} is available.");
+                    _state.LogMessage(LogCategory.Network, $"{_networkName} is available.");
                     Answer(true);
                     return true;
                 }

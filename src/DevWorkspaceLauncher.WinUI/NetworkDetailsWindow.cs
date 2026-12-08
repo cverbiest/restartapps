@@ -23,7 +23,7 @@ internal sealed class NetworkDetailsWindow : Window
 
     private static readonly string[] StartPageChoices = ["When connected", "Always (pinned)", "Never (hidden)"];
     private readonly AutoSuggestBox _connectWith;
-    private readonly TextBox? _host;
+    private readonly HostCheckEditor? _host;
     private readonly TextBlock _error;
     private readonly List<string> _applications;
 
@@ -112,13 +112,8 @@ internal sealed class NetworkDetailsWindow : Window
         AddRow(details, string.Empty, new Border { Height = 8 });
         if (item.Settings is { IsHostCheck: true } hostCheck)
         {
-            _host = new TextBox
-            {
-                Text = hostCheck.Host,
-                PlaceholderText = "host, address, or host:port to try a TCP port instead of ping"
-            };
-            ToolTipService.SetToolTip(_host, "The host that answers when this network is there: pinged, or with :port, a TCP connection to that port.");
-            AddRow(details, "Host to check", _host);
+            _host = new HostCheckEditor(hostCheck.Host);
+            AddRow(details, "Host check", _host.View);
         }
 
         AddRow(details, "Display name", _name);
@@ -289,23 +284,31 @@ internal sealed class NetworkDetailsWindow : Window
 
     private void Save()
     {
+        var hostChanged = false;
         if (_host is not null)
         {
-            if (HostChecks.Parse(_host.Text) is null)
+            if (_host.Target(out var error) is not { } target)
             {
-                _error.Text = "Give a host name or address, optionally with :port.";
+                _error.Text = error;
                 return;
             }
 
-            if (NetworkInterfaceSettings.Find(_state.Config, _item.Status.Id) is { } settings)
+            if (NetworkInterfaceSettings.Find(_state.Config, _item.Status.Id) is { } settings && settings.Host != target)
             {
-                settings.Host = _host.Text.Trim();
+                settings.Host = target;
+                hostChanged = true;
             }
         }
 
         NetworkInterfaceSettings.Set(_state.Config, _item.Status, _name.Text,
             hidden: _startPage.SelectedIndex == 2, ConnectWith, favorite: _startPage.SelectedIndex == 1);
         _state.Save();
+        if (hostChanged && NetworkInterfaceSettings.Find(_state.Config, _item.Status.Id) is { Host: { } host } saved)
+        {
+            _state.LogMessage(LogCategory.Network, $"Host check '{saved.Name ?? host}' now tries {host} ({HostChecks.Method(host)}).");
+            NetworkLogger.ReadNow();
+        }
+
         Close();
     }
 
@@ -330,7 +333,8 @@ internal sealed class NetworkDetailsWindow : Window
             _state.Config.NetworkInterfaces.Remove(settings);
             NetworkRequirements.Forget(_state.Config, settings.Id);
             _state.Save();
-            _state.LogMessage($"Deleted host check '{_item.Name}'.");
+            _state.LogMessage(LogCategory.Network, $"Deleted host check '{_item.Name}'.");
+            NetworkLogger.ReadNow();
         }
 
         Close();

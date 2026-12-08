@@ -90,4 +90,65 @@ public class HostChecksTests
 
         Assert.False(status.Connected);
     }
+
+    [Theory]
+    [InlineData("server.example.com", HostCheckMethod.Ping, "server.example.com", null)]
+    [InlineData("server:22", HostCheckMethod.Tcp, "server", 22)]
+    [InlineData("[fe80::1]:3389", HostCheckMethod.Tcp, "fe80::1", 3389)]
+    [InlineData("https://intranet.example.com/health", HostCheckMethod.Http, "intranet.example.com", 443)]
+    [InlineData("http://10.1.2.3:8080/", HostCheckMethod.Http, "10.1.2.3", 8080)]
+    public void Parses_the_method_from_the_target(string target, HostCheckMethod method, string host, int? port)
+    {
+        var parsed = HostChecks.ParseTarget(target);
+
+        Assert.NotNull(parsed);
+        Assert.Equal((method, host, port), (parsed.Method, parsed.Host, parsed.Port));
+        Assert.Equal(target, parsed.ToString());
+    }
+
+    [Theory]
+    [InlineData("https://")]
+    [InlineData("http://two words")]
+    [InlineData("ftp://server")]
+    public void Rejects_what_is_no_target(string target) => Assert.Null(HostChecks.ParseTarget(target));
+
+    [Fact]
+    public void Tcp_target_puts_brackets_round_an_ipv6_address() =>
+        Assert.Equal("[fe80::1]:22", new HostCheckTarget(HostCheckMethod.Tcp, "fe80::1", 22).ToString());
+
+    [Theory]
+    [InlineData("server", "Ping")]
+    [InlineData("server:22", "TCP connection to port 22")]
+    [InlineData("https://server/", "HTTPS request (any response counts)")]
+    public void Method_says_how_it_is_tried(string target, string method) => Assert.Equal(method, HostChecks.Method(target));
+
+    [Fact]
+    public async Task Http_check_counts_any_response_as_reachable()
+    {
+        using var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var server = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            var stream = client.GetStream();
+            var buffer = new byte[4096];
+            await stream.ReadAsync(buffer);
+            var response = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray();
+            await stream.WriteAsync(response);
+        });
+
+        var status = await HostChecks.CheckAsync(new NetworkInterfaceSettings { Id = "host:1", Host = $"http://127.0.0.1:{port}/" });
+        await server;
+
+        Assert.True(status.Connected);
+    }
+
+    [Fact]
+    public async Task Http_check_without_a_server_is_not_reachable()
+    {
+        var status = await HostChecks.CheckAsync(new NetworkInterfaceSettings { Id = "host:1", Host = "http://127.0.0.1:1/" });
+
+        Assert.False(status.Connected);
+    }
 }

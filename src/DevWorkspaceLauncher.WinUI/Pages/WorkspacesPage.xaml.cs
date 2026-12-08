@@ -104,7 +104,7 @@ public sealed partial class WorkspacesPage : Page
     {
         if (sender is FrameworkElement { DataContext: WorkspaceItem item })
         {
-            WorkspaceController.TogglePreferred(State.Config, item.Row, State.LogMessage);
+            WorkspaceController.TogglePreferred(State.Config, item.Row, State.Logger(LogCategory.Workspaces));
             State.Save();
         }
     }
@@ -116,7 +116,7 @@ public sealed partial class WorkspacesPage : Page
             && !LaunchItemsPage.IsInButton(e.OriginalSource as DependencyObject)
             && (item.IsOpen || await State.CheckWorkspaceNetworksAsync([(item.Uri, item.Name)])))
         {
-            WorkspaceController.Launch(item.Row, State.Config.VsCodeExecutable, State.LogMessage);
+            WorkspaceController.Launch(item.Row, State.Config.VsCodeExecutable, State.Logger(LogCategory.Workspaces));
         }
     }
 
@@ -127,7 +127,7 @@ public sealed partial class WorkspacesPage : Page
         var selected = Selected().Select(item => (item.Uri, item.Name)).ToList();
         if (selected.Count == 0)
         {
-            State.LogMessage("No workspace selected.");
+            State.LogMessage(LogCategory.Workspaces, "No workspace selected.");
             return;
         }
 
@@ -137,7 +137,7 @@ public sealed partial class WorkspacesPage : Page
             return;
         }
 
-        await State.RunBusyAsync(() => WorkspaceController.OpenAsync(selected, State.Config.VsCodeExecutable, State.LogMessage));
+        await State.RunBusyAsync(() => WorkspaceController.OpenAsync(selected, State.Config.VsCodeExecutable, State.Logger(LogCategory.Workspaces)));
         Refresh();
     }
 
@@ -146,7 +146,7 @@ public sealed partial class WorkspacesPage : Page
         var selected = Selected().Where(item => item.IsOpen).ToList();
         if (selected.Count == 0)
         {
-            State.LogMessage("None of the selected workspaces is open.");
+            State.LogMessage(LogCategory.Workspaces, "None of the selected workspaces is open.");
             return;
         }
 
@@ -154,7 +154,7 @@ public sealed partial class WorkspacesPage : Page
         {
             foreach (var item in selected)
             {
-                await WorkspaceController.CloseAsync(item.Name, item.Row.WindowTitle, State.LogMessage);
+                await WorkspaceController.CloseAsync(item.Name, item.Row.WindowTitle, State.Logger(LogCategory.Workspaces));
             }
         });
         Refresh();
