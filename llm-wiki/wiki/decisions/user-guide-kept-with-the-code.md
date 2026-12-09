@@ -2,7 +2,7 @@
 type: decision
 title: The user guide is updated with each change
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-08
 status: permanent
 decided: 2026-11-30
 sources: [025e886, CLAUDE.md, docs/user/MAINTAINING.md]
@@ -15,6 +15,14 @@ tags: [docs, user-guide, process]
 A change users can see updates its [[user-guide]] page **in the same change**: the text, the demo
 data when the feature has settings, and the shot list. Screenshots are re-taken with the script in a
 clean Windows, **never on the developer's own desktop**.
+
+> [!warning] Contradiction (uncommitted change as of 2026-12-08)
+> The parent `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new memory, `docs/memory/docs-at-release.md`,
+> have uncommitted edits that replace this rule: the guide (text, demo data, shot list, screenshots) is
+> updated **when a release is made**, in one pass, and feature work leaves `docs/user/` alone. The memory
+> dates it 2026-12-05: re-taking every screenshot after a feature batch (`c373334`) was churn. `4c5fb27`
+> already followed the new rule. Not treated as decided until committed; if it is, this page becomes
+> superseded by a "guide updated per release" decision.
 
 ## Context
 The user asked for a guide that is "easy to update when features change", with a fictional sample
@@ -38,7 +46,9 @@ the how-to in `docs/user/MAINTAINING.md`.
 
 ## History
 - 2026-11-30: guide started. 2026-12-03: rule committed in `CLAUDE.md` with the guide (`025e886`).
+- 2026-12-05: last followed in `c373334`. A change to "per release" is pending, uncommitted.
 
 ## Sources
 - `025e886`
 - `CLAUDE.md`, `docs/user/MAINTAINING.md`, `docs/superpowers/plans/todo.md`
+- `docs/memory/docs-at-release.md` (uncommitted as of 2026-12-08)

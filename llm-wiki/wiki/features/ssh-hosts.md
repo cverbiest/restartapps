@@ -2,9 +2,9 @@
 type: feature
 title: SSH hosts
 created: 2026-11-26
-updated: 2026-11-30
+updated: 2026-12-08
 status: done
-sources: [d6fecd6, 10a3136, f04c088, f812e3b, docs/superpowers/specs/2026-10-29-ssh-hosts-design.md]
+sources: [d6fecd6, 10a3136, f04c088, f812e3b, c373334, docs/superpowers/specs/2026-10-29-ssh-hosts-design.md]
 tags: [ssh]
 ---
 
@@ -15,6 +15,10 @@ tags: [ssh]
   `Host *`), with alias, host name, user and identity file.
 - Connect (double-click), add, edit (alias, host name, user, identity file), delete, pin, add to
   activity, Refresh / F5 (`f812e3b`).
+- **Copy key** (`c373334`) does what `ssh-copy-id` does, which Windows' OpenSSH lacks: it adds the
+  host's identity file `.pub` (or the first default key: ed25519, ecdsa, rsa) to the host's
+  `~/.ssh/authorized_keys`, unless it is already there. ssh asks for the password once, in a console
+  that stays open on failure. The host needs a POSIX shell. `SshCopyId` in Core, tested.
 - Pinned hosts appear on the [[start-page-and-favorites]] and in the [[tray]]. Activities can connect
   them.
 - Connect opens a tab in the host's `SSH:<alias>` domain in the running WezTerm, or runs `ssh` in
@@ -33,11 +37,13 @@ tags: [ssh]
 ## History
 - 2026-10-29: design. WezTerm was added to it the same day at the user's request.
 - 2026-10-30: shipped (`f04c088`).
+- 2026-12-05: Copy key (`c373334`).
 
 ## Related
 [[wezterm]], [[wezterm-is-the-default-ssh-client]], [[launch-item]]
 
 ## Sources
-- `f04c088`, `f812e3b`
+- `f04c088`, `f812e3b`, `c373334`
+- `src/DevWorkspaceLauncher.Core/SshCopyId.cs`
 - `docs/superpowers/specs/2026-10-29-ssh-hosts-design.md`
 - `d6fecd6`, `10a3136`

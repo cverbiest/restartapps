@@ -2,9 +2,9 @@
 type: feature
 title: Network status chips
 created: 2026-11-26
-updated: 2026-11-30
+updated: 2026-12-08
 status: done
-sources: [1ebde29, f812e3b, d6fecd6, 6948ed5, docs/superpowers/plans/todo.md]
+sources: [1ebde29, f812e3b, d6fecd6, 6948ed5, 4c5fb27, docs/superpowers/plans/todo.md]
 tags: [network, start-page]
 ---
 
@@ -27,7 +27,11 @@ tags: [network, start-page]
   [[grid-search-and-filters|search and column filters]].
 - **Connection changes are logged** (`6948ed5`) to the activity log for the whole life of the app, also
   while only the tray shows: connected or disconnected (reachable or not for a host check), internet
-  access lost or back, address changed. The first reading at start-up is the baseline, not logged.
+  access lost or back, address changed. Since `4c5fb27` the first reading at start-up is logged as one
+  line (connected networks and every host check), and so is adding, editing or deleting a host check.
+  Before, a host check that was already reachable at start-up never showed in the log
+  ([[ping-blocked-but-the-host-is-reachable]]). These entries have the Network type in the
+  [[activity-log]].
 - Items can need a network; launching one without it asks first ([[network-requirements]]).
 
 ## How it works
@@ -37,8 +41,9 @@ Windows' change events, plus Refresh/F5 for changes Windows doesn't report
 is gone, because VPN adapters exist only while connected.
 
 Logging: `NetworkChanges.Describe` (Core, `NetworkChangesTests.cs`) compares two readings and words the
-changes; `NetworkLogger` (WinUI) re-reads 2 seconds after the last of a burst of change events and
-every minute while host checks exist. A reading failure is logged without the "Could not" wording,
+changes, and `NetworkChanges.Summary` words the first reading; `NetworkLogger` (WinUI) re-reads 2
+seconds after the last of a burst of change events, every minute while host checks exist, and at once
+when a host check changes (`NetworkLogger.ReadNow`). A reading failure is logged without the "Could not" wording,
 which would raise a tray warning on every retry.
 
 ## History
@@ -47,9 +52,9 @@ in `1ebde29` (2026-11-17), plus Refresh in `f812e3b`. The Networks tab, start-pa
 network requirements came in `d6fecd6` (2026-11-29), connection logging in `6948ed5`.
 
 ## Related
-[[host-checks]], [[network-requirements]], [[start-page-and-favorites]], [[grid-search-and-filters]]
+[[host-checks]], [[network-requirements]], [[start-page-and-favorites]], [[grid-search-and-filters]], [[activity-log]]
 
 ## Sources
-- `1ebde29`, `f812e3b`, `d6fecd6`, `6948ed5`
+- `1ebde29`, `f812e3b`, `d6fecd6`, `6948ed5`, `4c5fb27`
 - `src/DevWorkspaceLauncher.Core/NetworkChanges.cs`, `src/DevWorkspaceLauncher.WinUI/NetworkLogger.cs`
 - `docs/superpowers/plans/todo.md` ("Start page")

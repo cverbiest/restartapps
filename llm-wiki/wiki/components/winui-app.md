@@ -2,8 +2,8 @@
 type: component
 title: DevWorkspaceLauncher.WinUI (the WinUI 3 app)
 created: 2026-11-26
-updated: 2026-11-26
-sources: [89bea3b, 96d7ee3, 041f2e7, 0c5cfb1, 8d7d829, 30dc912, docs/development/architecture.md, docs/development/README.md]
+updated: 2026-12-08
+sources: [89bea3b, 96d7ee3, 041f2e7, 0c5cfb1, 8d7d829, 30dc912, c373334, 4c5fb27, docs/development/architecture.md, docs/development/README.md]
 tags: [winui]
 ---
 
@@ -22,8 +22,13 @@ status.
   runs. Pages subscribe to its events and unsubscribe when navigated away from.
 - Plain code-behind pages with small `INotifyPropertyChanged` row wrappers, kept in step by
   `GridRows.Sync` ([[grid-flicker-on-every-save]]).
-- Tabs: Start, All items, Activities, Actions, VS Code workspaces, RDP sessions, SSH hosts, Activity
-  log, Settings. The rail lists only tabs (`8d7d829`).
+- Tabs (default order since `c373334`): Start, Activities, VS Code, RDP, SSH, Actions, Networks, All
+  items, Log, then Settings. The rail lists only tabs (`8d7d829`); they can be moved and hidden
+  ([[tab-rail]]).
+- The log is typed `LogEntry` objects with a category ([[activity-log]]); `AppState.Logger(category)`
+  hands Core code its log callback.
+- App-wide behaviours attached once at start-up: `SelectOnTab` (tabbing into a text field selects it)
+  and `CopyMenu` on every grid ([[consistent-ux-across-tabs]]).
 - `WindowMessageHook` for `WM_SETTINGCHANGE` ([[launched-apps-miss-new-path-entries]]).
 - `TrayIcon` ([[tray]]), `RdpConnectWindow` ([[detecting-a-failed-rdp-connection]]),
   `NetworkDetailsWindow` ([[network-status]]).
@@ -42,5 +47,5 @@ status.
 [[grid-flicker-on-every-save]]
 
 ## Sources
-- `89bea3b`, `96d7ee3`, `041f2e7`, `0c5cfb1`, `8d7d829`, `30dc912`
+- `89bea3b`, `96d7ee3`, `041f2e7`, `0c5cfb1`, `8d7d829`, `30dc912`, `c373334`, `4c5fb27`
 - `docs/development/architecture.md`, `docs/development/README.md`

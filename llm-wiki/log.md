@@ -39,3 +39,11 @@ watermark: 025e886
 - updated: [[consistent-ux-across-tabs]] (toolbars wrap), [[activities]], [[rdp-sessions]], [[start-at-logon]], [[windows-app-sdk]] (3 pitfalls), [[todo-list]], [[project-memory-and-dev-docs]], [[winforms-app]], [[no-employer-specific-names]], [[overview]] (open question 4 narrowed), index
 - resolved: the four dev-docs contradictions; callouts on [[core-library]], [[activities-are-the-only-group]], [[winforms-left-behind-for-now]], [[slimming-the-winui-publish]] now say "Resolved 2026-12-03"
 - notes: [[taking-screenshots-in-a-clean-windows]] draws on the Claude Code sessions of 2026-11-30 to 2026-12-03 (summarized); only the final state is committed
+
+## [2026-12-08] ingest | commits c373334..4c5fb27
+watermark: 4c5fb27
+- created: [[commits-c373334-to-4c5fb27]], [[activity-log]], [[tab-rail]], [[ping-blocked-but-the-host-is-reachable]]
+- updated: [[host-checks]], [[network-status]], [[ssh-hosts]], [[consistent-ux-across-tabs]] (icon-only CRUD, Copy, select on tab), [[user-guide-kept-with-the-code]] (uncommitted change flagged), [[winui-app]], [[overview]] (open question 6), index
+- read: both commit messages and stats; SshCopyId, NavigationLayout, SelectOnTab, the memory and todo diffs of c373334
+- notes: [[ping-blocked-but-the-host-is-reachable]] draws on the Claude Code session of 2026-12-05 to 2026-12-08 (summarized)
+- notes: uncommitted CLAUDE.md / MAINTAINING.md / docs-at-release.md change the user-guide rule to "per release"; flagged, not treated as decided

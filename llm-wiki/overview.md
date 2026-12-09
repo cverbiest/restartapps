@@ -2,8 +2,8 @@
 type: overview
 title: Developer Workspace Launcher, overview
 created: 2026-11-26
-updated: 2026-12-03
-sources: [025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
+updated: 2026-12-08
+sources: [4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
 tags: [overview]
 ---
 
@@ -14,7 +14,7 @@ A personal Windows launcher for a developer's working day. It started in January
 (apps, scripts, built-ins), **VS Code workspaces**, **RDP sessions** and **SSH hosts**, mostly from a
 **tray menu** and a **start page** of favorites. See [[launch-item]].
 
-## Where it stands (2026-12-03)
+## Where it stands (2026-12-08)
 - **Daily app:** the [[winui-app]], living in the [[tray]] ([[tray-is-the-daily-ui]]). The
   [[winforms-app]] is behind, and the [[two-front-ends-trial]] hasn't formally ended.
 - **Architecture:** all behaviour in [[core-library]], tested with xUnit
@@ -28,12 +28,15 @@ A personal Windows launcher for a developer's working day. It started in January
   ([[network-status]]).
 - **Docs:** a [[user-guide]] in `docs/user` with fictional Contoso demo data and screenshots made by a
   script in a Hyper-V screenshot VM ([[screenshot-tooling]], [[taking-screenshots-in-a-clean-windows]]),
-  kept current with each change ([[user-guide-kept-with-the-code]]). The README is now an overview,
+  kept current with each change ([[user-guide-kept-with-the-code]]); an uncommitted change moves that
+  to once per release. The README is now an overview,
   and `docs/development` matches the code again.
-- **Latest (2026-12-03):** the guide (`025e886`), and four bugs its screenshots showed (`c0e9ba8`):
-  toolbars now wrap, the activity editor is wider, editing an RDP session no longer drops its
-  credential, and visiting Settings no longer rewrites start at logon. Before that: [[output-capture]],
-  run-as-administrator, and search and header filters on every grid ([[grid-search-and-filters]]).
+- **Latest (2026-12-08):** the [[activity-log]] got types, a type filter, Problems, Clear and Export;
+  [[host-checks]] can check by ping, TCP port or HTTP(S) URL, after ping failed on a routed network
+  that SSH reached ([[ping-blocked-but-the-host-is-reachable]]) (`4c5fb27`). Before that (`c373334`):
+  Copy on every grid, icon-only CRUD buttons, select on tab, Copy key (ssh-copy-id) on
+  [[ssh-hosts]], and a [[tab-rail]] whose tabs can be moved and hidden. Earlier: the
+  [[user-guide]] (`025e886`) and the four bugs its screenshots showed (`c0e9ba8`).
   [[window-positions-per-monitor-setup]] is still not tried on the laptop.
 - **Next on the todo list:** [[browser-integration]] (Brave profiles), an RDP size preset chosen by
   monitor setup, activities inside activities, certificate setup from the app.
@@ -64,8 +67,10 @@ A personal Windows launcher for a developer's working day. It started in January
    renamed". The developer docs were fixed in `025e886` ([[project-memory-and-dev-docs]]).
 5. **Real employer-specific names are still in the pushed history** (before `c237dae`). Rewrite it
    (force-push), or leave it? ([[no-employer-specific-names]])
+6. **Is the user guide now updated per release?** `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new
+   memory say so, but are uncommitted as of 2026-12-08 ([[user-guide-kept-with-the-code]]).
 
 ## Sources
 - [[git-history-16b301f-to-cd0a0e7]], [[specs-and-plans]], [[project-memory-and-dev-docs]],
   [[uncommitted-work-2026-11-26]], [[commit-c237dae-fictional-names]], [[commits-d6fecd6-to-61e4e91]],
-  [[commits-c0e9ba8-to-025e886]]
+  [[commits-c0e9ba8-to-025e886]], [[commits-c373334-to-4c5fb27]]

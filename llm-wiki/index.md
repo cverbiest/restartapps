@@ -1,15 +1,15 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with the overview), updated 2026-12-03.
+A catalog of every wiki page. Claude updates it on every ingest. 87 pages (with the overview), updated 2026-12-08.
 
 ## Overview
-- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-03
+- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-08
 
 ## Decisions
 - [[activities-are-the-only-group]]: profiles and sessions became activities · permanent · 2026-10-27
 - [[apps-renamed-to-actions]]: apps become actions, plus built-in actions · permanent · 2026-11-03
 - [[configuration-belongs-to-one-pc]]: config stays on one PC; monitors change · permanent · 2026-10-31
-- [[consistent-ux-across-tabs]]: every grid works the same; search every column, header filters · permanent · 2026-10-27
+- [[consistent-ux-across-tabs]]: every grid works the same; search, header filters, Copy, icon-only CRUD · permanent · 2026-10-27
 - [[core-holds-the-behaviour]]: UI-free Core, thin front ends · permanent · 2026-10-25
 - [[import-rdp-plus-favorites-from-a-listing]]: one-time import via a local decrypted listing · permanent · 2026-10-26
 - [[mstsc-state-is-not-trusted]]: explicit .rdp files, never mstsc's saved state · permanent · 2026-10-13
@@ -25,7 +25,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with 
 - [[sign-generated-rdp-files]]: rdpsign with a trusted certificate · permanent · 2026-11-11
 - [[ssh-config-is-the-one-list]]: ~/.ssh/config is the source of truth · permanent · 2026-10-29
 - [[tray-is-the-daily-ui]]: the tray first; RDP plan phase order is suspect · permanent · 2026-10-26
-- [[user-guide-kept-with-the-code]]: visible changes update docs/user; shots only in a clean Windows · permanent · 2026-11-30
+- [[user-guide-kept-with-the-code]]: visible changes update docs/user; shots only in a clean Windows · permanent (uncommitted change to per release) · 2026-11-30
 - [[two-front-ends-trial]]: WinForms and WinUI side by side until one wins · **temporary** · 2026-10-25
 - [[vscode-open-state-from-the-storage-lock]]: lock probe on state.vscdb · permanent · 2026-08-26
 - [[wezterm-is-the-default-ssh-client]]: WezTerm SSH domains, WT as an option · permanent · 2026-10-29
@@ -42,6 +42,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with 
 - [[column-filters-in-the-header-row]]: toolbar drop-downs, XAML funnels, generic funnel placed on Loaded · 3 attempts
 - [[taking-screenshots-in-a-clean-windows]]: Sandbox, VM pressing Enter, VM pressing Tab; UIA gotchas · 3 attempts
 - [[detecting-a-failed-rdp-connection]]: watch mstsc's windows · 2 attempts
+- [[ping-blocked-but-the-host-is-reachable]]: check the TCP port you use, not ping; log the start-up state · 2 attempts
 - [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
 - [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
 - [[rdp-window-title-shows-a-guid]]: /title, then file named after the connection · 2 attempts
@@ -52,18 +53,20 @@ A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with 
 
 ## Features
 - [[actions]]: applications, scripts, built-ins; start/stop/restart, run as admin · done
+- [[activity-log]]: typed entries, type and Problems filter, Copy, Export, Clear · done
 - [[activities]]: one click for a set of items · done
 - [[browser-integration]]: Brave profiles, URLs as actions · planned
 - [[configuration-live-reload]]: edits to the config file show up live · done
 - [[grid-search-and-filters]]: search every column, funnel filters on headers · done
-- [[host-checks]]: chips green while a host answers · done
+- [[host-checks]]: chips green while a host answers; by ping, TCP port or HTTP(S) · done
 - [[network-requirements]]: items need a network; ask before launching without it · done
 - [[network-status]]: chips, Networks tab, details, Connect, connection log · done
 - [[output-capture]]: an app's output in the log or a live window, elevated too · done
 - [[rdp-sessions]]: RDP+ replacement, CLI, connect window · done
-- [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect · done
+- [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect, Copy key (ssh-copy-id) · done
 - [[start-at-logon]]: Run key, tray only by default · done
 - [[start-page-and-favorites]]: pins, tiles, ordering · done
+- [[tab-rail]]: default tab order; move and hide tabs · done
 - [[tray]]: orange rocket, favorites menu, single instance · done
 - [[user-guide]]: docs/user, Contoso demo data, scripted screenshots · done (tray picture, GIF open)
 - [[vscode-workspaces]]: recent workspaces, open state, launch/focus · done
@@ -98,3 +101,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 83 pages (with 
 - [[commit-c237dae-fictional-names]]: employer-specific names replaced with fictional ones · ingested 2026-11-28
 - [[commits-d6fecd6-to-61e4e91]]: networks, network logging, grid filters, wiki · ingested 2026-11-30
 - [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03
+- [[commits-c373334-to-4c5fb27]]: copy menus, tab rail, ssh-copy-id; log types, host check methods · ingested 2026-12-08
