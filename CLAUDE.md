@@ -26,10 +26,11 @@ the author's, not an example, and stays.
 `docs/user/` is the user guide: one page per tab or feature, screenshots made in a clean Windows (the screenshot VM or Windows Sandbox)
 from the fictional demo data in `docs/user/demo/`. How to update it: `docs/user/MAINTAINING.md`.
 
-- A change users can see updates the guide page in the same change: text, the demo data when the
-  feature has settings, and the shot list in `tools/docs/screenshots.psd1`.
-- Re-take affected screenshots with `tools/docs/Update-Screenshots.ps1 -Only <names>`; never take
-  them on this PC's own desktop, which shows real hosts, networks and workspaces.
+- The guide is brought up to date when a release is made, not with each feature: text, the demo
+  data when a feature has settings, the shot list in `tools/docs/screenshots.psd1`, and the
+  screenshots. Don't touch it during feature work unless asked.
+- Take screenshots with `tools/docs/Update-Screenshots.ps1`; never on this PC's own desktop, which
+  shows real hosts, networks and workspaces.
 
 ## Project wiki
 

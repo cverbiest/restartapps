@@ -12,3 +12,4 @@ session (via `CLAUDE.md`) and opens the files it needs.
 - [Publish before feedback](publish-before-feedback.md) — `dotnet publish` the app the user runs before asking them to try a change; stop a running copy yourself
 - [Consistent UX across tabs](consistent-ux-across-tabs.md) — same layout, search, multi-select, pins, sorting on every grid; differ only when relevant
 - [Laptop moves between monitor setups](laptop-moves-between-monitor-setups.md) — config stays on one PC (per-PC settings fine there); monitors change between runs and while in the tray
+- [Docs at release](docs-at-release.md) — update the user guide and screenshots per release, not per feature

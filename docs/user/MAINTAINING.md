@@ -1,13 +1,16 @@
 # Keeping the user guide current
 
 This is for whoever changes the launcher. The guide is plain Markdown that GitHub renders. Images are
-made by a script, so updating the guide is part of the change, not a project of its own.
+made by a script.
 
-## When a feature changes
+The guide is updated when a release is made, not with each feature: go through what users can see
+that changed since the last release, and update it in one pass.
+
+## For each change in the release
 
 1. **Find the page.** There is one page per tab or feature (see the table in [README.md](README.md)).
    A new tab or a large new feature gets its own page and a row in that table.
-2. **Update the text** in the same commit as the code. Describe what the user sees and does, by the
+2. **Update the text.** Describe what the user sees and does, by the
    labels on the screen. Leave out how it works inside; that belongs in `docs/development` and the
    wiki.
 3. **Update the example**, if the feature has settings: add them to
