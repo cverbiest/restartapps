@@ -235,3 +235,5 @@ start with what's feasible
   * Re-order: Start, Activities, VS Code (VS Code-like icon), RDP, SSH, Actions, All items, Log
     (Networks, not in the list, sits before All items)
   * Allow reordering and hiding items: right-click a tab, or Settings > Tabs
+* Edit on the start page tile menu **done** (to try): opens the edit dialog of the item's own kind
+  (activity, application, RDP session or SSH host); greyed out for built-in actions

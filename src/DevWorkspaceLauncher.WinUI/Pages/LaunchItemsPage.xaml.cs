@@ -124,11 +124,7 @@ public sealed partial class LaunchItemsPage : Page
             return;
         }
 
-        if (await ActivityEditor.EditAsync(XamlRoot, activity))
-        {
-            State.Save();
-            State.LogMessage(LogCategory.Activities, $"Updated activity '{activity.Name}'.");
-        }
+        await ItemActions.EditAsync(XamlRoot, activity);
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>

@@ -121,6 +121,80 @@ internal static class ItemActions
         State.LogMessage($"Deleted {names}.");
     }
 
+    /// <summary>Whether <see cref="EditAsync"/> has a dialog for the item: built-in actions have nothing to edit.</summary>
+    public static bool CanEdit(object item) => item is Activity or ApplicationAction or RdpSession or SshHost;
+
+    /// <summary>
+    /// Opens the item's own edit dialog - an activity, application, RDP session or SSH host - and on OK
+    /// saves it. A new name is carried into the activities that use the item.
+    /// </summary>
+    public static async Task EditAsync(XamlRoot root, object item)
+    {
+        var config = State.Config;
+        switch (item)
+        {
+            case Activity activity:
+                if (await ActivityEditor.EditAsync(root, activity))
+                {
+                    State.Save();
+                    State.LogMessage(LogCategory.Activities, $"Updated activity '{activity.Name}'.");
+                }
+
+                return;
+
+            case ApplicationAction app:
+                var oldName = app.Name;
+                if (await ApplicationEditor.EditAsync(root, app, "Edit application"))
+                {
+                    if (!string.Equals(oldName, app.Name, StringComparison.Ordinal))
+                    {
+                        ActivityOperations.RenameAction(config, oldName, app.Name);
+                    }
+
+                    State.Save();
+                    State.LogMessage(LogCategory.Actions, $"Updated application '{app.Name}'.");
+                }
+
+                return;
+
+            case BuiltInAction builtIn:
+                State.LogMessage(LogCategory.Actions, $"'{builtIn.Name}' is built in; it has nothing to edit.");
+                return;
+
+            case RdpSession session:
+                var oldSessionName = session.Name;
+                if (await RdpSessionEditor.EditAsync(root, session, "Edit RDP session"))
+                {
+                    if (!string.Equals(oldSessionName, session.Name, StringComparison.Ordinal))
+                    {
+                        ActivityOperations.RenameRdpSession(config, oldSessionName, session.Name);
+                    }
+
+                    State.Save();
+                    State.LogMessage(LogCategory.Rdp, $"Updated RDP session '{session.Name}'.");
+                }
+
+                return;
+
+            case SshHost host:
+                var oldAlias = host.Alias;
+                if (await SshHostEditor.EditAsync(root, host.Entry, "Edit SSH host") is not { } fields
+                    || !State.EditSshConfig(document => document.Update(oldAlias, fields)))
+                {
+                    return;
+                }
+
+                if (!string.Equals(oldAlias, fields.Alias, StringComparison.Ordinal))
+                {
+                    ActivityOperations.RenameSshHost(config, oldAlias, fields.Alias);
+                    State.Save();
+                }
+
+                State.LogMessage(LogCategory.Ssh, $"Updated SSH host '{fields.Alias}'.");
+                return;
+        }
+    }
+
     /// <summary>
     /// Fills an "Add to activity" menu each time it opens: the activities, then New activity. The
     /// chosen activity gets the rows <paramref name="selected"/> returns at that moment.

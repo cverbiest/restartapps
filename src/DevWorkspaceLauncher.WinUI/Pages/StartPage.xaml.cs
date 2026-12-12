@@ -173,6 +173,15 @@ public sealed partial class StartPage : Page
         }
     }
 
+    /// <summary>Opens the item's own edit dialog, as its tab's Edit button does.</summary>
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: LaunchItem item })
+        {
+            await ItemActions.EditAsync(XamlRoot, item.Target);
+        }
+    }
+
     private void Unpin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: LaunchItem item })

@@ -27,7 +27,7 @@
                 </Button>
             </Grid>
             <TextBlock
-                Text="Your favorites, in the order of the tray menu. Click a tile to run it; drag tiles to reorder them, or right-click a tile to move or unpin it."
+                Text="Your favorites, in the order of the tray menu. Click a tile to run it; drag tiles to reorder them, or right-click a tile to edit, move or unpin it."
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 TextWrapping="Wrap" />
             <ItemsControl x:Name="Networks" Margin="0,8,0,0">
@@ -96,6 +96,12 @@
                           ToolTipService.ToolTip="{x:Bind Tooltip}">
                         <Grid.ContextFlyout>
                             <MenuFlyout>
+                                <MenuFlyoutItem Text="{x:Bind EditText}" IsEnabled="{x:Bind CanEdit}" Click="Edit_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE70F;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator />
                                 <MenuFlyoutItem Text="Move first" Tag="first" Click="Move_Click" />
                                 <MenuFlyoutItem Text="Move earlier" Tag="earlier" Click="Move_Click" />
                                 <MenuFlyoutItem Text="Move later" Tag="later" Click="Move_Click" />

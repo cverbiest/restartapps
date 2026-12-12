@@ -113,7 +113,7 @@ public sealed partial class SshHostsPage : Page
 
     private async void Add_Click(object sender, RoutedEventArgs e)
     {
-        if (await EditAsync(null, "Add SSH host") is { } fields
+        if (await SshHostEditor.EditAsync(XamlRoot, null, "Add SSH host") is { } fields
             && State.EditSshConfig(document =>
             {
                 document.Add(fields);
@@ -133,20 +133,7 @@ public sealed partial class SshHostsPage : Page
             return;
         }
 
-        var oldAlias = selected[0].Alias;
-        if (await EditAsync(selected[0].Entry, "Edit SSH host") is not { } fields
-            || !State.EditSshConfig(document => document.Update(oldAlias, fields)))
-        {
-            return;
-        }
-
-        if (!string.Equals(oldAlias, fields.Alias, StringComparison.Ordinal))
-        {
-            ActivityOperations.RenameSshHost(State.Config, oldAlias, fields.Alias);
-            State.Save();
-        }
-
-        State.LogMessage(LogCategory.Ssh, $"Updated SSH host '{fields.Alias}'.");
+        await ItemActions.EditAsync(XamlRoot, selected[0]);
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
@@ -195,57 +182,4 @@ public sealed partial class SshHostsPage : Page
     }
 
     private void OpenFile_Click(object sender, RoutedEventArgs e) => ConfigFileOpener.Open(State.SshConfigPath, State.Logger(LogCategory.Ssh));
-
-    /// <summary>Shows the host's fields in a dialog; returns them on OK, null on Cancel.</summary>
-    private async Task<SshHostFields?> EditAsync(SshHostEntry? entry, string title)
-    {
-        var alias = new TextBox { Header = "Host (the alias you connect to)", Text = entry?.Alias ?? string.Empty };
-        var hostName = new TextBox { Header = "Host name (empty: the alias itself)", Text = entry?.HostName ?? string.Empty };
-        var user = new TextBox { Header = "User (empty: your Windows user name)", Text = entry?.User ?? string.Empty };
-        var identityFile = new TextBox
-        {
-            Header = "Identity file (optional, e.g. ~/.ssh/id_ed25519)",
-            Text = entry?.IdentityFile ?? string.Empty
-        };
-        var also = string.Join(", ", (entry?.OtherPatterns ?? []).Concat(entry?.MoreIdentityFiles ?? []));
-        var note = new TextBlock
-        {
-            Text = also.Length == 0 ? string.Empty : $"Also in this entry, kept as is: {also}",
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
-            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"]
-        };
-        var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"] };
-
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = title,
-            Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { alias, hostName, user, identityFile, note, error } },
-            PrimaryButtonText = "OK",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary
-        };
-
-        dialog.PrimaryButtonClick += (_, args) =>
-        {
-            var newAlias = alias.Text.Trim();
-            var duplicate = State.SshHosts.Any(other => !string.Equals(other.Alias, entry?.Alias, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(other.Alias, newAlias, StringComparison.OrdinalIgnoreCase));
-            error.Text = newAlias.Length == 0 ? "Give the host an alias."
-                : !SshConfigDocument.IsValidAlias(newAlias) ? "The alias is one word, without * ? ! # or quotes."
-                : duplicate ? $"There is already a host '{newAlias}'."
-                : string.Empty;
-            args.Cancel = error.Text.Length > 0;
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return null;
-        }
-
-        return new SshHostFields(alias.Text.Trim(), NullIfEmpty(hostName.Text), NullIfEmpty(user.Text), NullIfEmpty(identityFile.Text));
-    }
-
-    private static string? NullIfEmpty(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

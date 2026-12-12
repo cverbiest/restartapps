@@ -58,6 +58,19 @@ public sealed class LaunchItem : GridRow<LaunchItem>
 
     public void Run() => _run();
 
+    /// <summary>Whether it has an edit dialog: built-in actions do not.</summary>
+    public bool CanEdit => ItemActions.CanEdit(Target);
+
+    /// <summary>The tile menu's Edit item, with what it edits.</summary>
+    public string EditText => Target switch
+    {
+        Activity => "Edit activity…",
+        ApplicationAction => "Edit application…",
+        RdpSession => "Edit RDP session…",
+        SshHost => "Edit SSH host…",
+        _ => "Edit…"
+    };
+
     /// <summary>Every launchable item, grouped by kind.</summary>
     public static IReadOnlyList<LaunchItem> All(ConfigurationFile config) =>
     [
