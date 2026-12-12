@@ -35,6 +35,13 @@
                         <TextBlock Text="Connect" />
                     </StackPanel>
                 </Button>
+                <Button Click="Tunnel_Click" ToolTipService.ToolTip="Connect to the selected sessions through an SSH tunnel: pick the SSH host; the last one used is offered first."
+                        AutomationProperties.Name="Connect through SSH tunnel">
+                    <!-- A tunnel portal; Segoe Fluent Icons has no tunnel glyph. Drawn on 16x16, shown at the toolbar's 14. -->
+                    <Viewbox Width="14" Height="14">
+                        <PathIcon Data="F0 M1,14 L1,8 A7,7 0 0 1 15,8 L15,14 Z M4,14 L4,8 A4,4 0 0 1 12,8 L12,14 Z M0,14 L16,14 L16,16 L0,16 Z" />
+                    </Viewbox>
+                </Button>
                 <Button Click="Add_Click" ToolTipService.ToolTip="Add a session."
                         AutomationProperties.Name="Add">
                     <FontIcon Glyph="&#xE710;" FontSize="14" />
@@ -112,6 +119,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="FavHeader" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Pin" Style="{StaticResource CaptionTextBlockStyle}" />
@@ -128,7 +136,10 @@
                 <Button x:Name="CredentialHeader" Grid.Column="4" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Credential" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Button>
-                <Button x:Name="NetworkHeader" Grid.Column="5" Style="{StaticResource SortHeader}">
+                <Button x:Name="TunnelHeader" Grid.Column="5" Style="{StaticResource SortHeader}">
+                    <TextBlock Text="SSH tunnel" Style="{StaticResource CaptionTextBlockStyle}" />
+                </Button>
+                <Button x:Name="NetworkHeader" Grid.Column="6" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Network" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Button>
             </Grid>
@@ -150,6 +161,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="2*" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Button Click="Favorite_Click" Padding="6" Background="Transparent" BorderThickness="0"
                                     ToolTipService.ToolTip="{x:Bind FavoriteTooltip, Mode=OneWay}" AutomationProperties.Name="{x:Bind FavoriteTooltip, Mode=OneWay}">
@@ -162,7 +174,9 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Grid.Column="4" Text="{x:Bind Credential, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Grid.Column="5" Text="{x:Bind Network, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                            <TextBlock Grid.Column="5" Text="{x:Bind SshTunnel, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="6" Text="{x:Bind Network, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind NetworkTooltip, Mode=OneWay}" />
                         </Grid>
                     </DataTemplate>

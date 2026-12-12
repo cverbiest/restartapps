@@ -99,7 +99,8 @@
                                 <MenuFlyoutItem Text="Connect through SSH tunnel…" Visibility="{x:Bind TunnelVisibility}" Click="Tunnel_Click"
                                                 ToolTipService.ToolTip="Pick an SSH host to reach this computer through; the last one used is offered first.">
                                     <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE774;" />
+                                        <!-- A tunnel portal; Segoe Fluent Icons has no tunnel glyph. -->
+                                        <PathIcon Data="F0 M1,14 L1,8 A7,7 0 0 1 15,8 L15,14 Z M4,14 L4,8 A4,4 0 0 1 12,8 L12,14 Z M0,14 L16,14 L16,16 L0,16 Z" />
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
                                 <MenuFlyoutItem Text="{x:Bind EditText}" IsEnabled="{x:Bind CanEdit}" Click="Edit_Click">

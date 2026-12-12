@@ -238,5 +238,6 @@ start with what's feasible
 * Edit on the start page tile menu **done** (to try): opens the edit dialog of the item's own kind
   (activity, application, RDP session or SSH host); greyed out for built-in actions
 * RDP over an SSH tunnel **done** (to try): an SSH tunnel field on the RDP session, and "Connect through
-  SSH tunnel…" on the RDP tiles of the start page (offers the last used SSH host). Not yet: the `rdp`
+  SSH tunnel…" on the RDP tiles of the start page and on the RDP tab, with an SSH tunnel column there
+  (offers the last used SSH host). Not yet: the `rdp`
   command line and the WinForms app still connect directly

@@ -4,15 +4,23 @@ using Microsoft.UI.Xaml.Controls;
 namespace DevWorkspaceLauncher.WinUI;
 
 /// <summary>
-/// Asks which SSH host to tunnel an RDP session through, then connects. It offers the session's own
-/// SSH tunnel first, else the host used last time.
+/// Asks which SSH host to tunnel RDP sessions through, then connects them. It offers the sessions' own
+/// SSH tunnel first (when they share one), else the host used last time.
 /// </summary>
 internal static class SshTunnelDialog
 {
     private static AppState State => App.State;
 
-    public static async Task ConnectAsync(XamlRoot root, RdpSession session)
+    public static Task ConnectAsync(XamlRoot root, RdpSession session) => ConnectAsync(root, [session]);
+
+    public static async Task ConnectAsync(XamlRoot root, IReadOnlyList<RdpSession> sessions)
     {
+        if (sessions.Count == 0)
+        {
+            State.LogMessage(LogCategory.Rdp, "No RDP session selected.");
+            return;
+        }
+
         var aliases = State.SshHosts.Select(host => host.Alias).ToList();
         if (aliases.Count == 0)
         {
@@ -20,7 +28,8 @@ internal static class SshTunnelDialog
             return;
         }
 
-        var preferred = session.SshTunnel ?? State.Config.LastSshTunnelHost;
+        var own = sessions.Select(session => session.SshTunnel).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var preferred = (own is [{ } shared] ? shared : null) ?? State.Config.LastSshTunnelHost;
         var hosts = new ComboBox
         {
             Header = "SSH host",
@@ -30,7 +39,7 @@ internal static class SshTunnelDialog
         };
         var note = new TextBlock
         {
-            Text = $"Remote Desktop connects to a local port that ssh forwards to {session.Host}, as the SSH host sees it. " +
+            Text = $"Remote Desktop connects to a local port that ssh forwards to {(sessions is [var one] ? one.Host : "each computer")}, as the SSH host sees it. " +
                    "ssh logs in with your key (Copy key on the SSH hosts tab); it does not ask for a password.",
             TextWrapping = TextWrapping.Wrap,
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
@@ -40,7 +49,7 @@ internal static class SshTunnelDialog
         var dialog = new ContentDialog
         {
             XamlRoot = root,
-            Title = $"Connect {session.Name} through an SSH tunnel",
+            Title = sessions is [var single] ? $"Connect {single.Name} through an SSH tunnel" : $"Connect {sessions.Count} sessions through an SSH tunnel",
             Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { hosts, note } },
             PrimaryButtonText = "Connect",
             CloseButtonText = "Cancel",
@@ -49,7 +58,7 @@ internal static class SshTunnelDialog
 
         if (await dialog.ShowAsync() == ContentDialogResult.Primary && hosts.SelectedItem is string alias)
         {
-            State.ConnectRdp([session], alias);
+            State.ConnectRdp(sessions, alias);
         }
     }
 }

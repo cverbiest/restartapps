@@ -20,7 +20,7 @@ public sealed partial class RdpSessionsPage : Page
         List.ItemsSource = _items;
         CopyMenu.Attach<RdpSessionItem>(List, CopyMenuFlyout,
             [("name", item => item.Name), ("computer", item => item.Host)],
-            [item => item.Name, item => item.Host, item => item.SizeText, item => item.Credential, item => item.Network]);
+            [item => item.Name, item => item.Host, item => item.SizeText, item => item.Credential, item => item.SshTunnel, item => item.Network]);
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
         NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<RdpSession>(Refresh,
@@ -29,11 +29,13 @@ public sealed partial class RdpSessionsPage : Page
             (HostHeader, session => session.Host),
             (SizeHeader, session => session.SizeText),
             (CredentialHeader, session => session.Credential),
+            (TunnelHeader, session => session.SshTunnel),
             (NetworkHeader, session => NetworkMenu.Text(session.Network)));
         _filters = new ColumnFilters<RdpSession>(Refresh,
             (FavHeader, "pin", session => ColumnFilter.Pinned(session.Favorite)),
             (SizeHeader, "size", session => session.SizeText),
             (CredentialHeader, "credential", session => session.Credential),
+            (TunnelHeader, "SSH tunnel", session => session.SshTunnel),
             (NetworkHeader, "network", session => NetworkMenu.Text(session.Network)));
     }
 
@@ -58,7 +60,7 @@ public sealed partial class RdpSessionsPage : Page
     private void Refresh()
     {
         GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(State.Config.RdpSessions).Where(session =>
-                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential, NetworkMenu.Text(session.Network))))
+                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential, session.SshTunnel, NetworkMenu.Text(session.Network))))
             .Select(session => new RdpSessionItem(session)).ToList());
 
         Count.Text = ItemActions.CountText(_items.Count, State.Config.RdpSessions.Count, "session", "sessions");
@@ -77,6 +79,9 @@ public sealed partial class RdpSessionsPage : Page
 
         State.ConnectRdp(selected);
     }
+
+    /// <summary>Connects the selected sessions through the SSH host the user picks.</summary>
+    private async void Tunnel_Click(object sender, RoutedEventArgs e) => await SshTunnelDialog.ConnectAsync(XamlRoot, Selected());
 
     private void List_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {

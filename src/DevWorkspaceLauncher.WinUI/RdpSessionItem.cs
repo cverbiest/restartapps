@@ -12,6 +12,9 @@ public sealed class RdpSessionItem(RdpSession session) : GridRow<RdpSessionItem>
     public string SizeText => Session.SizeText;
     public string Credential => Session.Credential ?? string.Empty;
 
+    /// <summary>The SSH host it connects through; empty for a direct connection.</summary>
+    public string SshTunnel => Session.SshTunnel ?? string.Empty;
+
     /// <summary>The network it needs, by name; empty for none.</summary>
     public string Network => NetworkMenu.Text(Session.Network);
 
