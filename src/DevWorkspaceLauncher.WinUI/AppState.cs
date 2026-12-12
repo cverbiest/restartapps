@@ -281,19 +281,33 @@ public sealed class AppState
     /// </summary>
     public void ConnectRdp(RdpSession session) => ConnectRdp([session]);
 
-    /// <summary>Connects the sessions, after asking about the networks they need (one question per network).</summary>
-    public async void ConnectRdp(IReadOnlyList<RdpSession> sessions)
+    /// <summary>
+    /// Connects the sessions, after asking about the networks they need (one question per network).
+    /// With <paramref name="sshTunnel"/> they go through that SSH host, whatever their own setting.
+    /// A tunnelled session needs its SSH host's network rather than its own.
+    /// </summary>
+    public async void ConnectRdp(IReadOnlyList<RdpSession> sessions, string? sshTunnel = null)
     {
-        var needs = sessions.Where(session => session.Network is not null)
-            .Select(session => new NetworkNeed(session.Name, session.Network!)).ToList();
+        var hosts = SshHosts;
+        var needs = sessions.Select(session => (session.Name, Network: (sshTunnel ?? session.SshTunnel) is { } tunnel
+                ? hosts.FirstOrDefault(host => string.Equals(host.Alias, tunnel, StringComparison.OrdinalIgnoreCase))?.Network
+                : session.Network))
+            .Where(need => need.Network is not null)
+            .Select(need => new NetworkNeed(need.Name, need.Network!)).ToList();
         if (!await NetworkGate.CheckAsync(this, needs))
         {
             return;
         }
 
+        if (sshTunnel is not null && !string.Equals(Config.LastSshTunnelHost, sshTunnel, StringComparison.Ordinal))
+        {
+            Config.LastSshTunnelHost = sshTunnel;
+            Save();
+        }
+
         foreach (var session in sessions)
         {
-            RdpConnectWindow.Connect(this, session);
+            RdpConnectWindow.Connect(this, session, sshTunnel);
         }
     }
 

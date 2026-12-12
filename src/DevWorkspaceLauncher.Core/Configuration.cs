@@ -164,6 +164,10 @@ public sealed class ConfigurationFile
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? RdpSigningCertificate { get; set; }
 
+    /// <summary>The SSH host last used to tunnel an RDP session; the next "Connect through SSH tunnel" offers it first.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LastSshTunnelHost { get; set; }
+
     /// <summary>The main window's tabs in the user's order, by page id; see <see cref="NavigationLayout"/>. Absent means the default order.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? NavigationOrder { get; set; }

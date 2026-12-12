@@ -96,6 +96,12 @@
                           ToolTipService.ToolTip="{x:Bind Tooltip}">
                         <Grid.ContextFlyout>
                             <MenuFlyout>
+                                <MenuFlyoutItem Text="Connect through SSH tunnel…" Visibility="{x:Bind TunnelVisibility}" Click="Tunnel_Click"
+                                                ToolTipService.ToolTip="Pick an SSH host to reach this computer through; the last one used is offered first.">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE774;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
                                 <MenuFlyoutItem Text="{x:Bind EditText}" IsEnabled="{x:Bind CanEdit}" Click="Edit_Click">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE70F;" />

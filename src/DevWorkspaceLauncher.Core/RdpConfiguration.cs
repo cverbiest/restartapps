@@ -221,6 +221,14 @@ public sealed class RdpSession : RdpSettings, IFavorite
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Network { get; set; }
 
+    /// <summary>
+    /// The SSH host (alias in <c>~/.ssh/config</c>) to connect through: the session then goes to a
+    /// local port that <see cref="SshTunnel"/> forwards to <see cref="RdpSettings.Host"/>, as that SSH
+    /// host sees it. Absent means a direct connection.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SshTunnel { get; set; }
+
     /// <summary>Shown on the start page and in the tray menu.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Favorite { get; set; }

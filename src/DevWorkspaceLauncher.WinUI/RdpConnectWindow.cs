@@ -21,6 +21,12 @@ internal sealed class RdpConnectWindow : Window
 
     private readonly AppState _state;
     private readonly RdpSession _session;
+
+    /// <summary>The SSH host chosen for this connection only; null uses the session's own setting.</summary>
+    private readonly string? _tunnelOverride;
+
+    /// <summary>The tunnel of the attempt under way, until mstsc has it; ended on failure, retry and close.</summary>
+    private SshTunnel? _pendingTunnel;
     private readonly CancellationTokenSource _closed = new();
 
     private readonly ProgressRing _progress = new() { Width = 20, Height = 20, IsActive = true };
@@ -36,18 +42,22 @@ internal sealed class RdpConnectWindow : Window
     /// <summary>The mstsc that failed and still shows its error; ended on Retry and Close.</summary>
     private System.Diagnostics.Process? _failedMstsc;
 
-    /// <summary>Connects to <paramref name="session"/>, showing the window while it does.</summary>
-    public static void Connect(AppState state, RdpSession session)
+    /// <summary>
+    /// Connects to <paramref name="session"/>, showing the window while it does. With
+    /// <paramref name="sshTunnel"/>, it goes through that SSH host instead of the session's own setting.
+    /// </summary>
+    public static void Connect(AppState state, RdpSession session, string? sshTunnel = null)
     {
-        var window = new RdpConnectWindow(state, session);
+        var window = new RdpConnectWindow(state, session, sshTunnel);
         window.Activate();
         window.Attempt();
     }
 
-    private RdpConnectWindow(AppState state, RdpSession session)
+    private RdpConnectWindow(AppState state, RdpSession session, string? sshTunnel)
     {
         _state = state;
         _session = session;
+        _tunnelOverride = sshTunnel;
 
         Title = $"{session.Name} - Remote Desktop";
         SystemBackdrop = new MicaBackdrop();
@@ -92,6 +102,7 @@ internal sealed class RdpConnectWindow : Window
         {
             _closed.Cancel();
             DismissFailed();
+            EndPendingTunnel();
             Showing.Remove(this);
         };
     }
@@ -122,10 +133,30 @@ internal sealed class RdpConnectWindow : Window
             string.Equals(candidate.Name, _session.Name, StringComparison.OrdinalIgnoreCase)) ?? _session;
 
         DismissFailed();
+        EndPendingTunnel();
         ShowConnecting();
         try
         {
-            var (mstsc, _) = RdpLauncher.Launch(RdpResolver.Resolve(_state.Config, session), session.Name, _state.Logger(LogCategory.Rdp));
+            var settings = RdpResolver.Resolve(_state.Config, session);
+            var tunnelHost = _tunnelOverride ?? session.SshTunnel;
+            if (tunnelHost is not null)
+            {
+                _message.Text = $"Opening an SSH tunnel through {tunnelHost}...";
+                var (host, port) = RdpResolver.SplitHost(settings.Host ?? string.Empty);
+                _pendingTunnel = await SshTunnel.OpenAsync(tunnelHost, host, port, _closed.Token);
+                _state.LogMessage(LogCategory.Rdp, $"SSH tunnel to {session.Name} through {tunnelHost} on {_pendingTunnel.LocalAddress}.");
+                settings.Host = _pendingTunnel.LocalAddress;
+                _message.Text = "This closes when the session is connected.";
+            }
+
+            var (mstsc, _) = RdpLauncher.Launch(settings, session.Name, _state.Logger(LogCategory.Rdp));
+            if (_pendingTunnel is { } tunnel)
+            {
+                // From here the tunnel lives as long as this mstsc, whether the window stays or not.
+                _pendingTunnel = null;
+                _ = tunnel.CloseWhenExitedAsync(mstsc);
+            }
+
             switch (await RdpLauncher.WaitForConnectionAsync(mstsc, _closed.Token))
             {
                 case RdpConnectOutcome.Connected:
@@ -146,6 +177,7 @@ internal sealed class RdpConnectWindow : Window
         }
         catch (Exception ex)
         {
+            EndPendingTunnel();
             ShowFailure(ex.Message, (ex as RdpLaunchException)?.Fix ?? RdpFix.None);
         }
     }
@@ -177,6 +209,12 @@ internal sealed class RdpConnectWindow : Window
         };
         _fix.Visibility = fix == RdpFix.None ? Visibility.Collapsed : Visibility.Visible;
         Activate();
+    }
+
+    private void EndPendingTunnel()
+    {
+        _pendingTunnel?.Dispose();
+        _pendingTunnel = null;
     }
 
     private void DismissFailed()

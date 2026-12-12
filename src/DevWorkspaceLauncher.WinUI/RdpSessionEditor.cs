@@ -10,6 +10,8 @@ internal static class RdpSessionEditor
 
     private const string DefaultSize = "(full screen)";
 
+    private const string NoTunnel = "(none: connect directly)";
+
     /// <summary>
     /// Shows the session's fields in a dialog and writes them back on OK. Only the common fields are
     /// here; anything else (raw options, a base .rdp file, display overrides) is edited in the file.
@@ -88,13 +90,30 @@ internal static class RdpSessionEditor
             Text = session.Title ?? string.Empty
         };
         var admin = new CheckBox { Content = "Admin / console session", IsChecked = session.Admin == true };
+        // The SSH hosts in ~/.ssh/config; one that is no longer there stays listed, so OK keeps it.
+        var tunnelChoices = new List<string> { NoTunnel };
+        tunnelChoices.AddRange(State.SshHosts.Select(sshHost => sshHost.Alias));
+        if (session.SshTunnel is { } currentTunnel
+            && !tunnelChoices.Contains(currentTunnel, StringComparer.OrdinalIgnoreCase))
+        {
+            tunnelChoices.Add(currentTunnel);
+        }
+
+        var tunnel = new ComboBox
+        {
+            Header = "SSH tunnel (connect through this SSH host)",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = tunnelChoices,
+            SelectedItem = tunnelChoices.FirstOrDefault(choice => string.Equals(choice, session.SshTunnel, StringComparison.OrdinalIgnoreCase)) ?? NoTunnel
+        };
+        ToolTipService.SetToolTip(tunnel, "Remote Desktop then connects to a local port that ssh forwards to the computer above, as the SSH host sees it. ssh logs in with your key (Copy key on the SSH hosts tab).");
         var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"] };
 
         var dialog = new ContentDialog
         {
             XamlRoot = root,
             Title = title,
-            Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { name, host, credential, credentialUser, username, size, monitor, windowTitle, admin, error } },
+            Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { name, host, credential, credentialUser, username, size, monitor, windowTitle, tunnel, admin, error } },
             PrimaryButtonText = "OK",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary
@@ -126,6 +145,7 @@ internal static class RdpSessionEditor
         session.Monitor = double.IsNaN(monitor.Value) ? null : (int)monitor.Value;
         session.Title = NullIfEmpty(windowTitle.Text);
         session.Admin = admin.IsChecked == true ? true : null;
+        session.SshTunnel = tunnel.SelectedItem as string is { } chosenTunnel && chosenTunnel != NoTunnel ? chosenTunnel : null;
         return true;
     }
 

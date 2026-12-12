@@ -182,6 +182,15 @@ public sealed partial class StartPage : Page
         }
     }
 
+    /// <summary>Connects an RDP session through the SSH host the user picks.</summary>
+    private async void Tunnel_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: LaunchItem { Target: RdpSession session } })
+        {
+            await SshTunnelDialog.ConnectAsync(XamlRoot, session);
+        }
+    }
+
     private void Unpin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: LaunchItem item })
