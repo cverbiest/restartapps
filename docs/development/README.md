@@ -66,6 +66,19 @@ publishing (target `CopyAppPriToPublishDir`): an unpackaged publish leaves it ou
 the compiled XAML cannot load, so the published app dies at startup with 0xC000027B. Always start
 the *published* exe once after changing the build, not just `dotnet run`.
 
+`tools\Publish-App.ps1` does the WinUI publish in one step. It stops running copies whose exe is in
+the project's `bin` folder (they lock the files), publishes the folder build, and starts the copies it
+stopped again (`-NoRestart` to leave them closed). `-SingleFile` also builds the single exe.
+`-CopyTo <folder>` builds it and copies it there. Without `-CopyTo`, the copy targets come from
+`publish.local.json` in the repository root, a per-machine file that git ignores:
+
+```json
+{ "copyTo": [ "D:\\Tools" ] }
+```
+
+Without that file there is no copy step. A copy target that is not available gives a warning and exit
+code 2.
+
 ## Naming rules
 
 - Display name *Developer Workspace Launcher*; code name `DevWorkspaceLauncher`. Both, and the

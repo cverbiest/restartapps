@@ -34,6 +34,9 @@
          loads) into the self-contained folder. -->
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.3.9" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.5.1" />
+    <!-- WinUI 2.3.9 asks for InteractiveExperiences >= 2.1.8, which nuget.org does not have; NuGet
+         takes 2.1.9 and warns (NU1603). Naming the version that is used ends the warning. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.1.9" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DevWorkspaceLauncher.Core\DevWorkspaceLauncher.Core.csproj" />
@@ -70,6 +73,12 @@
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <!-- The Windows App SDK embeds the app's resources.pri in the bundle only with this. -->
     <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- The Windows App SDK's check of these settings warns that single-file is "recommended only for
+         .NET SelfContained apps". .NET stays framework-dependent on purpose (see SelfContained above)
+         and the warning has no code to NoWarn, so the check is turned off; the settings it requires
+         (EnableMsixTooling, WindowsPackageType None, IncludeAllContentForSelfExtract,
+         WindowsAppSDKSelfContained) are all set in this file. -->
+    <WindowsAppSDKSingleFileVerifyConfiguration>false</WindowsAppSDKSingleFileVerifyConfiguration>
     <PublishDir>bin\$(Configuration)\$(TargetFramework)\publish-single\</PublishDir>
   </PropertyGroup>
 </Project>
