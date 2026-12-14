@@ -2,14 +2,16 @@
 type: source
 title: Project memory, developer docs and README
 created: 2026-11-26
-updated: 2026-12-03
+updated: 2026-12-14
 sources: [docs/memory/MEMORY.md, docs/development/README.md, docs/development/architecture.md, README.md, CLAUDE.md]
 tags: [memory, docs]
 ---
 
 # Project memory, developer docs and README
 
-## docs/memory/ (8 memories)
+## docs/memory/ (9 memories)
+Since 2026-12-14 memory is the inbox and this wiki has priority ([[wiki-before-memory]]).
+
 | Memory | Wiki page |
 |---|---|
 | `rdp-launcher-plan.md` | [[rdp-credentials-by-reference]], [[mstsc-state-is-not-trusted]], [[no-import-from-rdp-plus]] |
@@ -19,11 +21,12 @@ tags: [memory, docs]
 | `todo-list.md` | [[todo-list]] |
 | `consistent-ux-across-tabs.md` | [[consistent-ux-across-tabs]] |
 | `laptop-moves-between-monitor-setups.md` | [[configuration-belongs-to-one-pc]], [[monitor-setup]] |
+| `docs-at-release.md` (`9f01db1`) | [[user-guide-updated-per-release]] |
 
 `app-rename-expected.md`'s description still says the app "is being renamed". The rename is done.
 
 ## docs/development/
-`README.md` (projects, build, publish, config lookup, naming rules) and `architecture.md` (Core
+`README.md` (projects, build, publish (with `tools/Publish-App.ps1`, uncommitted as of 2026-12-14), config lookup, naming rules) and `architecture.md` (Core
 types, how WinUI wires Core, conventions, activities, RDP). They feed [[core-library]], [[winui-app]],
 [[configuration-store]], [[navigationview-invoke-bounce]] and
 [[published-winui-app-crashes-at-startup]].

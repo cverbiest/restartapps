@@ -2,8 +2,8 @@
 type: overview
 title: Developer Workspace Launcher, overview
 created: 2026-11-26
-updated: 2026-12-08
-sources: [4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
+updated: 2026-12-14
+sources: [9f01db1, 4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
 tags: [overview]
 ---
 
@@ -14,7 +14,7 @@ A personal Windows launcher for a developer's working day. It started in January
 (apps, scripts, built-ins), **VS Code workspaces**, **RDP sessions** and **SSH hosts**, mostly from a
 **tray menu** and a **start page** of favorites. See [[launch-item]].
 
-## Where it stands (2026-12-08)
+## Where it stands (2026-12-14)
 - **Daily app:** the [[winui-app]], living in the [[tray]] ([[tray-is-the-daily-ui]]). The
   [[winforms-app]] is behind, and the [[two-front-ends-trial]] hasn't formally ended.
 - **Architecture:** all behaviour in [[core-library]], tested with xUnit
@@ -67,10 +67,11 @@ A personal Windows launcher for a developer's working day. It started in January
    renamed". The developer docs were fixed in `025e886` ([[project-memory-and-dev-docs]]).
 5. **Real employer-specific names are still in the pushed history** (before `c237dae`). Rewrite it
    (force-push), or leave it? ([[no-employer-specific-names]])
-6. **Is the user guide now updated per release?** `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new
-   memory say so, but are uncommitted as of 2026-12-08 ([[user-guide-kept-with-the-code]]).
+6. ~~Is the user guide now updated per release?~~ Yes, committed in `9f01db1`
+   ([[user-guide-updated-per-release]]).
 
 ## Sources
 - [[git-history-16b301f-to-cd0a0e7]], [[specs-and-plans]], [[project-memory-and-dev-docs]],
   [[uncommitted-work-2026-11-26]], [[commit-c237dae-fictional-names]], [[commits-d6fecd6-to-61e4e91]],
-  [[commits-c0e9ba8-to-025e886]], [[commits-c373334-to-4c5fb27]]
+  [[commits-c0e9ba8-to-025e886]], [[commits-c373334-to-4c5fb27]],
+  [[commit-9f01db1-and-uncommitted-2026-12-14]]

@@ -2,7 +2,7 @@
 type: decision
 title: Project memory and the todo list live in the repo; per-PC steps don't
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-14
 status: permanent
 decided: 2026-10-26
 sources: [70c6bb2, 670807e, 40e60d9, docs/memory/todo-list.md]
@@ -25,11 +25,15 @@ Facts that belong to **one machine** stay in that machine's own Claude memory in
 Permanent.
 
 ## Consequences
-This wiki reads `docs/memory/` as a source but doesn't write to it.
+This wiki reads `docs/memory/` as a source but doesn't write to it. Since 2026-12-14 the wiki takes
+priority and memory is the inbox for new facts ([[wiki-before-memory]]).
+- Per-PC steps go in tools with a git-ignored local file instead: `tools/Publish-App.ps1` reads its
+  copy targets from `publish.local.json` (uncommitted as of 2026-12-14).
 
 ## History
 - 2026-10-26: moved into the repo.
 - 2026-11-22: the "per-PC facts stay out" refinement (`40e60d9` reverts `670807e`).
+- 2026-12-14: the wiki gets priority over memory ([[wiki-before-memory]]).
 
 ## Sources
 - `70c6bb2`, `670807e`, `40e60d9`

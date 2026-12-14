@@ -47,3 +47,15 @@ watermark: 4c5fb27
 - read: both commit messages and stats; SshCopyId, NavigationLayout, SelectOnTab, the memory and todo diffs of c373334
 - notes: [[ping-blocked-but-the-host-is-reachable]] draws on the Claude Code session of 2026-12-05 to 2026-12-08 (summarized)
 - notes: uncommitted CLAUDE.md / MAINTAINING.md / docs-at-release.md change the user-guide rule to "per release"; flagged, not treated as decided
+
+## [2026-12-14] schema | the wiki has priority over docs/memory
+- "What this wiki is for": written by Claude for Claude, the main project knowledge; memory is the inbox. Ingest step 2: every memory changed since the watermark must land on a page.
+- Matches the uncommitted parent `CLAUDE.md` change of the same day ([[wiki-before-memory]]).
+
+## [2026-12-14] ingest | commit 9f01db1 + uncommitted work
+watermark: 9f01db1
+- created: [[commit-9f01db1-and-uncommitted-2026-12-14]], [[user-guide-updated-per-release]], [[wiki-before-memory]]
+- updated: [[user-guide-kept-with-the-code]] (superseded), [[project-memory-lives-in-the-repo]], [[project-memory-and-dev-docs]] (9 memories), [[no-commit-before-feedback]], [[rdp-sessions]], [[rdp-launcher]], [[mstsc]], [[winui-app]], [[todo-list]], [[overview]] (open question 6 closed), index
+- read: `9f01db1`; uncommitted diffs of CLAUDE.md, docs/memory, todo, dev README, Rdp*.cs, WinUI csproj; tools/Publish-App.ps1
+- skipped: `1e208c9` (the previous ingest itself)
+- notes: index page count corrected to the files on disk (88). [[wiki-before-memory]] draws on the Claude Code session of 2026-12-14 (summarized).

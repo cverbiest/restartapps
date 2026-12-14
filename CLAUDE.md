@@ -1,11 +1,30 @@
 # CLAUDE.md
 
-## Project memory
+## Project wiki: the agent's main knowledge
 
-Project memories live in the repo, in `docs/memory/`, not in the per-machine Claude memory folder,
-so they are the same on every computer.
+`llm-wiki/` is an LLM-maintained wiki about this project, written by the agent for itself:
+decisions (with permanent/temporary status), hard-won solutions (what was tried and failed),
+features, components and concepts. It is the first place to look for project knowledge and takes
+priority over `docs/memory/`.
 
-- Read the index at the start of a session: @docs/memory/MEMORY.md
+- Read its catalog at the start of a session: @llm-wiki/index.md
+- Before changing a feature or its design, read the related pages under
+  `llm-wiki/wiki/decisions/` and `wiki/features/`. Don't undo a decision marked permanent without
+  asking; for a temporary one, check whether its end trigger has happened.
+- Before debugging, check `llm-wiki/wiki/solutions/` for the same area: don't retry an approach
+  that is already recorded as failed.
+- During normal coding work, don't edit the wiki. After a change is committed, suggest
+  "update the wiki" so it gets ingested by the wiki's own workflow (`llm-wiki/CLAUDE.md`).
+- Precedence: the code wins over the wiki, and the wiki wins over `docs/memory/`. The exception is
+  a memory written or changed after the wiki's last ingest (see `llm-wiki/log.md`): it is newer
+  and holds until the next ingest. Mention any difference you find.
+
+## Project memory: the inbox for new facts
+
+`docs/memory/` holds new facts and working agreements until the wiki ingests them. It lives in the
+repo, not in the per-machine Claude memory folder, so it is the same on every computer.
+
+- Its index: @docs/memory/MEMORY.md
 - Save new memories there: one fact per file with the usual frontmatter (`name`, `description`,
   `metadata.type`), plus one line in `docs/memory/MEMORY.md`. Update an existing file rather than
   adding a duplicate; delete one that turns out to be wrong.
@@ -31,18 +50,3 @@ from the fictional demo data in `docs/user/demo/`. How to update it: `docs/user/
   screenshots. Don't touch it during feature work unless asked.
 - Take screenshots with `tools/docs/Update-Screenshots.ps1`; never on this PC's own desktop, which
   shows real hosts, networks and workspaces.
-
-## Project wiki
-
-`llm-wiki/` is an LLM-maintained wiki about this project: decisions (with permanent/temporary
-status), hard-won solutions (what was tried and failed), features, components and concepts.
-Its catalog is `llm-wiki/index.md`.
-
-- Before changing a feature or its design, read `llm-wiki/index.md` and the related pages under
-  `llm-wiki/wiki/decisions/` and `wiki/features/`. Don't undo a decision marked permanent without
-  asking; for a temporary one, check whether its end trigger has happened.
-- Before debugging, check `llm-wiki/wiki/solutions/` for the same area: don't retry an approach
-  that is already recorded as failed.
-- During normal coding work, don't edit the wiki. After a change is committed, suggest
-  "update the wiki" so it gets ingested by the wiki's own workflow (`llm-wiki/CLAUDE.md`).
-- The wiki can lag behind the code. When they disagree, the code wins; mention the difference.

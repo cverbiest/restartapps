@@ -13,6 +13,11 @@ Write in **English**.
 
 ## What this wiki is for
 
+The wiki is written by Claude, for Claude: it is the agent's **main knowledge of the project**,
+organised the way the agent finds most useful. It takes priority over `../docs/memory/`, which is
+the inbox for new facts until an ingest takes them in (see the parent `CLAUDE.md` and
+[[wiki-before-memory]]).
+
 Most of what the project knows already lives in its code, specs and plans. The wiki adds what is
 hard to see from them:
 
@@ -175,7 +180,9 @@ The user prefers **batch ingestion with little supervision**. When asked to inge
    (`watermark: <hash>`). New commits are `git -C .. log --reverse <hash>..HEAD`. On the first run,
    take the whole history. Also check for new or changed docs and new files in `raw/`.
 2. **Read** the new material: commit messages and diffs (skim large diffs, and read closely where
-   the same area changed more than once), plus changed specs, plans, memory and raw files.
+   the same area changed more than once), plus changed specs, plans, memory and raw files. Every
+   memory added or changed since the watermark must end up on a wiki page, since the wiki takes
+   priority over memory.
 3. **Write or update pages**: a source summary for the batch, then the affected component, feature,
    concept, decision and solution pages. A batch typically touches many pages. Update existing
    pages rather than creating near-duplicates.

@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-Before asking the user to try or review a change, run `dotnet publish -c Release` for the app they run, so the build in its `bin\Release\...\publish` folder contains the change. A plain `dotnet build` only updates `bin\Debug`, which they don't run.
+Before asking the user to try or review a change, publish the app they run with `tools\Publish-App.ps1` (it stops and restarts running copies itself; it runs `dotnet publish -c Release`), so the build in its `bin\Release\...\publish` folder contains the change. A plain `dotnet build` only updates `bin\Debug`, which they don't run.
 
 If a running copy locks the publish folder, stop it yourself (`Stop-Process` on `DevWorkspaceLauncher.WinUI`),
 then publish and start it again; don't ask the user to close it (they asked for this, 2026-10-29).

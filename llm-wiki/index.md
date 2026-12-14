@@ -1,6 +1,6 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 87 pages (with the overview), updated 2026-12-08.
+A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with the overview), updated 2026-12-14.
 
 ## Overview
 - [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-08
@@ -25,9 +25,11 @@ A catalog of every wiki page. Claude updates it on every ingest. 87 pages (with 
 - [[sign-generated-rdp-files]]: rdpsign with a trusted certificate · permanent · 2026-11-11
 - [[ssh-config-is-the-one-list]]: ~/.ssh/config is the source of truth · permanent · 2026-10-29
 - [[tray-is-the-daily-ui]]: the tray first; RDP plan phase order is suspect · permanent · 2026-10-26
-- [[user-guide-kept-with-the-code]]: visible changes update docs/user; shots only in a clean Windows · permanent (uncommitted change to per release) · 2026-11-30
+- [[user-guide-kept-with-the-code]]: visible changes update docs/user in the same change · **superseded** · 2026-11-30
+- [[user-guide-updated-per-release]]: guide, demo data and shots in one pass per release · permanent · 2026-12-05
 - [[two-front-ends-trial]]: WinForms and WinUI side by side until one wins · **temporary** · 2026-10-25
 - [[vscode-open-state-from-the-storage-lock]]: lock probe on state.vscdb · permanent · 2026-08-26
+- [[wiki-before-memory]]: the wiki is the agent's main knowledge, memory the inbox · permanent · 2026-12-14
 - [[wezterm-is-the-default-ssh-client]]: WezTerm SSH domains, WT as an option · permanent · 2026-10-29
 - [[window-positions-restored-by-hand]]: manual restore · **revisit** · 2026-11-26
 - [[winforms-left-behind-for-now]]: WinForms doesn't see activities' predecessors · **temporary** · 2026-10-27
@@ -62,7 +64,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 87 pages (with 
 - [[network-requirements]]: items need a network; ask before launching without it · done
 - [[network-status]]: chips, Networks tab, details, Connect, connection log · done
 - [[output-capture]]: an app's output in the log or a live window, elevated too · done
-- [[rdp-sessions]]: RDP+ replacement, CLI, connect window · done
+- [[rdp-sessions]]: RDP+ replacement, CLI, connect window; per-monitor size variants, window zoom (uncommitted) · done
 - [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect, Copy key (ssh-copy-id) · done
 - [[start-at-logon]]: Run key, tray only by default · done
 - [[start-page-and-favorites]]: pins, tiles, ordering · done
@@ -102,3 +104,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 87 pages (with 
 - [[commits-d6fecd6-to-61e4e91]]: networks, network logging, grid filters, wiki · ingested 2026-11-30
 - [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03
 - [[commits-c373334-to-4c5fb27]]: copy menus, tab rail, ssh-copy-id; log types, host check methods · ingested 2026-12-08
+- [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom (uncommitted) · ingested 2026-12-14

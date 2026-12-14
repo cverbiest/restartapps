@@ -2,10 +2,11 @@
 type: decision
 title: The user guide is updated with each change
 created: 2026-12-03
-updated: 2026-12-08
-status: permanent
+updated: 2026-12-14
+status: superseded
+superseded-by: "[[user-guide-updated-per-release]]"
 decided: 2026-11-30
-sources: [025e886, CLAUDE.md, docs/user/MAINTAINING.md]
+sources: [025e886, 9f01db1, CLAUDE.md, docs/user/MAINTAINING.md]
 tags: [docs, user-guide, process]
 ---
 
@@ -16,8 +17,10 @@ A change users can see updates its [[user-guide]] page **in the same change**: t
 data when the feature has settings, and the shot list. Screenshots are re-taken with the script in a
 clean Windows, **never on the developer's own desktop**.
 
-> [!warning] Contradiction (uncommitted change as of 2026-12-08)
-> The parent `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new memory, `docs/memory/docs-at-release.md`,
+> [!note] Superseded 2026-12-09
+> `9f01db1` committed the change below; see [[user-guide-updated-per-release]].
+>
+> Earlier note (2026-12-08): the parent `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new memory, `docs/memory/docs-at-release.md`,
 > have uncommitted edits that replace this rule: the guide (text, demo data, shot list, screenshots) is
 > updated **when a release is made**, in one pass, and feature work leaves `docs/user/` alone. The memory
 > dates it 2026-12-05: re-taking every screenshot after a feature batch (`c373334`) was churn. `4c5fb27`
@@ -46,9 +49,10 @@ the how-to in `docs/user/MAINTAINING.md`.
 
 ## History
 - 2026-11-30: guide started. 2026-12-03: rule committed in `CLAUDE.md` with the guide (`025e886`).
-- 2026-12-05: last followed in `c373334`. A change to "per release" is pending, uncommitted.
+- 2026-12-05: last followed in `c373334`.
+- 2026-12-09: superseded by [[user-guide-updated-per-release]] (`9f01db1`).
 
 ## Sources
 - `025e886`
 - `CLAUDE.md`, `docs/user/MAINTAINING.md`, `docs/superpowers/plans/todo.md`
-- `docs/memory/docs-at-release.md` (uncommitted as of 2026-12-08)
+- `9f01db1`, `docs/memory/docs-at-release.md`

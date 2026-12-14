@@ -2,7 +2,7 @@
 type: feature
 title: RDP sessions
 created: 2026-11-26
-updated: 2026-12-03
+updated: 2026-12-14
 status: done
 sources: [c0e9ba8, d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
 tags: [rdp]
@@ -19,8 +19,12 @@ command line.
   opens Credential Manager. The editor's Credential field is a dropdown of the `DevLauncher_*`
   credentials, showing each one's username.
 - **Import RDP+** favorites ([[import-rdp-plus-favorites-from-a-listing]]).
-- Size presets: built-in `fit68` (68% of the working area, zoom 150%) and `full`, or your own
-  `RdpSizes`. Display modes: full screen, max, fit, absolute; target monitor; zoom.
+- Size presets: built-in `fit68` (68% of the working area) and `full`, or your own `RdpSizes`.
+  Display modes: full screen, max, fit, absolute; target monitor; zoom.
+- *(uncommitted as of 2026-12-14, "to try")* A preset can have **`Variants`** by the target monitor's
+  physical size (`MinWidth`/`MinHeight`). `fit68` zooms to 150% only from 3000 px wide, 100% below.
+  In a window the zoom is mstsc's own window Zoom, picked after connecting, with a remote desktop
+  made smaller by the same factor so the window keeps its size ([[rdp-launcher]], [[mstsc]]).
 - Command line: `DevWorkspaceLauncher.WinUI.exe rdp <switches>` runs without a window and exits with
   RDP+-style codes (0, 1, 2, 30, 87). Switches: `/session`, `/v`, `/cred` (or `/i`), `/u`, `/domain`,
   `/size`, `/f`, `/max`, `/fit`, `/w /h`, `/mon`, `/zoom`, `/admin`, `/o`, `/title`, `/drives`,
@@ -38,7 +42,8 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 [[sign-generated-rdp-files]], [[rdp-winui-only-for-now]].
 
 ## Still open
-- Choose a size preset by which monitors are connected (partial: presets and `Monitor` exist).
+- Choose a size preset by which monitors are connected (partial: presets, `Monitor`, and per-monitor
+  `Variants` (uncommitted) exist).
 - Set up the signing certificate from the app.
 - The tray's "active-session switching" mentioned in [[tray-is-the-daily-ui]] has no todo item yet.
 
@@ -56,6 +61,7 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
   it. Fixed in `c0e9ba8` ([[windows-app-sdk]]); found while taking the [[user-guide]] screenshots.
 
 ## Sources
+- uncommitted work of 2026-12-14 ([[commit-9f01db1-and-uncommitted-2026-12-14]])
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`
