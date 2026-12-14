@@ -26,7 +26,7 @@ Since 2026-12-14 memory is the inbox and this wiki has priority ([[wiki-before-m
 `app-rename-expected.md`'s description still says the app "is being renamed". The rename is done.
 
 ## docs/development/
-`README.md` (projects, build, publish (with `tools/Publish-App.ps1`, uncommitted as of 2026-12-14), config lookup, naming rules) and `architecture.md` (Core
+`README.md` (projects, build, publish (with `tools/Publish-App.ps1`, `3a4deeb`), config lookup, naming rules) and `architecture.md` (Core
 types, how WinUI wires Core, conventions, activities, RDP). They feed [[core-library]], [[winui-app]],
 [[configuration-store]], [[navigationview-invoke-bounce]] and
 [[published-winui-app-crashes-at-startup]].

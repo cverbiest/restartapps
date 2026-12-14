@@ -41,10 +41,10 @@ status.
 - `.pri` must be copied ([[published-winui-app-crashes-at-startup]]). The publish was slimmed
   ([[slimming-the-winui-publish]]).
 - Always publish before asking the user to try something ([[no-commit-before-feedback]]).
-- `tools/Publish-App.ps1` (uncommitted as of 2026-12-14): stops copies running from `bin` or a copy
+- `tools/Publish-App.ps1` (`3a4deeb`): stops copies running from `bin` or a copy
   target, publishes, optionally builds the single exe and copies it to targets from a git-ignored
   `publish.local.json`, then restarts the stopped copies.
-- Two build warnings silenced in the csproj (uncommitted): NU1603, by naming
+- Two build warnings silenced in the csproj (`3a4deeb`): NU1603, by naming
   `Microsoft.WindowsAppSDK.InteractiveExperiences` 2.1.9; and the single-file check that wants a
   self-contained .NET (`WindowsAppSDKSingleFileVerifyConfiguration=false`), since .NET stays
   framework-dependent on purpose.

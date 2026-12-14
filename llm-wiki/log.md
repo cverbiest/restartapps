@@ -59,3 +59,10 @@ watermark: 9f01db1
 - read: `9f01db1`; uncommitted diffs of CLAUDE.md, docs/memory, todo, dev README, Rdp*.cs, WinUI csproj; tools/Publish-App.ps1
 - skipped: `1e208c9` (the previous ingest itself)
 - notes: index page count corrected to the files on disk (88). [[wiki-before-memory]] draws on the Claude Code session of 2026-12-14 (summarized).
+
+## [2026-12-14] ingest | commits d9a634a..d28f8dc
+watermark: d28f8dc
+- created: none (the content was ingested as uncommitted work earlier the same day)
+- updated: [[commit-9f01db1-and-uncommitted-2026-12-14]] (committed note), [[rdp-sessions]] (zoom works, being refined), [[rdp-launcher]], [[mstsc]], [[winui-app]], [[todo-list]], [[no-commit-before-feedback]], [[project-memory-lives-in-the-repo]], [[wiki-before-memory]], [[project-memory-and-dev-docs]], index
+- read: messages and stats of `3a4deeb` and `d28f8dc`; `d9a634a` is the previous ingest
+- notes: "(uncommitted as of 2026-12-14)" markers replaced by commit hashes. Older "(uncommitted)" markers from 2026-11-26 remain on [[app-controller]], [[core-library]], [[start-page-and-favorites]]; left for a lint pass.

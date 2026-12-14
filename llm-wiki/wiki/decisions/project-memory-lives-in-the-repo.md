@@ -28,7 +28,7 @@ Permanent.
 This wiki reads `docs/memory/` as a source but doesn't write to it. Since 2026-12-14 the wiki takes
 priority and memory is the inbox for new facts ([[wiki-before-memory]]).
 - Per-PC steps go in tools with a git-ignored local file instead: `tools/Publish-App.ps1` reads its
-  copy targets from `publish.local.json` (uncommitted as of 2026-12-14).
+  copy targets from `publish.local.json` (`3a4deeb`).
 
 ## History
 - 2026-10-26: moved into the repo.

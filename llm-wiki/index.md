@@ -64,7 +64,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with 
 - [[network-requirements]]: items need a network; ask before launching without it · done
 - [[network-status]]: chips, Networks tab, details, Connect, connection log · done
 - [[output-capture]]: an app's output in the log or a live window, elevated too · done
-- [[rdp-sessions]]: RDP+ replacement, CLI, connect window; per-monitor size variants, window zoom (uncommitted) · done
+- [[rdp-sessions]]: RDP+ replacement, CLI, connect window; per-monitor size variants, window zoom (being refined) · done
 - [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect, Copy key (ssh-copy-id) · done
 - [[start-at-logon]]: Run key, tray only by default · done
 - [[start-page-and-favorites]]: pins, tiles, ordering · done
@@ -104,4 +104,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with 
 - [[commits-d6fecd6-to-61e4e91]]: networks, network logging, grid filters, wiki · ingested 2026-11-30
 - [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03
 - [[commits-c373334-to-4c5fb27]]: copy menus, tab rail, ssh-copy-id; log types, host check methods · ingested 2026-12-08
-- [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom (uncommitted) · ingested 2026-12-14
+- [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom; all committed since · ingested 2026-12-14

@@ -21,7 +21,7 @@ command line.
 - **Import RDP+** favorites ([[import-rdp-plus-favorites-from-a-listing]]).
 - Size presets: built-in `fit68` (68% of the working area) and `full`, or your own `RdpSizes`.
   Display modes: full screen, max, fit, absolute; target monitor; zoom.
-- *(uncommitted as of 2026-12-14, "to try")* A preset can have **`Variants`** by the target monitor's
+- *(`d28f8dc`)* A preset can have **`Variants`** by the target monitor's
   physical size (`MinWidth`/`MinHeight`). `fit68` zooms to 150% only from 3000 px wide, 100% below.
   In a window the zoom is mstsc's own window Zoom, picked after connecting, with a remote desktop
   made smaller by the same factor so the window keeps its size ([[rdp-launcher]], [[mstsc]]).
@@ -43,7 +43,8 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 
 ## Still open
 - Choose a size preset by which monitors are connected (partial: presets, `Monitor`, and per-monitor
-  `Variants` (uncommitted) exist).
+  `Variants` exist).
+- Window zoom: works (user, 2026-12-14), but the result is not yet fully what the user intends.
 - Set up the signing certificate from the app.
 - The tray's "active-session switching" mentioned in [[tray-is-the-daily-ui]] has no todo item yet.
 
@@ -61,7 +62,7 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
   it. Fixed in `c0e9ba8` ([[windows-app-sdk]]); found while taking the [[user-guide]] screenshots.
 
 ## Sources
-- uncommitted work of 2026-12-14 ([[commit-9f01db1-and-uncommitted-2026-12-14]])
+- `d28f8dc` ([[commit-9f01db1-and-uncommitted-2026-12-14]])
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`

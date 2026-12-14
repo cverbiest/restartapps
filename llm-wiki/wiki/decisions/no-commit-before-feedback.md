@@ -18,7 +18,7 @@ A working agreement between the user and Claude, not a product decision.
    test, and commit only on their go-ahead.
 2. Before asking for that review, **publish** the app the user actually runs. If a running copy
    locks the publish folder, stop it yourself, publish, and start it again. Since 2026-12-14
-   (uncommitted) `tools/Publish-App.ps1` does all three in one step, and the memory says to use it.
+   (`3a4deeb`) `tools/Publish-App.ps1` does all three in one step, and the memory says to use it.
 
 ## Context
 - 2026-10-26: the RDP+ export script was committed before the user had seen it. The user did not want
@@ -38,5 +38,5 @@ Permanent.
 - A secret scan now guards Claude's commits ([[secret-scan-before-claude-commits]]).
 
 ## Sources
-- `20dda55`, `tools/Publish-App.ps1` (uncommitted as of 2026-12-14)
+- `20dda55`, `tools/Publish-App.ps1`, `3a4deeb`, `d9a634a`
 - `docs/memory/no-commit-before-feedback.md`, `docs/memory/publish-before-feedback.md`

@@ -5,7 +5,7 @@ created: 2026-12-14
 updated: 2026-12-14
 status: permanent
 decided: 2026-12-14
-sources: [CLAUDE.md, llm-wiki/CLAUDE.md]
+sources: [d9a634a, CLAUDE.md, llm-wiki/CLAUDE.md]
 tags: [process, claude-code, memory]
 ---
 
@@ -34,8 +34,7 @@ agent for itself.
   normal coding work, and a new memory must count at once.
 
 ## Permanence
-Permanent: the user stated it as the general rule. The `CLAUDE.md` change was uncommitted as of
-2026-12-14.
+Permanent: the user stated it as the general rule; committed in `CLAUDE.md` (`d9a634a`).
 
 ## Consequences
 - Every ingest must take in each memory changed since the watermark, so nothing lives only in
@@ -44,8 +43,8 @@ Permanent: the user stated it as the general rule. The `CLAUDE.md` change was un
 - About 8 KB of index is loaded per session.
 
 ## History
-- 2026-12-14: asked for by the user; `CLAUDE.md` reordered (uncommitted).
+- 2026-12-14: asked for by the user; `CLAUDE.md` reordered and committed (`d9a634a`).
 
 ## Sources
-- `CLAUDE.md` (uncommitted as of 2026-12-14), `llm-wiki/CLAUDE.md`
+- `d9a634a`: `CLAUDE.md`, `llm-wiki/CLAUDE.md`
 - Claude Code session of 2026-12-14 (summarized)

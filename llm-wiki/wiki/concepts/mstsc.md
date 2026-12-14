@@ -24,8 +24,8 @@ The built-in Windows Remote Desktop client. The launcher drives it and never rei
 - `desktopscalefactor` (the remote DPI) only works full screen; **a window ignores it**. A window has
   its own Zoom submenu in the system menu, which enlarges the window, and mstsc shows it only when
   Windows scales that screen. The command ids are undocumented; the item text (`150%`) is the same in
-  every language ([[rdp-launcher]], uncommitted as of 2026-12-14).
+  every language ([[rdp-launcher]], `d28f8dc`).
 
 ## Sources
 - `e59e4c8`, `43efc06`, `0ca8ac5`, `95b8b51`, `ba273da`
-- `src/DevWorkspaceLauncher.Core/RdpLauncher.cs` (uncommitted as of 2026-12-14)
+- `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `d28f8dc`

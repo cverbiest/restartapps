@@ -16,7 +16,7 @@ tags: [rdp, core]
 ## Launch, step by step
 1. **Resolve options**, last wins: built-in preset → the session's preset → session fields →
    command-line switches. A preset with `Variants` is resolved for the monitor the session will use:
-   the first variant it matches is laid over the preset (uncommitted as of 2026-12-14). Compute the window from the monitor's working area (physical pixels; the
+   the first variant it matches is laid over the preset (`d28f8dc`). Compute the window from the monitor's working area (physical pixels; the
    launcher is PerMonitorV2) minus the frame.
 2. **Write the `.rdp` file** in a GUID folder under `%TEMP%`, named after the connection
    ([[rdp-window-title-shows-a-guid]]): base file lines, then model settings, then `/o` pairs that
@@ -27,7 +27,7 @@ tags: [rdp, core]
    only, unless one exists that the launcher didn't write ([[credential-manager-termsrv]]).
 5. **Start** `mstsc.exe "<file>" [/admin]`. Keep `/title` set while it runs.
 6. **Wait** for Connected, Failed or Exited ([[detecting-a-failed-rdp-connection]]).
-   *Window zoom (uncommitted as of 2026-12-14):* with a zoom above 100% in a window, the remote
+   *Window zoom (`d28f8dc`):* with a zoom above 100% in a window, the remote
    desktop was made that much smaller; once the session window shows, `SessionWindow.ZoomAsync`
    picks the `NNN%` item in its system menu's Zoom submenu (by text, up to 5 minutes for logon
    prompts) and moves the window back to its top-left. Not offered → a log line, no zoom.
@@ -39,4 +39,4 @@ tags: [rdp, core]
 ## Sources
 - `e59e4c8`, `556ec72`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
-- `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `RdpFile.cs`, `RdpOptions.cs` (uncommitted as of 2026-12-14)
+- `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `RdpFile.cs`, `RdpOptions.cs`, `d28f8dc`

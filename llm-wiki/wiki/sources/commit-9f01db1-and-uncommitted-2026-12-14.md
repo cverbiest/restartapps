@@ -3,7 +3,7 @@ type: source
 title: Commit 9f01db1 and the uncommitted work of 2026-12-14
 created: 2026-12-14
 updated: 2026-12-14
-sources: [9f01db1, CLAUDE.md, docs/memory/docs-at-release.md, docs/memory/publish-before-feedback.md, tools/Publish-App.ps1, docs/development/README.md, docs/superpowers/plans/todo.md, src/DevWorkspaceLauncher.Core/RdpOptions.cs, src/DevWorkspaceLauncher.Core/RdpFile.cs, src/DevWorkspaceLauncher.Core/RdpLauncher.cs, src/DevWorkspaceLauncher.Core/RdpConfiguration.cs, src/DevWorkspaceLauncher.WinUI/DevWorkspaceLauncher.WinUI.csproj]
+sources: [9f01db1, d9a634a, 3a4deeb, d28f8dc, CLAUDE.md, docs/memory/docs-at-release.md, docs/memory/publish-before-feedback.md, tools/Publish-App.ps1, docs/development/README.md, docs/superpowers/plans/todo.md, src/DevWorkspaceLauncher.Core/RdpOptions.cs, src/DevWorkspaceLauncher.Core/RdpFile.cs, src/DevWorkspaceLauncher.Core/RdpLauncher.cs, src/DevWorkspaceLauncher.Core/RdpConfiguration.cs, src/DevWorkspaceLauncher.WinUI/DevWorkspaceLauncher.WinUI.csproj]
 tags: [process, rdp, build, memory]
 ---
 
@@ -11,6 +11,12 @@ tags: [process, rdp, build, memory]
 
 One commit after the watermark `4c5fb27` (`1e208c9` is the previous wiki ingest itself), plus the
 working tree as it stood on 2026-12-14.
+
+> [!note] Committed later the same day
+> Everything under "Uncommitted" below landed on 2026-12-14: the `CLAUDE.md` / memory change with
+> the wiki ingest in `d9a634a`, the publish script and csproj in `3a4deeb`, the RDP variants, window zoom,
+> example config and todo in `d28f8dc`. The user reported the window zoom works, but its result is not
+> yet fully as intended.
 
 ## Committed: `9f01db1` (2026-12-09), the user guide per release
 `CLAUDE.md`, `docs/user/MAINTAINING.md` and a new memory `docs/memory/docs-at-release.md` make the
