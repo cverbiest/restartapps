@@ -59,24 +59,88 @@ public class RdpResolverTests
         ]
     };
 
+    // A laptop screen as the primary monitor, a 4K one as the second.
+    private static readonly MonitorInfo Laptop = new(
+        new PixelRect(0, 0, 1920, 1200), new PixelRect(0, 0, 1920, 1152), Primary: true, Dpi: 120);
+
+    private static readonly MonitorInfo FourK = new(
+        new PixelRect(1920, 0, 5760, 2160), new PixelRect(1920, 0, 5760, 2112), Primary: false, Dpi: 144);
+
+    private static IReadOnlyList<MonitorInfo> Monitors() => [Laptop, FourK];
+
     [Fact]
     public void Session_sits_on_its_preset_and_the_command_line_on_the_session()
     {
         var parsed = RdpCommandLine.Parse(["/session:build SERVER", "/mon:1"]);
 
-        var resolved = RdpResolver.Resolve(Config(), parsed);
+        var resolved = RdpResolver.Resolve(Config(), parsed, Monitors);
 
         Assert.Equal("build01", resolved.Host);
         Assert.Equal(RdpDisplayMode.Fit, resolved.Mode);
         Assert.Equal(68, resolved.Fit);
-        Assert.Equal(150, resolved.Zoom);
         Assert.Equal(1, resolved.Monitor);
+    }
+
+    [Theory]
+    [InlineData(null, 150)] // the session's own monitor 2, the 4K one
+    [InlineData("/mon:2", 150)]
+    [InlineData("/mon:1", 100)]
+    public void Fit68_zooms_to_150_only_on_a_high_resolution_monitor(string? monitorSwitch, int zoom)
+    {
+        string[] args = monitorSwitch is null ? ["/session:Build server"] : ["/session:Build server", monitorSwitch];
+
+        var resolved = RdpResolver.Resolve(Config(), RdpCommandLine.Parse(args), Monitors);
+
+        Assert.Equal(68, resolved.Fit);
+        Assert.Equal(zoom, resolved.Zoom);
+    }
+
+    [Fact]
+    public void A_zoom_on_the_session_wins_over_the_presets_variant()
+    {
+        var config = Config();
+        config.RdpSessions[0].Zoom = 125;
+
+        Assert.Equal(125, RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]), Monitors).Zoom);
+    }
+
+    [Fact]
+    public void Variants_of_a_preset_in_the_file_are_configurable()
+    {
+        var config = Config();
+        config.RdpSizes.Add(new RdpSizePreset
+        {
+            Name = "fit68",
+            Mode = RdpDisplayMode.Fit,
+            Fit = 80,
+            Variants =
+            [
+                new RdpSizeVariant { MinWidth = 3840, Fit = 68, Zoom = 175 },
+                new RdpSizeVariant { MinWidth = 1920, Zoom = 125 }
+            ]
+        });
+
+        var onFourK = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]), Monitors);
+        var onLaptop = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server", "/mon:1"]), Monitors);
+
+        Assert.Equal((68, 175), (onFourK.Fit, onFourK.Zoom));
+        Assert.Equal((80, 125), (onLaptop.Fit, onLaptop.Zoom));
+    }
+
+    [Fact]
+    public void Variants_survive_a_round_trip_through_the_file()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(RdpPresets.Fit68);
+        var preset = System.Text.Json.JsonSerializer.Deserialize<RdpSizePreset>(json)!;
+
+        Assert.Equal(150, preset.For(FourK).Zoom);
+        Assert.Equal(100, preset.For(Laptop).Zoom);
     }
 
     [Fact]
     public void A_size_on_the_command_line_replaces_the_sessions_display()
     {
-        var resolved = RdpResolver.Resolve(Config(), RdpCommandLine.Parse(["/session:Build server", "/size:full"]));
+        var resolved = RdpResolver.Resolve(Config(), RdpCommandLine.Parse(["/session:Build server", "/size:full"]), Monitors);
 
         Assert.Equal(RdpDisplayMode.FullScreen, resolved.Mode);
         Assert.Null(resolved.Zoom);
@@ -89,7 +153,7 @@ public class RdpResolverTests
         var config = Config();
         config.RdpSizes.Add(new RdpSizePreset { Name = "FIT68", Mode = RdpDisplayMode.Max });
 
-        var resolved = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]));
+        var resolved = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]), Monitors);
 
         Assert.Equal(RdpDisplayMode.Max, resolved.Mode);
         Assert.Equal(["FIT68", "full"], RdpPresets.All(config).Select(preset => preset.Name));
@@ -101,7 +165,7 @@ public class RdpResolverTests
         var config = Config();
         config.RdpSigningCertificate = "C890FB18";
 
-        var resolved = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]));
+        var resolved = RdpResolver.Resolve(config, RdpCommandLine.Parse(["/session:Build server"]), Monitors);
 
         Assert.Equal("C890FB18", resolved.SigningCertificate);
     }
@@ -165,6 +229,37 @@ public class RdpLayoutTests
 
         Assert.Equal(new PixelRect(2400, 260, 3360, 780), geometry.Window);
         Assert.Equal((944, 481), (geometry.DesktopWidth, geometry.DesktopHeight));
+    }
+
+    [Fact]
+    public void A_zoom_in_a_window_keeps_the_window_size_with_a_smaller_desktop()
+    {
+        var plain = RdpLayout.Compute(new RdpDisplay { Mode = RdpDisplayMode.Fit, Fit = 50 }, Second, Chrome);
+        var zoomed = RdpLayout.Compute(new RdpDisplay { Mode = RdpDisplayMode.Fit, Fit = 50, Zoom = 150 }, Second, Chrome);
+
+        Assert.Equal(plain.Window, zoomed.Window);
+        Assert.Equal((944 * 100 / 150, 481 * 100 / 150), (zoomed.DesktopWidth, zoomed.DesktopHeight));
+        Assert.Equal(150, zoomed.WindowZoom);
+        Assert.Null(plain.WindowZoom);
+    }
+
+    [Theory]
+    [InlineData(RdpDisplayMode.FullScreen, 150)]
+    [InlineData(RdpDisplayMode.Max, 100)]
+    public void Full_screen_or_zoom_100_needs_no_window_zoom(RdpDisplayMode mode, int zoom)
+    {
+        Assert.Null(RdpLayout.Compute(new RdpDisplay { Mode = mode, Zoom = zoom }, Second, Chrome).WindowZoom);
+    }
+
+    [Fact]
+    public void A_window_zoom_writes_no_remote_scale_factor()
+    {
+        var settings = new RdpSettings { Host = "rds01", Zoom = 150 };
+        var lines = RdpFileWriter.Build(settings, new RdpGeometry(1, 800, 600, new PixelRect(0, 0, 1216, 939), WindowZoom: 150))
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Contains("smart sizing:i:0", lines);
+        Assert.DoesNotContain(lines, line => line.StartsWith("desktopscalefactor", StringComparison.Ordinal));
     }
 
     [Fact]

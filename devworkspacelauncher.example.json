@@ -62,7 +62,7 @@
     { "Name": "Test VM", "Host": "10.0.0.20:3390", "Credential": "DWL:test", "Size": "full", "Monitor": 2 }
   ],
   "RdpSizes": [
-    { "Name": "half", "Mode": "Fit", "Fit": 50 }
+    { "Name": "half", "Mode": "Fit", "Fit": 50, "Variants": [ { "MinWidth": 3000, "Zoom": 150 } ] }
   ],
   "Activities": [
     {

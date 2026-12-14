@@ -33,8 +33,18 @@ public sealed class RdpLaunchException(int exitCode, string message, RdpFix fix 
 /// <summary>The built-in size presets, and looking one up by name.</summary>
 public static class RdpPresets
 {
-    /// <summary>68% of the working area, zoomed to 150%.</summary>
-    public static RdpSizePreset Fit68 => new() { Name = "fit68", Mode = RdpDisplayMode.Fit, Fit = 68, Zoom = 150 };
+    /// <summary>The screen width, in physical pixels, from which <see cref="Fit68"/> zooms to 150%.</summary>
+    public const int HighResolutionWidth = 3000;
+
+    /// <summary>68% of the working area; zoomed to 150% on a high-resolution monitor, 100% on others.</summary>
+    public static RdpSizePreset Fit68 => new()
+    {
+        Name = "fit68",
+        Mode = RdpDisplayMode.Fit,
+        Fit = 68,
+        Zoom = 100,
+        Variants = [new RdpSizeVariant { MinWidth = HighResolutionWidth, Zoom = 150 }]
+    };
 
     public static RdpSizePreset Full => new() { Name = "full", Mode = RdpDisplayMode.FullScreen };
 
@@ -269,20 +279,36 @@ public static class RdpResolver
     /// Layers, last wins: the size preset, the saved session, the command line. A <c>/size</c> on the
     /// command line replaces the session's whole display, so the preset asked for is what you get.
     /// </summary>
-    public static RdpSettings Resolve(ConfigurationFile config, RdpCommandLine commandLine) =>
-        Resolve(config, FindSession(config, commandLine.SessionName), commandLine.Settings);
+    /// <param name="monitors">
+    /// The connected monitors, for a preset with <see cref="RdpSizePreset.Variants"/>; by default the real ones.
+    /// </param>
+    public static RdpSettings Resolve(ConfigurationFile config, RdpCommandLine commandLine, Func<IReadOnlyList<MonitorInfo>>? monitors = null) =>
+        Resolve(config, FindSession(config, commandLine.SessionName), commandLine.Settings, monitors);
 
-    public static RdpSettings Resolve(ConfigurationFile config, RdpSession? session, RdpSettings? overrides = null)
+    public static RdpSettings Resolve(
+        ConfigurationFile config, RdpSession? session, RdpSettings? overrides = null, Func<IReadOnlyList<MonitorInfo>>? monitors = null)
     {
         overrides ??= new RdpSettings();
         var resolved = new RdpSettings();
 
+        // A preset's variant depends on the monitor the session ends up on, which a later layer may choose.
+        RdpDisplay Preset(string name, int? monitorNumber)
+        {
+            var preset = RdpPresets.Find(config, name)
+                ?? throw new RdpLaunchException(RdpExitCode.InvalidParameters, $"Unknown size preset '{name}'.");
+            if (!preset.HasVariants)
+            {
+                return preset;
+            }
+
+            var connected = (monitors ?? Displays.Monitors)();
+            return preset.For(connected.Count == 0 ? null : RdpLayout.PickMonitor(connected, monitorNumber ?? preset.Monitor));
+        }
+
         var sizeName = overrides.Size ?? session?.Size;
         if (sizeName is not null)
         {
-            var preset = RdpPresets.Find(config, sizeName)
-                ?? throw new RdpLaunchException(RdpExitCode.InvalidParameters, $"Unknown size preset '{sizeName}'.");
-            resolved.OverlayDisplay(preset);
+            resolved.OverlayDisplay(Preset(sizeName, overrides.Monitor ?? (overrides.Size is null ? session?.Monitor : null)));
         }
 
         if (session is not null)
@@ -293,7 +319,7 @@ public static class RdpResolver
                 // The command line chose a preset: the session's own display settings give way to it.
                 resolved.Mode = null;
                 resolved.Fit = resolved.Width = resolved.Height = resolved.Monitor = resolved.Zoom = null;
-                resolved.OverlayDisplay(RdpPresets.Find(config, overrides.Size)!);
+                resolved.OverlayDisplay(Preset(overrides.Size, overrides.Monitor));
             }
         }
 

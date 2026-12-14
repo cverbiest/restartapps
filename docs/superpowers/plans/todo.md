@@ -24,6 +24,7 @@ These include
     * Clipboard shared by default (`redirectclipboard:i:1`) **done**
   * Windows key combinations always go to the session, windowed too (`keyboardhook:i:1`) **done**
     * Later: set up the certificate from the app (create it, show the thumbprint for the policy)
+* folders: a folder as a launch item, opened with Obsidian (as a vault, e.g. `llm-wiki/`)
 * profiles
 * vscode workspaces
 
@@ -175,6 +176,13 @@ probably already (partially) present
 
 Partial: size presets exist (`RdpSizes`, built-in `fit68` and `full`) and a session can pick a monitor
 (`Monitor`), but a preset is not yet chosen by which monitors are connected.
+
+* On a high-res monitor fit68 keeps its size but zooms to 150%; make those sizes configurable
+  **done** (a preset's `Variants`, by the target monitor's `MinWidth`/`MinHeight` in pixels; built-in
+  fit68: 68%, zoom 100%, 150% from 3000 px wide; redefine `fit68` in `RdpSizes` to change it).
+  In a window the zoom is mstsc's own window Zoom (system menu > Zoom), picked once the session is
+  connected; the remote desktop is made smaller by the same factor so the zoomed window keeps its
+  68% size (to try). User guide: at the next release.
 
 * Window positions per monitor setup (laptop only, laptop + one or two 27", two 27" with the laptop
   closed): "Record current positions" stores where every open window is, once per set of connected

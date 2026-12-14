@@ -24,8 +24,12 @@ public readonly record struct WindowChrome(int Horizontal, int Caption, int Bott
     public int ExtraHeight => Caption + Bottom;
 }
 
-/// <summary>Where the session window goes and how big its remote desktop is.</summary>
-public sealed record RdpGeometry(int ScreenModeId, int DesktopWidth, int DesktopHeight, PixelRect Window);
+/// <summary>
+/// Where the session window goes and how big its remote desktop is. <paramref name="WindowZoom"/>: the
+/// percentage to pick in the session window's Zoom menu once it is connected; the remote desktop is
+/// that much smaller than the window, so the zoomed window ends up the size of <paramref name="Window"/>.
+/// </summary>
+public sealed record RdpGeometry(int ScreenModeId, int DesktopWidth, int DesktopHeight, PixelRect Window, int? WindowZoom = null);
 
 public static class RdpLayout
 {
@@ -46,6 +50,25 @@ public static class RdpLayout
     /// desktop - is the window less <paramref name="chrome"/>.
     /// </summary>
     public static RdpGeometry Compute(RdpDisplay display, MonitorInfo monitor, WindowChrome chrome)
+    {
+        var geometry = Unzoomed(display, monitor, chrome);
+
+        // In a window the zoom is mstsc's own window Zoom, which enlarges the window by that much: the
+        // remote desktop gets that much fewer pixels, so the zoomed window keeps the size asked for.
+        if (geometry.ScreenModeId == 1 && display.Zoom is { } zoom && zoom > 100)
+        {
+            return geometry with
+            {
+                DesktopWidth = Math.Max(200, geometry.DesktopWidth * 100 / zoom),
+                DesktopHeight = Math.Max(200, geometry.DesktopHeight * 100 / zoom),
+                WindowZoom = zoom
+            };
+        }
+
+        return geometry;
+    }
+
+    private static RdpGeometry Unzoomed(RdpDisplay display, MonitorInfo monitor, WindowChrome chrome)
     {
         var area = monitor.WorkingArea;
         switch (display.Mode ?? RdpDisplayMode.FullScreen)
@@ -138,7 +161,9 @@ public static class RdpFileWriter
 
         // Windows key combinations (Win, Win+R, Alt+Tab) always go to the session, windowed too.
         Set("keyboardhook:i:1");
-        if (settings.Zoom is { } zoom)
+
+        // A zoomed window already shows the zoom; a scale factor on top would zoom twice.
+        if (settings.Zoom is { } zoom && geometry.WindowZoom is null)
         {
             Set($"desktopscalefactor:i:{zoom}");
         }

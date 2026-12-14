@@ -46,7 +46,11 @@ public class RdpDisplay
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Monitor { get; set; }
 
-    /// <summary>Remote DPI scaling in percent (<c>desktopscalefactor</c>), what mstsc's Zoom menu sets.</summary>
+    /// <summary>
+    /// Scaling in percent. Full screen: the remote DPI (<c>desktopscalefactor</c>). In a window, where
+    /// mstsc ignores that, above 100 the window keeps its size and shows a smaller remote desktop
+    /// stretched to fill it.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Zoom { get; set; }
 
@@ -70,6 +74,49 @@ public class RdpDisplay
 public sealed class RdpSizePreset : RdpDisplay
 {
     public required string Name { get; set; }
+
+    /// <summary>
+    /// Settings for some monitors only: the first variant the session's monitor matches is laid over
+    /// the preset's own settings, as part of the preset (a session or the command line still wins).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<RdpSizeVariant>? Variants { get; set; }
+
+    [JsonIgnore]
+    public bool HasVariants => Variants is { Count: > 0 };
+
+    /// <summary>The preset's display settings on <paramref name="monitor"/>; with none known, no variant applies.</summary>
+    public RdpDisplay For(MonitorInfo? monitor)
+    {
+        var display = new RdpDisplay();
+        display.OverlayDisplay(this);
+        if (monitor is not null && Variants?.FirstOrDefault(variant => variant.Matches(monitor)) is { } variant)
+        {
+            // The monitor was picked before the variant was known: a variant cannot move the window elsewhere.
+            var number = display.Monitor;
+            display.OverlayDisplay(variant);
+            display.Monitor = number;
+        }
+
+        return display;
+    }
+}
+
+/// <summary>
+/// Part of a size preset that applies only on a monitor at least <see cref="MinWidth"/> by
+/// <see cref="MinHeight"/> physical pixels (the whole screen, not its scaled size). Its
+/// <see cref="RdpDisplay.Monitor"/> is ignored.
+/// </summary>
+public sealed class RdpSizeVariant : RdpDisplay
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MinWidth { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MinHeight { get; set; }
+
+    public bool Matches(MonitorInfo monitor) =>
+        monitor.Bounds.Width >= (MinWidth ?? 0) && monitor.Bounds.Height >= (MinHeight ?? 0);
 }
 
 /// <summary>Connection settings shared by saved sessions and the command line.</summary>

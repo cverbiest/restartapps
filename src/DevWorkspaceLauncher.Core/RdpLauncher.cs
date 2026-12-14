@@ -261,6 +261,14 @@ public static class RdpLauncher
             cleanup = Task.WhenAll(cleanup, SessionWindow.KeepTitleAsync(mstsc, ExpandTitle(title, host, settings.Username)));
         }
 
+        if (geometry.WindowZoom is { } zoom)
+        {
+            // The log may belong to a UI thread: report from the zoom task through the caller's context.
+            var context = SynchronizationContext.Current;
+            Action<string> report = context is null ? log : message => context.Post(_ => log(message), null);
+            cleanup = Task.WhenAll(cleanup, SessionWindow.ZoomAsync(mstsc, zoom, geometry.Window, name, report));
+        }
+
         return (mstsc, cleanup);
     }
 
@@ -529,6 +537,108 @@ internal static class SessionWindow
 
             await Task.Delay(TimeSpan.FromSeconds(1)).ConfigureAwait(false);
         }
+    }
+
+    private const int WM_SYSCOMMAND = 0x0112;
+    private const uint MF_BYPOSITION = 0x400;
+    private const uint MF_GRAYED = 0x1;
+    private const uint MF_DISABLED = 0x2;
+    private const uint SWP_NOSIZE = 0x1;
+    private const uint SWP_NOZORDER = 0x4;
+    private const uint SWP_NOACTIVATE = 0x10;
+
+    /// <summary>How long a connection may take (credential prompts included) before the zoom is given up.</summary>
+    private static readonly TimeSpan ZoomTimeout = TimeSpan.FromMinutes(5);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetSystemMenu(IntPtr hWnd, bool revert);
+
+    [DllImport("user32.dll")]
+    private static extern int GetMenuItemCount(IntPtr menu);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetSubMenu(IntPtr menu, int position);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetMenuItemID(IntPtr menu, int position);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetMenuState(IntPtr menu, uint item, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetMenuString(IntPtr menu, uint item, System.Text.StringBuilder text, int maxCount, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+    /// <summary>
+    /// Once the session is connected, picks <paramref name="percent"/> in the Zoom submenu of the session
+    /// window's system menu - mstsc's own window zoom - and puts the window back at
+    /// <paramref name="window"/>'s top-left, since zooming grows it from where it was.
+    /// </summary>
+    public static async Task ZoomAsync(Process mstsc, int percent, PixelRect window, string name, Action<string> log)
+    {
+        var deadline = DateTime.UtcNow + ZoomTimeout;
+        while (!mstsc.HasExited && DateTime.UtcNow < deadline)
+        {
+            var shown = Find(mstsc.Id, ShellClass).Where(IsWindowVisible).ToList();
+            if (shown.Count > 0)
+            {
+                var session = shown[0];
+                if (ZoomCommand(session, percent) is not { } command)
+                {
+                    log($"{name}: mstsc offers no {percent}% in its Zoom menu (it shows Zoom only when Windows scales this screen); the window is not zoomed.");
+                    return;
+                }
+
+                PostMessage(session, WM_SYSCOMMAND, (IntPtr)command, IntPtr.Zero);
+                await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+                SetWindowPos(session, IntPtr.Zero, window.Left, window.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+                log($"{name}: window zoomed to {percent}%.");
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// The command of the enabled <c>150%</c>-style item in a submenu of the window's system menu. Found by
+    /// its text, which is the same in every language, rather than by mstsc's undocumented command ids.
+    /// </summary>
+    private static uint? ZoomCommand(IntPtr window, int percent)
+    {
+        var menu = GetSystemMenu(window, false);
+        if (menu == IntPtr.Zero)
+        {
+            return null;
+        }
+
+        for (var i = 0; i < GetMenuItemCount(menu); i++)
+        {
+            var submenu = GetSubMenu(menu, i);
+            if (submenu == IntPtr.Zero)
+            {
+                continue;
+            }
+
+            for (var j = 0; j < GetMenuItemCount(submenu); j++)
+            {
+                var text = new System.Text.StringBuilder(64);
+                GetMenuString(submenu, (uint)j, text, text.Capacity, MF_BYPOSITION);
+                var label = new string(text.ToString().Where(c => char.IsDigit(c) || c == '%').ToArray());
+                var state = GetMenuState(submenu, (uint)j, MF_BYPOSITION);
+                if (label == $"{percent}%" && (state & (MF_GRAYED | MF_DISABLED)) == 0)
+                {
+                    return GetMenuItemID(submenu, j);
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The top-level windows of <paramref name="processId"/> with window class <paramref name="className"/>.</summary>
