@@ -429,3 +429,34 @@ public class RdpPlusImportTests
         Assert.Equal(expected, RdpFileWriter.DriveList(spec, drives));
     }
 }
+
+public class RdpSessionDuplicateTests
+{
+    [Fact]
+    public void Duplicate_copies_every_setting_but_the_name_and_the_pin()
+    {
+        var original = new RdpSession
+        {
+            Name = "rds01", Host = "rds01.contoso.local:3390", Credential = "DevLauncher_alex", Username = @"CONTOSO\alex",
+            Size = "half", Monitor = 2, Admin = true, Options = ["audiomode:i:2"], Network = "contoso-vpn",
+            SshTunnel = "dev-host-01", Favorite = true, FavoriteOrder = 3
+        };
+
+        var copy = original.Duplicate("rds01 (copy)");
+
+        Assert.Equal("rds01 (copy)", copy.Name);
+        Assert.False(copy.Favorite);
+        Assert.Equal(0, copy.FavoriteOrder);
+        Assert.Equal(original.Host, copy.Host);
+        Assert.Equal(original.Credential, copy.Credential);
+        Assert.Equal(original.Username, copy.Username);
+        Assert.Equal(original.Size, copy.Size);
+        Assert.Equal(original.Monitor, copy.Monitor);
+        Assert.Equal(original.Admin, copy.Admin);
+        Assert.Equal(original.Network, copy.Network);
+        Assert.Equal(original.SshTunnel, copy.SshTunnel);
+        Assert.Equal(["audiomode:i:2"], copy.Options);
+        Assert.NotSame(original.Options, copy.Options);
+        Assert.Equal("rds01", original.Name);
+    }
+}

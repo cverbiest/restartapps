@@ -43,6 +43,13 @@
                         AutomationProperties.Name="Edit">
                     <FontIcon Glyph="&#xE70F;" FontSize="14" />
                 </Button>
+                <Button Click="Duplicate_Click" ToolTipService.ToolTip="Duplicate the selected host: add a copy of its entry to ~/.ssh/config, to change for a similar host or another user."
+                        AutomationProperties.Name="Duplicate">
+                    <!-- Two sheets with a plus on the front one; the Copy drop-down already has the copy glyph. Drawn on 16x16. -->
+                    <Viewbox Width="14" Height="14">
+                        <PathIcon Data="F0 M1,1 L11,1 L11,4 L10,4 L10,2 L2,2 L2,10 L4,10 L4,11 L1,11 Z M5,5 L15,5 L15,15 L5,15 Z M6,6 L6,14 L14,14 L14,6 Z M9.5,7.5 L10.5,7.5 L10.5,9.5 L12.5,9.5 L12.5,10.5 L10.5,10.5 L10.5,12.5 L9.5,12.5 L9.5,10.5 L7.5,10.5 L7.5,9.5 L9.5,9.5 Z" />
+                    </Viewbox>
+                </Button>
                 <Button Click="Delete_Click" ToolTipService.ToolTip="Remove the selected hosts from ~/.ssh/config."
                         AutomationProperties.Name="Delete">
                     <FontIcon Glyph="&#xE74D;" FontSize="14" />

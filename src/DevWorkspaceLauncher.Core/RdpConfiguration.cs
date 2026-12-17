@@ -236,4 +236,18 @@ public sealed class RdpSession : RdpSettings, IFavorite
     /// <summary>Its place among the favorites; see <see cref="IFavorite.FavoriteOrder"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int FavoriteOrder { get; set; }
+
+    /// <summary>
+    /// A copy named <paramref name="name"/> with every setting this one has, raw options included, but
+    /// not pinned: the start for a similar computer, or the same one as another user.
+    /// </summary>
+    public RdpSession Duplicate(string name)
+    {
+        // Through JSON, so a setting added later is copied without touching this.
+        var copy = System.Text.Json.JsonSerializer.Deserialize<RdpSession>(System.Text.Json.JsonSerializer.Serialize(this))!;
+        copy.Name = name;
+        copy.Favorite = false;
+        copy.FavoriteOrder = 0;
+        return copy;
+    }
 }

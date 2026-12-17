@@ -136,6 +136,38 @@ public sealed partial class SshHostsPage : Page
         await ItemActions.EditAsync(XamlRoot, selected[0]);
     }
 
+    /// <summary>
+    /// Opens the editor on the selected host under a new alias; OK adds a copy of its whole entry just
+    /// below it, with the edited fields, and gives the copy the same network.
+    /// </summary>
+    private async void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected();
+        if (selected.Count != 1)
+        {
+            State.LogMessage(LogCategory.Ssh, "Select one SSH host to duplicate.");
+            return;
+        }
+
+        var original = selected[0];
+        var alias = DuplicateNames.ForAlias(original.Alias, State.SshHosts.Select(host => host.Alias));
+        // The other patterns of the Host line are not copied, so the dialog does not mention them.
+        if (await SshHostEditor.EditAsync(XamlRoot, original.Entry with { Alias = alias, OtherPatterns = [] }, "Duplicate SSH host") is not { } fields
+            || !State.EditSshConfig(document => document.Duplicate(original.Alias, fields)))
+        {
+            return;
+        }
+
+        if (original.Network is { } network
+            && State.SshHosts.FirstOrDefault(host => string.Equals(host.Alias, fields.Alias, StringComparison.OrdinalIgnoreCase)) is { } added)
+        {
+            added.Network = network;
+            State.Save();
+        }
+
+        State.LogMessage(LogCategory.Ssh, $"Added SSH host '{fields.Alias}', a copy of '{original.Alias}'.");
+    }
+
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
         await ItemActions.DeleteAsync(XamlRoot, Selected().Cast<object>().ToList());
 

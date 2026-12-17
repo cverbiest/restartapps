@@ -109,6 +109,39 @@ public class SshConfigTests
     }
 
     [Fact]
+    public void Duplicate_copies_the_whole_entry_below_it_with_the_new_alias_and_fields()
+    {
+        var document = SshConfigDocument.Parse(Sample);
+
+        Assert.True(document.Duplicate("dev03", Fields(document.Hosts[0]) with { Alias = "dev03-root", User = "root" }));
+
+        Assert.Equal(Sample.Replace(
+            "  ForwardAgent yes\n\n",
+            "  ForwardAgent yes\n\nHost dev03-root\n  HostName dev-host-01\n  user root\n  IdentityFile ~/.ssh/id_dev\n  IdentityFile ~/.ssh/id_old\n  ForwardAgent yes\n\n"),
+            document.ToText());
+    }
+
+    [Fact]
+    public void Duplicate_the_last_entry_keeps_the_original_comment_and_form()
+    {
+        var document = SshConfigDocument.Parse("# the build box\nHost=build\n    HostName=\"build.example.com\"");
+
+        document.Duplicate("build", new SshHostFields("build2", "build2.example.com", null, null));
+
+        Assert.Equal("# the build box\nHost=build\n    HostName=\"build.example.com\"\n\nHost=build2\n    HostName=\"build2.example.com\"", document.ToText());
+        Assert.False(document.Duplicate("missing", new SshHostFields("x", null, null, null)));
+    }
+
+    [Fact]
+    public void Duplicate_names_are_marked_as_a_copy_and_not_taken()
+    {
+        Assert.Equal("dev03-copy", DuplicateNames.ForAlias("dev03", ["dev03"]));
+        Assert.Equal("dev03-copy3", DuplicateNames.ForAlias("dev03", ["dev03", "DEV03-copy", "dev03-copy2"]));
+        Assert.Equal("rds01 (copy)", DuplicateNames.ForName("rds01", ["rds01"]));
+        Assert.Equal("rds01 (copy 2)", DuplicateNames.ForName("rds01", ["rds01", "rds01 (copy)"]));
+    }
+
+    [Fact]
     public void Add_goes_before_the_trailing_defaults_indented_like_the_file()
     {
         var document = SshConfigDocument.Parse(Sample);

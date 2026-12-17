@@ -226,6 +226,10 @@ start with what's feasible
 * Add a copy button where applicable **done** (to try): a Copy drop-down on every grid (a column of
   the selected rows, or Copy rows, tab-separated; also on right-click and Ctrl+C), and a copy button
   on the Activity log
+  * The ask was really "duplicate an entry" (2026-12-13) **done** (to try): Duplicate button next to
+    Edit on the RDP and SSH tabs; it opens the editor on a copy (" (copy)" / "-copy" name, every
+    setting kept, not pinned) and adds it below the original. The SSH copy keeps the whole
+    `~/.ssh/config` entry (Port, forwards …) and the network
 * Make the CRUD buttons icon only with tooltips **done** (to try): Add/New/Add host check, Edit/Details,
   Delete on every grid
 * When tabbing through a form, select the text on entry so typing replaces the value **done** (to try):

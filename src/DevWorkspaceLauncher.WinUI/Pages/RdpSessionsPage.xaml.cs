@@ -126,6 +126,29 @@ public sealed partial class RdpSessionsPage : Page
         await ItemActions.EditAsync(XamlRoot, selected[0]);
     }
 
+    /// <summary>Opens the editor on a copy of the selected session; OK adds it just below the original.</summary>
+    private async void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = Selected();
+        if (selected.Count != 1)
+        {
+            State.LogMessage(LogCategory.Rdp, "Select one RDP session to duplicate.");
+            return;
+        }
+
+        var original = selected[0];
+        var copy = original.Duplicate(DuplicateNames.ForName(original.Name, State.Config.RdpSessions.Select(session => session.Name)));
+        if (!await RdpSessionEditor.EditAsync(XamlRoot, copy, "Duplicate RDP session"))
+        {
+            return;
+        }
+
+        var sessions = State.Config.RdpSessions;
+        sessions.Insert(sessions.IndexOf(original) + 1, copy);
+        State.Save();
+        State.LogMessage(LogCategory.Rdp, $"Added RDP session '{copy.Name}', a copy of '{original.Name}'.");
+    }
+
     private async void Delete_Click(object sender, RoutedEventArgs e) =>
         await ItemActions.DeleteAsync(XamlRoot, Selected().Cast<object>().ToList());
 

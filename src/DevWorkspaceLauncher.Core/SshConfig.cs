@@ -122,6 +122,39 @@ public sealed class SshConfigDocument
         _lines.InsertRange(at, entry);
     }
 
+    /// <summary>
+    /// Adds a copy of the entry named <paramref name="sourceAlias"/> right after it, as
+    /// <paramref name="fields"/> say: every other setting of the entry (Port, LocalForward, more identity
+    /// files …) is copied as it is. The copy's Host line has only the new alias, and the comments above
+    /// the entry stay with the original. False when there is no such entry.
+    /// </summary>
+    public bool Duplicate(string sourceAlias, SshHostFields fields)
+    {
+        if (Find(sourceAlias) is not { } block)
+        {
+            return false;
+        }
+
+        var host = ParseSetting(_lines[block.HostLine])!.Value;
+        var body = _lines.GetRange(block.HostLine + 1, block.End - block.HostLine - 1);
+        while (body.Count > 0 && string.IsNullOrWhiteSpace(body[^1]))
+        {
+            body.RemoveAt(body.Count - 1);
+        }
+
+        // After the original's last line, before the blank lines that separate it from the next entry.
+        var copy = new List<string> { string.Empty, host.Indent + host.Keyword + host.Separator + fields.Alias };
+        copy.AddRange(body);
+        _lines.InsertRange(block.HostLine + 1 + body.Count, copy);
+
+        foreach (var keyword in EditedKeywords)
+        {
+            SetValue(Find(fields.Alias)!, keyword, Value(fields, keyword));
+        }
+
+        return true;
+    }
+
     /// <summary>Removes the entry with the comment lines above it; false when there is none.</summary>
     public bool Remove(string alias)
     {
