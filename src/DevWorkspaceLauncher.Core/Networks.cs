@@ -114,6 +114,52 @@ public sealed class NetworkInterfaceSettings
     [JsonIgnore]
     public bool IsHostCheck => Host is not null;
 
+    /// <summary>
+    /// The SSH host (an alias in ~/.ssh/config) this network is reached through in SSH tunnel mode; kept
+    /// when the mode goes back to local, so switching again offers it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SshTunnel { get; set; }
+
+    /// <summary>
+    /// SSH tunnel mode: RDP sessions and SSH hosts that need this network connect through
+    /// <see cref="SshTunnel"/> instead, and are not held up by the network being absent here. Its other
+    /// settings (Connect with, name, pin) stay as they are.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Tunnel { get; set; }
+
+    /// <summary>The SSH host this network is reached through now: in SSH tunnel mode, else null.</summary>
+    [JsonIgnore]
+    public string? ActiveSshTunnel => Tunnel ? SshTunnel : null;
+
+    /// <summary>
+    /// Sets the mode of <paramref name="status"/>: through the SSH host <paramref name="alias"/>, or local
+    /// (null), which keeps the last SSH host. Its other settings are left alone.
+    /// </summary>
+    public static void SetSshTunnel(ConfigurationFile config, NetworkInterfaceStatus status, string? alias)
+    {
+        var settings = Find(config, status.Id);
+        if (settings is null)
+        {
+            if (alias is null)
+            {
+                return;
+            }
+
+            settings = new NetworkInterfaceSettings { Id = status.Id };
+            config.NetworkInterfaces.Add(settings);
+        }
+
+        settings.Tunnel = alias is not null;
+        settings.SshTunnel = alias ?? settings.SshTunnel;
+        if (!settings.IsHostCheck)
+        {
+            settings.Kind = status.Kind;
+            settings.Interface = status.InterfaceName;
+        }
+    }
+
     /// <summary>The settings for <paramref name="id"/> in <paramref name="config"/>, null when it has none.</summary>
     public static NetworkInterfaceSettings? Find(ConfigurationFile config, string id) =>
         config.NetworkInterfaces.FirstOrDefault(settings => string.Equals(settings.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -138,7 +184,7 @@ public sealed class NetworkInterfaceSettings
             return;
         }
 
-        if (name is null && !hidden && !favorite && connect is null && !NetworkRequirements.IsUsed(config, status.Id))
+        if (name is null && !hidden && !favorite && connect is null && settings?.SshTunnel is null && !NetworkRequirements.IsUsed(config, status.Id))
         {
             if (settings is not null)
             {

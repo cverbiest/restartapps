@@ -15,7 +15,7 @@
         <StackPanel>
             <TextBlock Text="Networks" Style="{StaticResource TitleTextBlockStyle}" />
             <TextBlock
-                Text="The network interfaces, Windows VPN connections and host checks. Double-click a network for its details; pin it to show it on the start page while disconnected too (the start page shows the connected ones anyway)."
+                Text="The network interfaces, Windows VPN connections and host checks. Double-click a network for its details; pin it to show it on the start page while disconnected too (the start page shows the connected ones anyway). SSH tunnel switches a network to reaching it through an SSH host instead of connecting it here."
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 TextWrapping="Wrap" />
         </StackPanel>
@@ -49,6 +49,20 @@
                         AutomationProperties.Name="Delete">
                     <FontIcon Glyph="&#xE74D;" FontSize="14" />
                 </Button>
+                <DropDownButton x:Name="TunnelButton"
+                                ToolTipService.ToolTip="The mode of the selected networks: connect them here (local), or reach them through an SSH host. In SSH tunnel mode, RDP sessions and SSH hosts that need the network connect through that SSH host instead."
+                                AutomationProperties.Name="SSH tunnel mode">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <!-- A tunnel portal; Segoe Fluent Icons has no tunnel glyph. Drawn on 16x16, shown at the toolbar's 14. -->
+                        <Viewbox Width="14" Height="14">
+                            <PathIcon Data="F0 M1,14 L1,8 A7,7 0 0 1 15,8 L15,14 Z M4,14 L4,8 A4,4 0 0 1 12,8 L12,14 Z M0,14 L16,14 L16,16 L0,16 Z" />
+                        </Viewbox>
+                        <TextBlock Text="SSH tunnel" />
+                    </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout x:Name="TunnelMenu" Placement="Bottom" Opening="TunnelMenu_Opening" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <DropDownButton ToolTipService.ToolTip="Copy a column of the selected rows, or the rows themselves (Ctrl+C). Also on a right-click in the list."
                                 AutomationProperties.Name="Copy">
                     <FontIcon Glyph="&#xE8C8;" FontSize="14" />
@@ -93,6 +107,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="ModeColumn" Width="*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="FavHeader" Style="{StaticResource SortHeader}">
@@ -116,7 +131,10 @@
                 <Button x:Name="ConnectWithHeader" Grid.Column="6" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Connect with" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Button>
-                <Button x:Name="SourceHeader" Grid.Column="7" Style="{StaticResource SortHeader}">
+                <Button x:Name="ModeHeader" Grid.Column="7" Style="{StaticResource SortHeader}">
+                    <TextBlock Text="Mode" Style="{StaticResource CaptionTextBlockStyle}" />
+                </Button>
+                <Button x:Name="SourceHeader" Grid.Column="8" Style="{StaticResource SortHeader}">
                     <TextBlock Text="Adapter or host" Style="{StaticResource CaptionTextBlockStyle}" />
                 </Button>
             </Grid>
@@ -139,6 +157,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{x:Bind ModeWidth, Mode=OneWay}" />
                                 <ColumnDefinition Width="2*" />
                             </Grid.ColumnDefinitions>
                             <Button Click="Favorite_Click" Padding="6" Background="Transparent" BorderThickness="0"
@@ -159,7 +178,9 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Grid.Column="6" Text="{x:Bind ConnectWith, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Grid.Column="7" Text="{x:Bind Source, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                            <TextBlock Grid.Column="7" Text="{x:Bind Mode, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind ModeTooltip, Mode=OneWay}" />
+                            <TextBlock Grid.Column="8" Text="{x:Bind Source, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </Grid>
                     </DataTemplate>

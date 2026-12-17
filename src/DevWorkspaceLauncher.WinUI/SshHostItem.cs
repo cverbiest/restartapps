@@ -13,6 +13,9 @@ public sealed class SshHostItem(SshHost host) : GridRow<SshHostItem>
     public string IdentityFile => Host.IdentityFile;
     public string Also => Host.Also;
 
+    /// <summary>The SSH host it connects through (ProxyJump); empty for a direct connection.</summary>
+    public string SshTunnel => Host.SshTunnel;
+
     /// <summary>The network it needs, by name; empty for none. Workspaces on this host need it too.</summary>
     public string Network => NetworkMenu.Text(Host.Network);
 

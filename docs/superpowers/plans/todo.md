@@ -245,3 +245,15 @@ start with what's feasible
   SSH tunnel…" on the RDP tiles of the start page and on the RDP tab, with an SSH tunnel column there
   (offers the last used SSH host). Not yet: the `rdp`
   command line and the WinForms app still connect directly
+  * Via SSH tunnel on the connect window after a failed connection (retry through a picked host, or
+    directly) **done** (to try)
+  * On/off in Settings (SSH tunnels, on by default); off hides it all and connects directly, keeping
+    the sessions' setting **done** (to try)
+  * SSH hosts get an SSH tunnel too: ProxyJump in ~/.ssh/config, a field in the host editor (pick
+    another host or type one) and an SSH tunnel column on the SSH hosts tab **done** (to try)
+  * SSH tunnel as a mode of a network (Networks tab: SSH tunnel menu, Mode column): RDP sessions and
+    SSH hosts that need the network go through its SSH host (RDP tunnel, `ssh -J`) and need that
+    host's network instead; the network's own settings stay as they are; local again keeps the host
+    **done** (to try). Not yet: VS Code workspaces on such a network still ask for it
+  * RDP window title shows the computer instead of 127.0.0.1 through a tunnel, and how it is reached
+    (`(SSH tunnel via jump01)`, `(via <network>)`) **done** (to try)

@@ -106,6 +106,8 @@ internal static class RdpSessionEditor
             ItemsSource = tunnelChoices,
             SelectedItem = tunnelChoices.FirstOrDefault(choice => string.Equals(choice, session.SshTunnel, StringComparison.OrdinalIgnoreCase)) ?? NoTunnel
         };
+        // Hidden, and left as it is, while SSH tunnels are turned off in Settings.
+        tunnel.Visibility = State.Config.SshTunnelsEnabled ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(tunnel, "Remote Desktop then connects to a local port that ssh forwards to the computer above, as the SSH host sees it. ssh logs in with your key (Copy key on the SSH hosts tab).");
         var error = new TextBlock { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemFillColorCriticalBrush"] };
 
@@ -145,7 +147,11 @@ internal static class RdpSessionEditor
         session.Monitor = double.IsNaN(monitor.Value) ? null : (int)monitor.Value;
         session.Title = NullIfEmpty(windowTitle.Text);
         session.Admin = admin.IsChecked == true ? true : null;
-        session.SshTunnel = tunnel.SelectedItem as string is { } chosenTunnel && chosenTunnel != NoTunnel ? chosenTunnel : null;
+        if (State.Config.SshTunnelsEnabled)
+        {
+            session.SshTunnel = tunnel.SelectedItem as string is { } chosenTunnel && chosenTunnel != NoTunnel ? chosenTunnel : null;
+        }
+
         return true;
     }
 

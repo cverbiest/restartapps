@@ -15,6 +15,11 @@ public sealed class RdpSessionItem(RdpSession session) : GridRow<RdpSessionItem>
     /// <summary>The SSH host it connects through; empty for a direct connection.</summary>
     public string SshTunnel => Session.SshTunnel ?? string.Empty;
 
+    /// <summary>The SSH tunnel column's width: none while SSH tunnels are turned off in Settings.</summary>
+    public Microsoft.UI.Xaml.GridLength TunnelWidth => App.State.Config.SshTunnelsEnabled
+        ? new Microsoft.UI.Xaml.GridLength(1, Microsoft.UI.Xaml.GridUnitType.Star)
+        : new Microsoft.UI.Xaml.GridLength(0);
+
     /// <summary>The network it needs, by name; empty for none.</summary>
     public string Network => NetworkMenu.Text(Session.Network);
 

@@ -19,6 +19,16 @@ internal static class SshHostEditor
             Header = "Identity file (optional, e.g. ~/.ssh/id_ed25519)",
             Text = entry?.IdentityFile ?? string.Empty
         };
+        // The SSH tunnel is ssh's ProxyJump: pick another host, or type user@host:port or a comma-separated chain.
+        var tunnel = new ComboBox
+        {
+            Header = "SSH tunnel: connect through this SSH host (ProxyJump; empty: directly)",
+            IsEditable = true,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = State.SshHosts.Select(host => host.Alias)
+                .Where(other => !string.Equals(other, entry?.Alias, StringComparison.OrdinalIgnoreCase)).ToList(),
+            Text = entry?.ProxyJump ?? string.Empty
+        };
         var also = string.Join(", ", (entry?.OtherPatterns ?? []).Concat(entry?.MoreIdentityFiles ?? []));
         var note = new TextBlock
         {
@@ -33,7 +43,7 @@ internal static class SshHostEditor
         {
             XamlRoot = root,
             Title = title,
-            Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { alias, hostName, user, identityFile, note, error } },
+            Content = new StackPanel { Spacing = 8, MinWidth = 400, Children = { alias, hostName, user, identityFile, tunnel, note, error } },
             PrimaryButtonText = "OK",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary
@@ -42,11 +52,14 @@ internal static class SshHostEditor
         dialog.PrimaryButtonClick += (_, args) =>
         {
             var newAlias = alias.Text.Trim();
+            var through = tunnel.Text.Trim();
             var duplicate = State.SshHosts.Any(other => !string.Equals(other.Alias, entry?.Alias, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(other.Alias, newAlias, StringComparison.OrdinalIgnoreCase));
             error.Text = newAlias.Length == 0 ? "Give the host an alias."
                 : !SshConfigDocument.IsValidAlias(newAlias) ? "The alias is one word, without * ? ! # or quotes."
                 : duplicate ? $"There is already a host '{newAlias}'."
+                : string.Equals(through, newAlias, StringComparison.OrdinalIgnoreCase) ? "A host cannot tunnel through itself."
+                : through.Any(char.IsWhiteSpace) ? "The SSH tunnel is one host, or hosts separated by commas without spaces."
                 : string.Empty;
             args.Cancel = error.Text.Length > 0;
         };
@@ -56,7 +69,8 @@ internal static class SshHostEditor
             return null;
         }
 
-        return new SshHostFields(alias.Text.Trim(), NullIfEmpty(hostName.Text), NullIfEmpty(user.Text), NullIfEmpty(identityFile.Text));
+        return new SshHostFields(alias.Text.Trim(), NullIfEmpty(hostName.Text), NullIfEmpty(user.Text), NullIfEmpty(identityFile.Text),
+            NullIfEmpty(tunnel.Text));
     }
 
     private static string? NullIfEmpty(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

@@ -411,6 +411,16 @@ public class RdpPlusImportTests
     }
 
     [Theory]
+    [InlineData(null, "rds01:3389", null, null)]
+    [InlineData(null, "127.0.0.1:50123", "SSH tunnel via jump01", "rds01 - rds01:3389 (SSH tunnel via jump01) - Remote Desktop Connection")]
+    [InlineData(null, "rds01:3389", "via contoso-vpn", "rds01 - rds01:3389 (via contoso-vpn) - Remote Desktop Connection")]
+    [InlineData("%s as %u", "127.0.0.1:50123", "SSH tunnel via jump01", @"rds01:3389 as CONTOSO\alex (SSH tunnel via jump01)")]
+    public void Window_title_shows_the_computer_and_how_it_is_reached(string? template, string connectedHost, string? via, string? expected)
+    {
+        Assert.Equal(expected, RdpLauncher.WindowTitle(template, "rds01", "rds01:3389", @"CONTOSO\alex", via, connectedHost));
+    }
+
+    [Theory]
     [InlineData("%s (%u) – RDP", @"srv (CONTOSO\alex) – RDP")]
     [InlineData("Michielssen %s", "Michielssen srv")]
     [InlineData("%systemroot%", @"C:\WINDOWS")]

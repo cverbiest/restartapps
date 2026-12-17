@@ -24,8 +24,8 @@ public sealed partial class SshHostsPage : Page
         CopyMenu.Attach<SshHostItem>(List, CopyMenuFlyout,
             [("host", item => item.Alias), ("host name", item => item.HostName.Length > 0 ? item.HostName : item.Alias),
              ("ssh command", item => $"ssh {item.Alias}")],
-            [item => item.Alias, item => item.HostName, item => item.User, item => item.IdentityFile, item => item.Also, item => item.Network]);
-        Intro.Text = $"The hosts in {State.SshConfigPath}. Double-click a host to connect (in WezTerm or Windows Terminal, as chosen in Settings); pin it to put it on the start page and in the tray. Edit changes the host name, user and identity file; anything else is edited in the file itself.";
+            [item => item.Alias, item => item.HostName, item => item.User, item => item.IdentityFile, item => item.SshTunnel, item => item.Also, item => item.Network]);
+        Intro.Text = $"The hosts in {State.SshConfigPath}. Double-click a host to connect (in WezTerm or Windows Terminal, as chosen in Settings); pin it to put it on the start page and in the tray. Edit changes the host name, user, identity file and SSH tunnel (ProxyJump: connect through another host); anything else is edited in the file itself.";
         ItemActions.AttachActivityMenu(ActivityMenu, () => XamlRoot, () => Selected().Cast<object>().ToList());
         NetworkMenu.Attach(NetworkMenuFlyout, () => Selected().Cast<object>().ToList());
         _sort = new ColumnSort<SshHost>(Refresh,
@@ -34,12 +34,14 @@ public sealed partial class SshHostsPage : Page
             (HostNameHeader, host => host.HostName),
             (UserHeader, host => host.User),
             (IdentityHeader, host => host.IdentityFile),
+            (TunnelHeader, host => host.SshTunnel),
             (AlsoHeader, host => host.Also),
             (NetworkHeader, host => NetworkMenu.Text(host.Network)));
         _filters = new ColumnFilters<SshHost>(Refresh,
             (FavHeader, "pin", host => ColumnFilter.Pinned(host.Favorite)),
             (UserHeader, "user", host => host.User),
             (IdentityHeader, "identity file", host => host.IdentityFile),
+            (TunnelHeader, "SSH tunnel", host => host.SshTunnel),
             (NetworkHeader, "network", host => NetworkMenu.Text(host.Network)));
     }
 
@@ -73,7 +75,7 @@ public sealed partial class SshHostsPage : Page
     {
         var hosts = State.SshHosts;
         GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(hosts).Where(host =>
-                ItemActions.Matches(Search.Text, host.Alias, host.HostName, host.User, host.IdentityFile, host.Also, NetworkMenu.Text(host.Network))))
+                ItemActions.Matches(Search.Text, host.Alias, host.HostName, host.User, host.IdentityFile, host.SshTunnel, host.Also, NetworkMenu.Text(host.Network))))
             .Select(host => new SshHostItem(host)).ToList());
 
         Count.Text = ItemActions.CountText(_items.Count, hosts.Count, "host", "hosts");

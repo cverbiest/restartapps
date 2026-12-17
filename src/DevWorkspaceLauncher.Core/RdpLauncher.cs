@@ -179,7 +179,13 @@ public static class RdpLauncher
     /// <c>TERMSRV/</c> credential removed after mstsc exits. A caller that may exit before mstsc does
     /// must await it, or the credential stays until logoff.
     /// </summary>
-    public static (Process Mstsc, Task Cleanup) Launch(RdpSettings settings, string? label, Action<string> log)
+    /// <param name="shownHost">
+    /// The computer as the title shows it, when <see cref="RdpSettings.Host"/> is not it: through an SSH
+    /// tunnel mstsc connects to a local port.
+    /// </param>
+    /// <param name="via">How the computer is reached, added to the title: a network or an SSH tunnel.</param>
+    public static (Process Mstsc, Task Cleanup) Launch(RdpSettings settings, string? label, Action<string> log,
+        string? shownHost = null, string? via = null)
     {
         settings = Copy(settings);
         var name = label ?? settings.Host!;
@@ -256,9 +262,9 @@ public static class RdpLauncher
 
         log($"Connecting to {name} ({geometry.DesktopWidth}x{geometry.DesktopHeight}{(geometry.ScreenModeId == 2 ? ", full screen" : string.Empty)}).");
         var cleanup = CleanUpAsync(mstsc, folder, wroteCredential ? termsrv : null);
-        if (settings.Title is { } title)
+        if (WindowTitle(settings.Title, name, shownHost ?? settings.Host!, settings.Username, via, settings.Host) is { } title)
         {
-            cleanup = Task.WhenAll(cleanup, SessionWindow.KeepTitleAsync(mstsc, ExpandTitle(title, host, settings.Username)));
+            cleanup = Task.WhenAll(cleanup, SessionWindow.KeepTitleAsync(mstsc, title));
         }
 
         if (geometry.WindowZoom is { } zoom)
@@ -315,6 +321,28 @@ public static class RdpLauncher
         {
             // Exiting already.
         }
+    }
+
+    /// <summary>
+    /// The session window's title: the configured <paramref name="template"/> (with <c>%s</c> the computer
+    /// as <paramref name="shownHost"/>), else mstsc's own form with <paramref name="shownHost"/> instead of
+    /// the address it connects to; followed by <paramref name="via"/> in parentheses. Null leaves mstsc's
+    /// title as it is: no template and nothing to add.
+    /// </summary>
+    public static string? WindowTitle(string? template, string name, string shownHost, string? user, string? via, string? connectedHost = null)
+    {
+        var suffix = via is null ? string.Empty : $" ({via})";
+        if (template is not null)
+        {
+            return ExpandTitle(template, shownHost, user) + suffix;
+        }
+
+        if (via is null && (connectedHost is null || connectedHost == shownHost))
+        {
+            return null;
+        }
+
+        return $"{name} - {shownHost}{suffix} - Remote Desktop Connection";
     }
 
     /// <summary>

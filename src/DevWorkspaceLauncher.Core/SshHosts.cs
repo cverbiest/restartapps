@@ -42,6 +42,9 @@ public sealed class SshHost(SshHostEntry entry, ConfigurationFile config) : IFav
 
     public string IdentityFile => Entry.IdentityFile ?? string.Empty;
 
+    /// <summary>The SSH host ssh connects through first (ProxyJump); empty for a direct connection.</summary>
+    public string SshTunnel => Entry.ProxyJump ?? string.Empty;
+
     /// <summary>The other patterns of the Host line and the other identity files, which the tab does not edit.</summary>
     public string Also => string.Join(", ", Entry.OtherPatterns.Concat(Entry.MoreIdentityFiles));
 
@@ -179,7 +182,11 @@ public static class SshLauncher
     public static SshClient Resolve(SshClient? configured) =>
         configured ?? (WezTermDirectory() is not null ? SshClient.WezTerm : SshClient.WindowsTerminal);
 
-    public static async Task ConnectAsync(string alias, SshClient? configured, Action<string> log)
+    /// <param name="jump">
+    /// An SSH host to go through first (<c>ssh -J</c>), for a host whose network is in SSH tunnel mode.
+    /// WezTerm then runs ssh in a local tab, since its SSH domains cannot be given a jump host.
+    /// </param>
+    public static async Task ConnectAsync(string alias, SshClient? configured, Action<string> log, string? jump = null)
     {
         if (!SshConfigDocument.IsValidAlias(alias))
         {
@@ -187,15 +194,21 @@ public static class SshLauncher
             return;
         }
 
+        if (jump is not null && (jump.Length == 0 || jump.Any(c => char.IsWhiteSpace(c) || c is '"')))
+        {
+            log($"Could not connect to {alias}: '{jump}' is not an SSH host to tunnel through.");
+            return;
+        }
+
         try
         {
             if (Resolve(configured) == SshClient.WezTerm)
             {
-                await ConnectWezTermAsync(alias, log);
+                await ConnectWezTermAsync(alias, jump, log);
             }
             else
             {
-                ConnectWindowsTerminal(alias, log);
+                ConnectWindowsTerminal(alias, jump, log);
             }
         }
         catch (Exception ex)
@@ -204,21 +217,28 @@ public static class SshLauncher
         }
     }
 
-    private static void ConnectWindowsTerminal(string alias, Action<string> log)
+    private static void ConnectWindowsTerminal(string alias, string? jump, Action<string> log)
     {
         var terminal = FindOnPath("wt.exe");
+        var ssh = SshArguments(alias, jump);
         Process.Start(terminal is not null
-            ? new ProcessStartInfo(terminal, $"-w 0 nt --title {alias} ssh {alias}") { UseShellExecute = false }
-            : new ProcessStartInfo("ssh.exe", alias) { UseShellExecute = false });
-        log($"Connecting to {alias}...");
+            ? new ProcessStartInfo(terminal, $"-w 0 nt --title {alias} ssh {ssh}") { UseShellExecute = false }
+            : new ProcessStartInfo("ssh.exe", ssh) { UseShellExecute = false });
+        log(Connecting(alias, jump, string.Empty));
     }
+
+    /// <summary>ssh's arguments: the alias, after <c>-J</c> and the jump host when there is one.</summary>
+    public static string SshArguments(string alias, string? jump) => jump is null ? alias : $"-J {jump} {alias}";
+
+    private static string Connecting(string alias, string? jump, string where) =>
+        jump is null ? $"Connecting to {alias}{where}..." : $"Connecting to {alias} through an SSH tunnel via {jump}{where}...";
 
     /// <summary>
     /// A new tab in the running WezTerm, else a new WezTerm window. The tab is spawned through the
     /// running GUI's own socket: <c>wezterm start --new-tab</c> and the CLI's socket discovery both end up
     /// starting a second WezTerm when an earlier one left a dead socket behind.
     /// </summary>
-    private static async Task ConnectWezTermAsync(string alias, Action<string> log)
+    private static async Task ConnectWezTermAsync(string alias, string? jump, Action<string> log)
     {
         if (WezTermDirectory() is not { } directory)
         {
@@ -226,17 +246,27 @@ public static class SshLauncher
             return;
         }
 
-        var domain = $"SSH:{alias}";
+        // Through a jump host: ssh -J in a local tab, as WezTerm's SSH domain has no jump host.
+        string[] spawnArguments = jump is null
+            ? ["cli", "spawn", "--domain-name", $"SSH:{alias}"]
+            : ["cli", "spawn", "--", "ssh", "-J", jump, alias];
+        string[] windowArguments = jump is null
+            ? ["connect", $"SSH:{alias}"]
+            : ["start", "--", "ssh", "-J", jump, alias];
         if (RunningWezTerm() is { } gui)
         {
             var spawn = new ProcessStartInfo(Path.Combine(directory, "wezterm.exe"))
             {
-                ArgumentList = { "cli", "spawn", "--domain-name", domain },
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            foreach (var argument in spawnArguments)
+            {
+                spawn.ArgumentList.Add(argument);
+            }
+
             spawn.Environment["WEZTERM_UNIX_SOCKET"] = gui.Socket;
 
             using var process = Process.Start(spawn)!;
@@ -246,19 +276,21 @@ public static class SshLauncher
             if (process.ExitCode == 0)
             {
                 WindowFinder.BringToFront(gui.Window);
-                log($"Connecting to {alias} in WezTerm...");
+                log(Connecting(alias, jump, " in WezTerm"));
                 return;
             }
 
             log($"WezTerm could not open a tab for {alias} ({LastLine(await error)}); opening a new window.");
         }
 
-        Process.Start(new ProcessStartInfo(Path.Combine(directory, "wezterm-gui.exe"))
+        var window = new ProcessStartInfo(Path.Combine(directory, "wezterm-gui.exe")) { UseShellExecute = false };
+        foreach (var argument in windowArguments)
         {
-            ArgumentList = { "connect", domain },
-            UseShellExecute = false
-        });
-        log($"Connecting to {alias} in a new WezTerm window...");
+            window.ArgumentList.Add(argument);
+        }
+
+        Process.Start(window);
+        log(Connecting(alias, jump, " in a new WezTerm window"));
     }
 
     /// <summary>The newest WezTerm window whose socket is there, with that socket.</summary>

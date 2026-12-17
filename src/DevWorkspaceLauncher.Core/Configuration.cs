@@ -168,6 +168,29 @@ public sealed class ConfigurationFile
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastSshTunnelHost { get; set; }
 
+    /// <summary>
+    /// False turns the SSH tunnel feature off: its commands and fields are hidden and sessions connect
+    /// directly, keeping their <see cref="RdpSession.SshTunnel"/> for when it is turned on again.
+    /// Absent means on.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SshTunnels { get; set; }
+
+    [JsonIgnore]
+    public bool SshTunnelsEnabled => SshTunnels != false;
+
+    /// <summary>
+    /// The SSH host <paramref name="session"/> connects through: <paramref name="chosen"/> for this
+    /// connection, else its own setting, else that of the network it needs when that is in SSH tunnel
+    /// mode; null when tunnels are off or none applies.
+    /// </summary>
+    public string? SshTunnelFor(RdpSession session, string? chosen = null) =>
+        SshTunnelsEnabled ? chosen ?? session.SshTunnel ?? NetworkTunnel(session.Network) : null;
+
+    /// <summary>The SSH host the network <paramref name="networkId"/> is reached through, when it is in SSH tunnel mode and tunnels are on.</summary>
+    public string? NetworkTunnel(string? networkId) =>
+        SshTunnelsEnabled && networkId is not null ? NetworkInterfaceSettings.Find(this, networkId)?.ActiveSshTunnel : null;
+
     /// <summary>The main window's tabs in the user's order, by page id; see <see cref="NavigationLayout"/>. Absent means the default order.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? NavigationOrder { get; set; }

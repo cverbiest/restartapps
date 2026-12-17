@@ -248,7 +248,9 @@ public sealed class AppState
     /// <summary>Runs the activity, after asking about the networks its connects and opens need (<see cref="NetworkGate"/>).</summary>
     public async Task RunActivityAsync(Activity activity)
     {
-        if (!await NetworkGate.CheckAsync(this, NetworkRequirements.ForActivity(Config, activity)))
+        var sshHosts = SshHosts;
+        if (!await NetworkGate.CheckAsync(this, NetworkRequirements.ForActivity(Config, activity, alias =>
+                sshHosts.FirstOrDefault(host => string.Equals(host.Alias, alias, StringComparison.OrdinalIgnoreCase))?.Entry.ProxyJump)))
         {
             return;
         }
@@ -284,14 +286,11 @@ public sealed class AppState
     /// <summary>
     /// Connects the sessions, after asking about the networks they need (one question per network).
     /// With <paramref name="sshTunnel"/> they go through that SSH host, whatever their own setting.
-    /// A tunnelled session needs its SSH host's network rather than its own.
+    /// A tunnelled session - also one whose network is in SSH tunnel mode - needs its SSH host's network rather than its own.
     /// </summary>
     public async void ConnectRdp(IReadOnlyList<RdpSession> sessions, string? sshTunnel = null)
     {
-        var hosts = SshHosts;
-        var needs = sessions.Select(session => (session.Name, Network: (sshTunnel ?? session.SshTunnel) is { } tunnel
-                ? hosts.FirstOrDefault(host => string.Equals(host.Alias, tunnel, StringComparison.OrdinalIgnoreCase))?.Network
-                : session.Network))
+        var needs = sessions.Select(session => (session.Name, Network: NetworkRequirements.ForRdpConnection(Config, session, sshTunnel)))
             .Where(need => need.Network is not null)
             .Select(need => new NetworkNeed(need.Name, need.Network!)).ToList();
         if (!await NetworkGate.CheckAsync(this, needs))
@@ -299,15 +298,24 @@ public sealed class AppState
             return;
         }
 
-        if (sshTunnel is not null && !string.Equals(Config.LastSshTunnelHost, sshTunnel, StringComparison.Ordinal))
+        if (sshTunnel is not null)
         {
-            Config.LastSshTunnelHost = sshTunnel;
-            Save();
+            RememberSshTunnel(sshTunnel);
         }
 
         foreach (var session in sessions)
         {
             RdpConnectWindow.Connect(this, session, sshTunnel);
+        }
+    }
+
+    /// <summary>Keeps the SSH host picked for a tunnel, which the next pick offers first.</summary>
+    public void RememberSshTunnel(string alias)
+    {
+        if (!string.Equals(Config.LastSshTunnelHost, alias, StringComparison.Ordinal))
+        {
+            Config.LastSshTunnelHost = alias;
+            Save();
         }
     }
 
@@ -378,11 +386,16 @@ public sealed class AppState
 
     public void ConnectSsh(SshHost host) => ConnectSsh([host]);
 
-    /// <summary>Connects to the hosts, after asking about the networks they need (one question per network).</summary>
+    /// <summary>
+    /// Connects to the hosts, after asking about the networks they need (one question per network). A host
+    /// whose network is in SSH tunnel mode goes through that network's SSH host (ssh -J), and needs what
+    /// that host needs instead.
+    /// </summary>
     public async void ConnectSsh(IReadOnlyList<SshHost> hosts)
     {
-        var needs = hosts.Where(host => host.Network is not null)
-            .Select(host => new NetworkNeed(host.Alias, host.Network!)).ToList();
+        var needs = hosts.Select(host => (host.Alias, Network: NetworkRequirements.ForSshConnection(Config, host.Alias, host.Entry.ProxyJump)))
+            .Where(need => need.Network is not null)
+            .Select(need => new NetworkNeed(need.Alias, need.Network!)).ToList();
         if (!await NetworkGate.CheckAsync(this, needs))
         {
             return;
@@ -390,7 +403,8 @@ public sealed class AppState
 
         foreach (var host in hosts)
         {
-            await SshLauncher.ConnectAsync(host.Alias, Config.SshClient, Logger(LogCategory.Ssh));
+            await SshLauncher.ConnectAsync(host.Alias, Config.SshClient, Logger(LogCategory.Ssh),
+                NetworkRequirements.SshJumpFor(Config, host.Alias, host.Entry.ProxyJump));
         }
     }
 

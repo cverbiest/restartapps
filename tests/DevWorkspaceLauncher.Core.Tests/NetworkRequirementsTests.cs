@@ -104,4 +104,53 @@ public class NetworkRequirementsTests
     {
         Assert.Equal("contoso-vpn", NetworkRequirements.NameOf(new ConfigurationFile(), "vpn:contoso-vpn"));
     }
+
+    [Fact]
+    public void A_network_in_ssh_tunnel_mode_sends_rdp_and_ssh_through_its_host_and_needs_that_hosts_network()
+    {
+        const string Office = "host:office";
+        var config = new ConfigurationFile
+        {
+            NetworkInterfaces = [new NetworkInterfaceSettings { Id = Office, Host = "rds01:3389", SshTunnel = "jump01", Tunnel = true }],
+            SshHosts =
+            [
+                new SshHostSettings { Alias = "dev-host-01", Network = Office },
+                new SshHostSettings { Alias = "jump01", Network = Vpn }
+            ],
+            RdpSessions = [new RdpSession { Name = "rds01", Host = "rds01", Network = Office }]
+        };
+        var session = config.RdpSessions[0];
+
+        Assert.Equal("jump01", config.SshTunnelFor(session));
+        Assert.Equal(Vpn, NetworkRequirements.ForRdpConnection(config, session));
+        Assert.Equal("jump01", NetworkRequirements.SshJumpFor(config, "dev-host-01", ownProxyJump: null));
+        Assert.Equal(Vpn, NetworkRequirements.ForSshConnection(config, "dev-host-01", ownProxyJump: null));
+
+        // The host's own ProxyJump wins; the jump host itself connects directly.
+        Assert.Null(NetworkRequirements.SshJumpFor(config, "dev-host-01", ownProxyJump: "other"));
+        Assert.Null(NetworkRequirements.SshJumpFor(config, "jump01", ownProxyJump: null));
+
+        // Local again: the network's own requirement is back, and the SSH host is kept for next time.
+        config.NetworkInterfaces[0].Tunnel = false;
+        Assert.Null(config.SshTunnelFor(session));
+        Assert.Equal(Office, NetworkRequirements.ForRdpConnection(config, session));
+        Assert.Null(NetworkRequirements.SshJumpFor(config, "dev-host-01", ownProxyJump: null));
+        Assert.Equal("jump01", config.NetworkInterfaces[0].SshTunnel);
+
+        // SSH tunnels turned off in Settings: the mode is ignored.
+        config.NetworkInterfaces[0].Tunnel = true;
+        config.SshTunnels = false;
+        Assert.Null(config.SshTunnelFor(session));
+        Assert.Equal(Office, NetworkRequirements.ForSshConnection(config, "dev-host-01", ownProxyJump: null));
+    }
+
+    [Fact]
+    public void Tidy_keeps_a_network_with_an_ssh_tunnel()
+    {
+        var config = new ConfigurationFile { NetworkInterfaces = [new NetworkInterfaceSettings { Id = Vpn, SshTunnel = "jump01" }] };
+
+        NetworkRequirements.Tidy(config);
+
+        Assert.Single(config.NetworkInterfaces);
+    }
 }

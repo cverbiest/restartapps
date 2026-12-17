@@ -7,8 +7,9 @@ namespace DevWorkspaceLauncher.WinUI;
 
 /// <summary>
 /// A small always-on-top window for one RDP connection. It says it is connecting and closes itself once
-/// the session is up; when the connection fails it stays with the reason, Retry and Close, and a button
-/// for the fix when there is one. It shows from the tray too, while the main window is hidden.
+/// the session is up; when the connection fails it stays with the reason, Retry and Close, a button
+/// for the fix when there is one, and (with SSH tunnels on) a retry through an SSH host. It shows from
+/// the tray too, while the main window is hidden.
 /// </summary>
 internal sealed class RdpConnectWindow : Window
 {
@@ -23,7 +24,10 @@ internal sealed class RdpConnectWindow : Window
     private readonly RdpSession _session;
 
     /// <summary>The SSH host chosen for this connection only; null uses the session's own setting.</summary>
-    private readonly string? _tunnelOverride;
+    private string? _tunnelOverride;
+
+    /// <summary>Retry without a tunnel, whatever the session's own setting.</summary>
+    private bool _direct;
 
     /// <summary>The tunnel of the attempt under way, until mstsc has it; ended on failure, retry and close.</summary>
     private SshTunnel? _pendingTunnel;
@@ -36,6 +40,7 @@ internal sealed class RdpConnectWindow : Window
     private readonly Button _fix = new();
     private readonly Button _retry = new() { Content = "Retry", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
     private readonly Button _close = new() { Content = "Close" };
+    private readonly DropDownButton _tunnel = new();
 
     private RdpFix _shownFix;
 
@@ -74,9 +79,20 @@ internal sealed class RdpConnectWindow : Window
         _fix.Click += (_, _) => ApplyFix();
         _retry.Click += (_, _) => Attempt();
         _close.Click += (_, _) => Close();
+        _tunnel.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { SshTunnelDialog.CreateIcon(14), new TextBlock { Text = "Via SSH tunnel" } }
+        };
+        ToolTipService.SetToolTip(_tunnel, "Retry through an SSH host that can reach the computer; the one used last is ticked.");
+        var tunnelMenu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Top };
+        tunnelMenu.Opening += (_, _) => FillTunnelMenu(tunnelMenu);
+        _tunnel.Flyout = tunnelMenu;
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         buttons.Children.Add(_fix);
+        buttons.Children.Add(_tunnel);
         buttons.Children.Add(_retry);
         buttons.Children.Add(_close);
 
@@ -138,7 +154,12 @@ internal sealed class RdpConnectWindow : Window
         try
         {
             var settings = RdpResolver.Resolve(_state.Config, session);
-            var tunnelHost = _tunnelOverride ?? session.SshTunnel;
+            var shownHost = settings.Host;
+            var tunnelHost = _direct ? null : _state.Config.SshTunnelFor(session, _tunnelOverride);
+            // The title says how a computer that is not on the local network is reached.
+            var via = tunnelHost is not null ? $"SSH tunnel via {tunnelHost}"
+                : session.Network is { } network ? $"via {NetworkRequirements.NameOf(_state.Config, network)}"
+                : null;
             if (tunnelHost is not null)
             {
                 _message.Text = $"Opening an SSH tunnel through {tunnelHost}...";
@@ -149,7 +170,7 @@ internal sealed class RdpConnectWindow : Window
                 _message.Text = "This closes when the session is connected.";
             }
 
-            var (mstsc, _) = RdpLauncher.Launch(settings, session.Name, _state.Logger(LogCategory.Rdp));
+            var (mstsc, _) = RdpLauncher.Launch(settings, session.Name, _state.Logger(LogCategory.Rdp), shownHost, via);
             if (_pendingTunnel is { } tunnel)
             {
                 // From here the tunnel lives as long as this mstsc, whether the window stays or not.
@@ -190,6 +211,7 @@ internal sealed class RdpConnectWindow : Window
         _failed.Visibility = Visibility.Collapsed;
         _fix.Visibility = Visibility.Collapsed;
         _retry.Visibility = Visibility.Collapsed;
+        _tunnel.Visibility = Visibility.Collapsed;
     }
 
     private void ShowFailure(string message, RdpFix fix)
@@ -208,7 +230,54 @@ internal sealed class RdpConnectWindow : Window
             _ => null
         };
         _fix.Visibility = fix == RdpFix.None ? Visibility.Collapsed : Visibility.Visible;
+        // Not next to a fix: that failure is not one a tunnel solves, and there is no room for both.
+        _tunnel.Visibility = fix == RdpFix.None && _state.Config.SshTunnelsEnabled && _state.SshHosts.Count > 0
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         Activate();
+    }
+
+    /// <summary>
+    /// The SSH hosts, the one used last (else the session's own) ticked, and a direct connection when
+    /// the last attempt went through a tunnel. Picking one retries at once.
+    /// </summary>
+    private void FillTunnelMenu(MenuFlyout menu)
+    {
+        var session = _state.Config.RdpSessions.FirstOrDefault(candidate =>
+            string.Equals(candidate.Name, _session.Name, StringComparison.OrdinalIgnoreCase)) ?? _session;
+        var current = _direct ? null : _state.Config.SshTunnelFor(session, _tunnelOverride);
+        var preferred = _state.Config.LastSshTunnelHost ?? session.SshTunnel;
+
+        menu.Items.Clear();
+        foreach (var alias in _state.SshHosts.Select(host => host.Alias))
+        {
+            var item = new ToggleMenuFlyoutItem
+            {
+                Text = alias,
+                IsChecked = string.Equals(alias, preferred, StringComparison.OrdinalIgnoreCase)
+            };
+            item.Click += (_, _) =>
+            {
+                _state.RememberSshTunnel(alias);
+                _tunnelOverride = alias;
+                _direct = false;
+                Attempt();
+            };
+            menu.Items.Add(item);
+        }
+
+        if (current is not null)
+        {
+            var direct = new MenuFlyoutItem { Text = "Connect directly" };
+            direct.Click += (_, _) =>
+            {
+                _tunnelOverride = null;
+                _direct = true;
+                Attempt();
+            };
+            menu.Items.Add(new MenuFlyoutSeparator());
+            menu.Items.Add(direct);
+        }
     }
 
     private void EndPendingTunnel()

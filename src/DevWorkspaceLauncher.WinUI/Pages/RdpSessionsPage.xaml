@@ -35,7 +35,7 @@
                         <TextBlock Text="Connect" />
                     </StackPanel>
                 </Button>
-                <Button Click="Tunnel_Click" ToolTipService.ToolTip="Connect to the selected sessions through an SSH tunnel: pick the SSH host; the last one used is offered first."
+                <Button x:Name="TunnelButton" Click="Tunnel_Click" ToolTipService.ToolTip="Connect to the selected sessions through an SSH tunnel: pick the SSH host; the last one used is offered first."
                         AutomationProperties.Name="Connect through SSH tunnel">
                     <!-- A tunnel portal; Segoe Fluent Icons has no tunnel glyph. Drawn on 16x16, shown at the toolbar's 14. -->
                     <Viewbox Width="14" Height="14">
@@ -125,7 +125,7 @@
                     <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="TunnelColumn" Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="FavHeader" Style="{StaticResource SortHeader}">
@@ -167,7 +167,7 @@
                                 <ColumnDefinition Width="2*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="2*" />
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{x:Bind TunnelWidth, Mode=OneWay}" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Button Click="Favorite_Click" Padding="6" Background="Transparent" BorderThickness="0"

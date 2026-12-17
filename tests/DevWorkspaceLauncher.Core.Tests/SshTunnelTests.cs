@@ -36,6 +36,30 @@ public class SshTunnelTests
     }
 
     [Fact]
+    public void Tunnels_turned_off_connect_directly_and_keep_the_sessions_setting()
+    {
+        var session = new RdpSession { Name = "rds01", Host = "rds01.contoso.local", SshTunnel = "jump01" };
+        var config = new ConfigurationFile { RdpSessions = [session] };
+
+        Assert.True(config.SshTunnelsEnabled);
+        Assert.Equal("jump01", config.SshTunnelFor(session));
+        Assert.Equal("jump02", config.SshTunnelFor(session, "jump02"));
+
+        config.SshTunnels = false;
+
+        Assert.Null(config.SshTunnelFor(session));
+        Assert.Null(config.SshTunnelFor(session, "jump02"));
+        Assert.Equal("jump01", session.SshTunnel);
+    }
+
+    [Fact]
+    public void The_switch_is_written_only_when_off()
+    {
+        Assert.DoesNotContain("SshTunnels", JsonSerializer.Serialize(new ConfigurationFile()));
+        Assert.Contains("\"SshTunnels\":false", JsonSerializer.Serialize(new ConfigurationFile { SshTunnels = false }));
+    }
+
+    [Fact]
     public void The_session_tunnel_and_the_last_used_host_survive_a_round_trip_and_are_left_out_when_unset()
     {
         var config = new ConfigurationFile

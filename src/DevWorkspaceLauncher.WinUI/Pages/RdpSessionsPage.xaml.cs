@@ -60,8 +60,13 @@ public sealed partial class RdpSessionsPage : Page
     private void Refresh()
     {
         GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(State.Config.RdpSessions).Where(session =>
-                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential, session.SshTunnel, NetworkMenu.Text(session.Network))))
+                ItemActions.Matches(Search.Text, session.Name, session.Host, session.Credential, State.Config.SshTunnelFor(session), NetworkMenu.Text(session.Network))))
             .Select(session => new RdpSessionItem(session)).ToList());
+
+        // SSH tunnels can be turned off in Settings: their button and column go with them.
+        var tunnels = State.Config.SshTunnelsEnabled;
+        TunnelButton.Visibility = TunnelHeader.Visibility = tunnels ? Visibility.Visible : Visibility.Collapsed;
+        TunnelColumn.Width = tunnels ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
 
         Count.Text = ItemActions.CountText(_items.Count, State.Config.RdpSessions.Count, "session", "sessions");
     }

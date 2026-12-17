@@ -70,9 +70,12 @@ public static class ActivityRunner
                 }
             }
 
-            foreach (var step in plan.Steps.Where(step => step.Kind == ActivityStepKind.ConnectSsh))
+            var sshSteps = plan.Steps.Where(step => step.Kind == ActivityStepKind.ConnectSsh).ToList();
+            var sshHosts = sshSteps.Count > 0 ? SshHostEntries(log) : [];
+            foreach (var step in sshSteps)
             {
-                await SshLauncher.ConnectAsync(step.Name, config.SshClient, log);
+                var own = sshHosts.FirstOrDefault(host => string.Equals(host.Alias, step.Name, StringComparison.OrdinalIgnoreCase))?.ProxyJump;
+                await SshLauncher.ConnectAsync(step.Name, config.SshClient, log, NetworkRequirements.SshJumpFor(config, step.Name, own));
             }
 
             foreach (var step in plan.Steps.Where(step => step.Kind == ActivityStepKind.RunBuiltIn))
@@ -85,6 +88,20 @@ public static class ActivityRunner
         catch (Exception ex)
         {
             log($"Error: {ex.Message}");
+        }
+    }
+
+    /// <summary>The hosts in ~/.ssh/config, for their own ProxyJump; none when it cannot be read.</summary>
+    private static IReadOnlyList<SshHostEntry> SshHostEntries(Action<string> log)
+    {
+        try
+        {
+            return SshConfigStore.Load().Document.Hosts;
+        }
+        catch (Exception ex)
+        {
+            log($"Could not read {SshConfigStore.FilePath}: {ex.Message}");
+            return [];
         }
     }
 

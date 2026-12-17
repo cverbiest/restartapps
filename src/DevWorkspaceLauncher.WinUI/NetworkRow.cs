@@ -39,6 +39,16 @@ public sealed class NetworkRow(NetworkInterfaceStatus status, NetworkInterfaceSe
 
     public string ConnectWith => Settings?.Connect ?? string.Empty;
 
+    /// <summary>Local, or reached through an SSH host (SSH tunnel mode).</summary>
+    public string Mode => Settings?.ActiveSshTunnel is { } tunnel ? $"SSH tunnel via {tunnel}" : "Local";
+
+    public string ModeTooltip => Settings?.ActiveSshTunnel is { } tunnel
+        ? $"RDP sessions and SSH hosts that need this network connect through an SSH tunnel via {tunnel}, without asking to connect the network here."
+        : "Connected here: RDP sessions and SSH hosts that need it ask to connect it when it is not there.";
+
+    /// <summary>The Mode column's width: none while SSH tunnels are turned off in Settings.</summary>
+    public GridLength ModeWidth => App.State.Config.SshTunnelsEnabled ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+
     /// <summary>The adapter, the host a host check tries, or the Windows VPN connection.</summary>
     public string Source => Status.Kind == NetworkKind.Host ? $"{Status.Host} ({Status.Description.ToLowerInvariant()})" : Status.Description;
 

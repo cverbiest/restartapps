@@ -20,7 +20,7 @@ public class SshConfigTests
         "Host *\n" +
         "  ServerAliveInterval 30\n";
 
-    private static SshHostFields Fields(SshHostEntry entry) => new(entry.Alias, entry.HostName, entry.User, entry.IdentityFile);
+    private static SshHostFields Fields(SshHostEntry entry) => new(entry.Alias, entry.HostName, entry.User, entry.IdentityFile, entry.ProxyJump);
 
     [Fact]
     public void Reads_the_hosts_but_not_wildcard_entries()
@@ -161,6 +161,19 @@ public class SshConfigTests
         document.Remove("b");
 
         Assert.Equal("Host a\n  HostName x\n", document.ToText());
+    }
+
+    [Fact]
+    public void Ssh_tunnel_is_read_set_and_removed_as_ProxyJump()
+    {
+        var document = SshConfigDocument.Parse("Host a\n  HostName x\n  proxyjump jump01\n\nHost b\n  HostName y\n");
+        Assert.Equal("jump01", document.Hosts[0].ProxyJump);
+        Assert.Null(document.Hosts[1].ProxyJump);
+
+        document.Update("b", Fields(document.Hosts[1]) with { ProxyJump = "a" });
+        document.Update("a", Fields(document.Hosts[0]) with { ProxyJump = null });
+
+        Assert.Equal("Host a\n  HostName x\n\nHost b\n  HostName y\n  ProxyJump a\n", document.ToText());
     }
 
     [Fact]

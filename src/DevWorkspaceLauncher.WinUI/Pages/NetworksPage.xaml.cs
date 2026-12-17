@@ -30,7 +30,7 @@ public sealed partial class NetworksPage : Page
         List.ItemsSource = _items;
         CopyMenu.Attach<NetworkRow>(List, CopyMenuFlyout,
             [("name", row => row.Name), ("IP address", row => row.Address), ("all details", row => row.Status.DetailsText(row.Settings))],
-            [row => row.Name, row => row.Kind, row => row.StatusText, row => row.Address, row => row.StartPage, row => row.ConnectWith, row => row.Source]);
+            [row => row.Name, row => row.Kind, row => row.StatusText, row => row.Address, row => row.StartPage, row => row.ConnectWith, row => row.Mode, row => row.Source]);
         _sort = new ColumnSort<NetworkRow>(Show,
             (FavHeader, row => row.Favorite ? 0 : 1),
             (NameHeader, row => row.Name),
@@ -39,13 +39,15 @@ public sealed partial class NetworksPage : Page
             (AddressHeader, row => row.Address),
             (StartPageHeader, row => row.StartPage),
             (ConnectWithHeader, row => row.ConnectWith),
+            (ModeHeader, row => row.Mode),
             (SourceHeader, row => row.Source));
         _filters = new ColumnFilters<NetworkRow>(Show,
             (FavHeader, "pin", row => ColumnFilter.Pinned(row.Favorite)),
             (KindHeader, "kind", row => row.Kind),
             (StatusHeader, "status", row => row.StatusText),
             (StartPageHeader, "start page", row => row.StartPage),
-            (ConnectWithHeader, "connect with", row => row.ConnectWith));
+            (ConnectWithHeader, "connect with", row => row.ConnectWith),
+            (ModeHeader, "mode", row => row.Mode));
     }
 
     private readonly ColumnFilters<NetworkRow> _filters;
@@ -101,10 +103,76 @@ public sealed partial class NetworksPage : Page
     {
         var rows = _networks.Select(status => new NetworkRow(status, NetworkInterfaceSettings.Find(State.Config, status.Id)));
         GridRows.Sync(List, _items, _sort.Apply(_filters.Apply(rows)
-                .Where(row => ItemActions.Matches(Search.Text, row.Name, row.Kind, row.StatusText, row.Address, row.ConnectWith, row.Source)))
+                .Where(row => ItemActions.Matches(Search.Text, row.Name, row.Kind, row.StatusText, row.Address, row.ConnectWith, row.Mode, row.Source)))
             .ToList());
 
+        // SSH tunnels can be turned off in Settings: the mode's button and column go with them.
+        var tunnels = State.Config.SshTunnelsEnabled;
+        TunnelButton.Visibility = ModeHeader.Visibility = tunnels ? Visibility.Visible : Visibility.Collapsed;
+        ModeColumn.Width = tunnels ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+
         Count.Text = ItemActions.CountText(_items.Count, _networks.Count, "network", "networks");
+    }
+
+    /// <summary>
+    /// Local, then one item per SSH host; the selected networks' common mode is checked. Choosing one
+    /// sets the mode of every selected network and leaves their other settings alone.
+    /// </summary>
+    private void TunnelMenu_Opening(object? sender, object e)
+    {
+        TunnelMenu.Items.Clear();
+        var selected = Selected();
+        if (selected.Count == 0)
+        {
+            TunnelMenu.Items.Add(new MenuFlyoutItem { Text = "Select a network first", IsEnabled = false });
+            return;
+        }
+
+        var modes = selected.Select(row => row.Settings?.ActiveSshTunnel).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var current = modes.Count == 1 ? modes[0] ?? string.Empty : null;
+
+        var local = new RadioMenuFlyoutItem
+        {
+            Text = "Local: connect the network here",
+            GroupName = "mode",
+            IsChecked = current == string.Empty
+        };
+        local.Click += (_, _) => SetMode(selected, null);
+        TunnelMenu.Items.Add(local);
+
+        var aliases = State.SshHosts.Select(host => host.Alias).ToList();
+        if (aliases.Count == 0)
+        {
+            TunnelMenu.Items.Add(new MenuFlyoutItem { Text = "No SSH hosts to tunnel through (add one on the SSH hosts tab)", IsEnabled = false });
+            return;
+        }
+
+        TunnelMenu.Items.Add(new MenuFlyoutSeparator());
+        foreach (var alias in aliases)
+        {
+            var item = new RadioMenuFlyoutItem
+            {
+                Text = $"SSH tunnel via {alias}",
+                GroupName = "mode",
+                IsChecked = string.Equals(current, alias, StringComparison.OrdinalIgnoreCase)
+            };
+            item.Click += (_, _) => SetMode(selected, alias);
+            TunnelMenu.Items.Add(item);
+        }
+    }
+
+    private static void SetMode(IReadOnlyList<NetworkRow> rows, string? alias)
+    {
+        foreach (var row in rows)
+        {
+            NetworkInterfaceSettings.SetSshTunnel(State.Config, row.Status, alias);
+        }
+
+        State.Save();
+        var names = string.Join(", ", rows.Select(row => row.Name));
+        State.LogMessage(LogCategory.Network, alias is null
+            ? $"{names}: local; what needs {(rows.Count == 1 ? "it" : "them")} asks to connect it here."
+            : $"{names}: SSH tunnel via {alias}; RDP sessions and SSH hosts that need {(rows.Count == 1 ? "it" : "them")} connect through {alias}.");
     }
 
     private List<NetworkRow> Selected() => List.SelectedItems.OfType<NetworkRow>().ToList();

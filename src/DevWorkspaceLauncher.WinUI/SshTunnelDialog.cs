@@ -11,10 +11,34 @@ internal static class SshTunnelDialog
 {
     private static AppState State => App.State;
 
+    /// <summary>
+    /// The tunnel icon, a portal on a ground line drawn on 16x16 (Segoe Fluent Icons has no tunnel
+    /// glyph). The XAML pages use the same path data.
+    /// </summary>
+    public const string IconData = "F0 M1,14 L1,8 A7,7 0 0 1 15,8 L15,14 Z M4,14 L4,8 A4,4 0 0 1 12,8 L12,14 Z M0,14 L16,14 L16,16 L0,16 Z";
+
+    /// <summary>The tunnel icon at <paramref name="size"/> pixels.</summary>
+    public static FrameworkElement CreateIcon(double size) => new Viewbox
+    {
+        Width = size,
+        Height = size,
+        Child = new PathIcon
+        {
+            Data = (Microsoft.UI.Xaml.Media.Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(
+                typeof(Microsoft.UI.Xaml.Media.Geometry), IconData)
+        }
+    };
+
     public static Task ConnectAsync(XamlRoot root, RdpSession session) => ConnectAsync(root, [session]);
 
     public static async Task ConnectAsync(XamlRoot root, IReadOnlyList<RdpSession> sessions)
     {
+        if (!State.Config.SshTunnelsEnabled)
+        {
+            State.LogMessage(LogCategory.Rdp, "SSH tunnels are turned off; turn them on in Settings.");
+            return;
+        }
+
         if (sessions.Count == 0)
         {
             State.LogMessage(LogCategory.Rdp, "No RDP session selected.");

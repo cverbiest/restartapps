@@ -46,6 +46,13 @@
             TextWrapping="Wrap"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
+        <TextBlock Text="SSH tunnels" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,0" />
+        <ToggleSwitch x:Name="SshTunnels" Header="Connect RDP sessions through SSH tunnels" Toggled="SshTunnels_Toggled" />
+        <TextBlock
+            Text="Lets an RDP session reach a computer through an SSH host: an SSH tunnel field in the session editor, Connect through SSH tunnel on the RDP tab and the start page tiles, Via SSH tunnel when a connection fails, and the SSH tunnel mode of a network on the Networks tab (RDP sessions and SSH hosts that need it go through its SSH host). Turned off, all of that is hidden and sessions connect directly; their SSH tunnel settings, and the networks' modes, are kept. (An SSH host's own SSH tunnel is ProxyJump in ~/.ssh/config, which ssh always uses.)"
+            TextWrapping="Wrap"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
         <TextBlock Text="Window positions" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,0" />
         <TextBlock x:Name="CurrentMonitors" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
         <ListView x:Name="Layouts" SelectionMode="Single" MaxWidth="720" HorizontalAlignment="Left"

@@ -9,10 +9,14 @@ public sealed record SshHostEntry(
     string? HostName,
     string? User,
     string? IdentityFile,
-    IReadOnlyList<string> MoreIdentityFiles);
+    IReadOnlyList<string> MoreIdentityFiles,
+    string? ProxyJump = null);
 
-/// <summary>The fields the SSH hosts tab edits. Null or blank means "not set".</summary>
-public sealed record SshHostFields(string Alias, string? HostName, string? User, string? IdentityFile);
+/// <summary>
+/// The fields the SSH hosts tab edits. Null or blank means "not set". <see cref="ProxyJump"/> is the SSH
+/// tunnel: the host (or comma-separated hosts) ssh connects through first.
+/// </summary>
+public sealed record SshHostFields(string Alias, string? HostName, string? User, string? IdentityFile, string? ProxyJump = null);
 
 /// <summary>
 /// <c>~/.ssh/config</c> as its lines, so that a save changes only the entries that were edited: comments,
@@ -25,7 +29,7 @@ public sealed record SshHostFields(string Alias, string? HostName, string? User,
 /// </summary>
 public sealed class SshConfigDocument
 {
-    private static readonly string[] EditedKeywords = ["HostName", "User", "IdentityFile"];
+    private static readonly string[] EditedKeywords = ["HostName", "User", "IdentityFile", "ProxyJump"];
 
     private readonly List<string> _lines;
     private readonly string _newLine;
@@ -234,7 +238,8 @@ public sealed class SshConfigDocument
             First("HostName"),
             First("User"),
             identityFiles.FirstOrDefault(),
-            identityFiles.Skip(1).ToList());
+            identityFiles.Skip(1).ToList(),
+            First("ProxyJump"));
 
         static bool Is(Setting setting, string keyword) => string.Equals(setting.Keyword, keyword, StringComparison.OrdinalIgnoreCase);
     }
@@ -284,6 +289,7 @@ public sealed class SshConfigDocument
     {
         "HostName" => fields.HostName,
         "User" => fields.User,
+        "ProxyJump" => fields.ProxyJump,
         _ => fields.IdentityFile
     };
 

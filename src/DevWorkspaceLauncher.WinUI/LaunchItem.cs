@@ -61,9 +61,9 @@ public sealed class LaunchItem : GridRow<LaunchItem>
     /// <summary>Whether it has an edit dialog: built-in actions do not.</summary>
     public bool CanEdit => ItemActions.CanEdit(Target);
 
-    /// <summary>The tile menu's "Connect through SSH tunnel" item shows for RDP sessions only.</summary>
+    /// <summary>The tile menu's "Connect through SSH tunnel" item shows for RDP sessions only, with tunnels on.</summary>
     public Microsoft.UI.Xaml.Visibility TunnelVisibility =>
-        Target is RdpSession ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+        Target is RdpSession && State.Config.SshTunnelsEnabled ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
 
     /// <summary>The tile menu's Edit item, with what it edits.</summary>
     public string EditText => Target switch
@@ -87,7 +87,7 @@ public sealed class LaunchItem : GridRow<LaunchItem>
             () => State.RunAction(action))),
         .. config.RdpSessions.Select(session => new LaunchItem(
             session, "RDP session", "",
-            session.SshTunnel is { } tunnel ? $"Connect to {session.Host} through an SSH tunnel via {tunnel}." : $"Connect to {session.Host}.",
+            config.SshTunnelFor(session) is { } tunnel ? $"Connect to {session.Host} through an SSH tunnel via {tunnel}." : $"Connect to {session.Host}.",
             () => State.ConnectRdp(session))),
         .. State.SshHosts.Select(host => new LaunchItem(
             host, "SSH host", "",

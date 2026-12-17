@@ -26,6 +26,7 @@ public sealed partial class SettingsPage : Page
         SshClient.ItemsSource = new[] { $"Automatic ({automatic})", "WezTerm", "Windows Terminal" };
         SshClient.SelectedIndex = Array.IndexOf(SshClients, App.State.Config.SshClient);
         ShowStartup();
+        ShowSshTunnels();
         // Monitors come and go while the app runs, so look again each time the page is shown.
         Loaded += (_, _) => ShowLayouts();
         Loaded += (_, _) =>
@@ -36,7 +37,34 @@ public sealed partial class SettingsPage : Page
         Unloaded += (_, _) => App.State.ConfigurationChanged -= State_Changed;
     }
 
-    private void State_Changed(object? sender, EventArgs e) => ShowNav();
+    private void State_Changed(object? sender, EventArgs e)
+    {
+        ShowNav();
+        ShowSshTunnels();
+    }
+
+    private bool _showingSshTunnels;
+
+    /// <summary>Shows the setting without saving it back.</summary>
+    private void ShowSshTunnels()
+    {
+        _showingSshTunnels = true;
+        SshTunnels.IsOn = App.State.Config.SshTunnelsEnabled;
+        _showingSshTunnels = false;
+    }
+
+    /// <summary>On is the default, so it is written to the file only when off.</summary>
+    private void SshTunnels_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_showingSshTunnels || SshTunnels.IsOn == App.State.Config.SshTunnelsEnabled)
+        {
+            return;
+        }
+
+        App.State.Config.SshTunnels = SshTunnels.IsOn ? null : false;
+        App.State.Save();
+        App.State.LogMessage(LogCategory.Rdp, SshTunnels.IsOn ? "SSH tunnels for RDP sessions turned on." : "SSH tunnels for RDP sessions turned off.");
+    }
 
     /// <summary>Every tab in order: a box to show or hide it, and buttons to move it.</summary>
     private void ShowNav()
