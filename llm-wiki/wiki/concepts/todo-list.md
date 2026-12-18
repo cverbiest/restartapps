@@ -18,7 +18,8 @@ For this wiki it is the best source of *how features grew*: sub-bullets show rou
 
 Open items as of 2026-12-14:
 - Set up the RDP signing certificate from the app.
-- Choose an RDP size preset by monitor setup (per-monitor `Variants` done, `d28f8dc`; window zoom works, result being refined).
+- Choose an RDP size preset by monitor setup (per-monitor `Variants` done, `d28f8dc`; window zoom works, result being refined:
+  [[zooming-a-session-window-in-place]]).
 - Folders as launch items, opened with Obsidian as a vault (e.g. this wiki) (added 2026-12-14,
   `d28f8dc`).
 - Update the [[winforms-app]] to the new configuration.

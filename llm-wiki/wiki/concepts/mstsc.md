@@ -2,7 +2,7 @@
 type: concept
 title: mstsc (Windows Remote Desktop client)
 created: 2026-11-26
-updated: 2026-12-14
+updated: 2026-12-17
 sources: [e59e4c8, 43efc06, 0ca8ac5, 95b8b51]
 tags: [rdp, external]
 ---
@@ -25,7 +25,12 @@ The built-in Windows Remote Desktop client. The launcher drives it and never rei
   its own Zoom submenu in the system menu, which enlarges the window, and mstsc shows it only when
   Windows scales that screen. The command ids are undocumented; the item text (`150%`) is the same in
   every language ([[rdp-launcher]], `d28f8dc`).
+- When the session window first shows, mstsc may still be moving or resizing it, and after a window
+  zoom or a move it may adjust the window once more. A zoomed window snaps to whole remote pixels, a
+  few pixels off the requested size (code comments, uncommitted as of 2026-12-17;
+  [[zooming-a-session-window-in-place]]).
 
 ## Sources
 - `e59e4c8`, `43efc06`, `0ca8ac5`, `95b8b51`, `ba273da`
 - `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `d28f8dc`
+- [[uncommitted-window-zoom-2026-12-17]]

@@ -2,7 +2,7 @@
 type: component
 title: RDP launcher engine
 created: 2026-11-26
-updated: 2026-12-14
+updated: 2026-12-17
 sources: [e59e4c8, 556ec72, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
 tags: [rdp, core]
 ---
@@ -31,6 +31,9 @@ tags: [rdp, core]
    desktop was made that much smaller; once the session window shows, `SessionWindow.ZoomAsync`
    picks the `NNN%` item in its system menu's Zoom submenu (by text, up to 5 minutes for logon
    prompts) and moves the window back to its top-left. Not offered → a log line, no zoom.
+   *(uncommitted as of 2026-12-17)* It now waits for the window to settle (same place and size for
+   750 ms, at most 5 s) before and after the zoom, then sets the planned place and size, checks the
+   result and tries up to three times ([[zooming-a-session-window-in-place]]).
 7. **Clean up**: delete the file, and remove the `TERMSRV/<host>` credential when that mstsc exits.
 
 ## Related
@@ -40,3 +43,4 @@ tags: [rdp, core]
 - `e59e4c8`, `556ec72`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `RdpFile.cs`, `RdpOptions.cs`, `d28f8dc`
+- [[uncommitted-window-zoom-2026-12-17]]

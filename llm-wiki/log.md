@@ -66,3 +66,10 @@ watermark: d28f8dc
 - updated: [[commit-9f01db1-and-uncommitted-2026-12-14]] (committed note), [[rdp-sessions]] (zoom works, being refined), [[rdp-launcher]], [[mstsc]], [[winui-app]], [[todo-list]], [[no-commit-before-feedback]], [[project-memory-lives-in-the-repo]], [[wiki-before-memory]], [[project-memory-and-dev-docs]], index
 - read: messages and stats of `3a4deeb` and `d28f8dc`; `d9a634a` is the previous ingest
 - notes: "(uncommitted as of 2026-12-14)" markers replaced by commit hashes. Older "(uncommitted)" markers from 2026-11-26 remain on [[app-controller]], [[core-library]], [[start-page-and-favorites]]; left for a lint pass.
+
+## [2026-12-17] ingest | no new commits; uncommitted window zoom
+watermark: e50111f
+- created: [[uncommitted-window-zoom-2026-12-17]], [[zooming-a-session-window-in-place]]
+- updated: [[rdp-launcher]], [[mstsc]], [[rdp-sessions]], [[todo-list]], index (90 pages)
+- read: `git log d28f8dc..HEAD` (only `e50111f`, the previous ingest itself, skipped); the working-tree diff of `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`; docs, memory, specs, plans and todo unchanged
+- notes: the zoom refinement is uncommitted and not treated as decided; the solution page is `resolved: partly`

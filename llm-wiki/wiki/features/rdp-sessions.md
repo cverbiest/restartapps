@@ -2,7 +2,7 @@
 type: feature
 title: RDP sessions
 created: 2026-11-26
-updated: 2026-12-14
+updated: 2026-12-17
 status: done
 sources: [c0e9ba8, d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
 tags: [rdp]
@@ -44,7 +44,9 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 ## Still open
 - Choose a size preset by which monitors are connected (partial: presets, `Monitor`, and per-monitor
   `Variants` exist).
-- Window zoom: works (user, 2026-12-14), but the result is not yet fully what the user intends.
+- Window zoom: works (user, 2026-12-14), but the result is not yet fully what the user intends. A
+  second attempt (wait for the window to settle, set place and size, check) is uncommitted as of
+  2026-12-17 ([[zooming-a-session-window-in-place]]).
 - Set up the signing certificate from the app.
 - The tray's "active-session switching" mentioned in [[tray-is-the-daily-ui]] has no todo item yet.
 
@@ -63,6 +65,7 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 
 ## Sources
 - `d28f8dc` ([[commit-9f01db1-and-uncommitted-2026-12-14]])
+- [[uncommitted-window-zoom-2026-12-17]]
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `docs/memory/rdp-launcher-plan.md`, `docs/superpowers/plans/todo.md`

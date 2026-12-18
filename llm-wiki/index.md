@@ -1,6 +1,6 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with the overview), updated 2026-12-14.
+A catalog of every wiki page. Claude updates it on every ingest. 90 pages (with the overview), updated 2026-12-17.
 
 ## Overview
 - [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-08
@@ -48,6 +48,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with 
 - [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
 - [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
 - [[rdp-window-title-shows-a-guid]]: /title, then file named after the connection · 2 attempts
+- [[zooming-a-session-window-in-place]]: wait until mstsc settles, set place and size, check · 2 attempts · partly resolved (uncommitted)
 - [[mstsc-unknown-connection-warning]]: sign the .rdp files · 1 attempt
 - [[published-winui-app-crashes-at-startup]]: copy the .pri on publish · 1 attempt
 - [[slimming-the-winui-publish]]: no metapackage, fewer languages, single-file · 1 attempt
@@ -105,3 +106,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 88 pages (with 
 - [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03
 - [[commits-c373334-to-4c5fb27]]: copy menus, tab rail, ssh-copy-id; log types, host check methods · ingested 2026-12-08
 - [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom; all committed since · ingested 2026-12-14
+- [[uncommitted-window-zoom-2026-12-17]]: window zoom waits for mstsc to settle and checks the result (uncommitted) · ingested 2026-12-17
