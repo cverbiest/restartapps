@@ -571,7 +571,6 @@ internal static class SessionWindow
     private const uint MF_BYPOSITION = 0x400;
     private const uint MF_GRAYED = 0x1;
     private const uint MF_DISABLED = 0x2;
-    private const uint SWP_NOSIZE = 0x1;
     private const uint SWP_NOZORDER = 0x4;
     private const uint SWP_NOACTIVATE = 0x10;
 
@@ -602,10 +601,25 @@ internal static class SessionWindow
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect
+    {
+        public int Left, Top, Right, Bottom;
+
+        public override readonly string ToString() => $"{Left},{Top} {Right - Left}x{Bottom - Top}";
+    }
+
+    /// <summary>How long the window must keep the same place and size to count as settled.</summary>
+    private static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(750);
+
     /// <summary>
     /// Once the session is connected, picks <paramref name="percent"/> in the Zoom submenu of the session
-    /// window's system menu - mstsc's own window zoom - and puts the window back at
-    /// <paramref name="window"/>'s top-left, since zooming grows it from where it was.
+    /// window's system menu - mstsc's own window zoom - and then gives the window the place and size of
+    /// <paramref name="window"/>: zooming grows it from where it was, and mstsc may still be laying out the
+    /// window when it first shows. Each step waits until the window stops moving.
     /// </summary>
     public static async Task ZoomAsync(Process mstsc, int percent, PixelRect window, string name, Action<string> log)
     {
@@ -616,22 +630,66 @@ internal static class SessionWindow
             if (shown.Count > 0)
             {
                 var session = shown[0];
+                await SettleAsync(session, mstsc).ConfigureAwait(false);
                 if (ZoomCommand(session, percent) is not { } command)
                 {
                     log($"{name}: mstsc offers no {percent}% in its Zoom menu (it shows Zoom only when Windows scales this screen); the window is not zoomed.");
                     return;
                 }
 
+                GetWindowRect(session, out var before);
                 PostMessage(session, WM_SYSCOMMAND, (IntPtr)command, IntPtr.Zero);
-                await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
-                SetWindowPos(session, IntPtr.Zero, window.Left, window.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-                log($"{name}: window zoomed to {percent}%.");
+                var zoomed = await SettleAsync(session, mstsc).ConfigureAwait(false);
+
+                // Place it, then check: mstsc may adjust the window once more after a move.
+                Rect placed = default;
+                for (var attempt = 0; attempt < 3 && !mstsc.HasExited; attempt++)
+                {
+                    SetWindowPos(session, IntPtr.Zero, window.Left, window.Top, window.Width, window.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+                    placed = await SettleAsync(session, mstsc).ConfigureAwait(false);
+                    if (Matches(placed, window))
+                    {
+                        log($"{name}: window zoomed to {percent}%.");
+                        return;
+                    }
+                }
+
+                log($"{name}: window zoomed to {percent}%, but it is at {placed} instead of {window.Left},{window.Top} {window.Width}x{window.Height} (before the zoom {before}, after it {zoomed}).");
                 return;
             }
 
             await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
         }
     }
+
+    /// <summary>Waits until <paramref name="session"/> keeps its place and size for <see cref="SettleTime"/> (at most 5 s), and returns them.</summary>
+    private static async Task<Rect> SettleAsync(IntPtr session, Process mstsc)
+    {
+        var limit = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        GetWindowRect(session, out var last);
+        var stableSince = DateTime.UtcNow;
+        while (!mstsc.HasExited && DateTime.UtcNow < limit)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(150)).ConfigureAwait(false);
+            GetWindowRect(session, out var now);
+            if (!now.Equals(last))
+            {
+                last = now;
+                stableSince = DateTime.UtcNow;
+            }
+            else if (DateTime.UtcNow - stableSince >= SettleTime)
+            {
+                break;
+            }
+        }
+
+        return last;
+    }
+
+    /// <summary>Within a few pixels: mstsc rounds the zoomed client area to whole remote pixels.</summary>
+    private static bool Matches(Rect rect, PixelRect window) =>
+        Math.Abs(rect.Left - window.Left) <= 2 && Math.Abs(rect.Top - window.Top) <= 2 &&
+        Math.Abs(rect.Right - window.Right) <= 4 && Math.Abs(rect.Bottom - window.Bottom) <= 4;
 
     /// <summary>
     /// The command of the enabled <c>150%</c>-style item in a submenu of the window's system menu. Found by
