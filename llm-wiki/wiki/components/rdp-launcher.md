@@ -3,13 +3,13 @@ type: component
 title: RDP launcher engine
 created: 2026-11-26
 updated: 2026-12-24
-sources: [e59e4c8, 556ec72, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
+sources: [cdf4c9d, e59e4c8, 556ec72, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
 tags: [rdp, core]
 ---
 
 # RDP launcher engine
 
-**Where:** `RdpConfiguration.cs`, `RdpOptions.cs`, `RdpFile.cs`, `RdpLauncher.cs`, `CredentialStore`,
+**Where:** `RdpConfiguration.cs`, `RdpOptions.cs`, `RdpFile.cs`, `RdpLauncher.cs`, `RdpConnection.cs`, `CredentialStore`,
 `RdpPlusImport.cs` in [[core-library]]. UI: the RDP sessions page and `RdpConnectWindow` in the
 [[winui-app]].
 
@@ -27,7 +27,7 @@ tags: [rdp, core]
    (`f1b4eb5`, [[full-screen-bar-shows-the-address-not-the-title]]), for the logon session
    only, unless one exists that the launcher didn't write ([[credential-manager-termsrv]]).
 5. **Start** `mstsc.exe "<file>" [/admin]`. Keep the window title set while it runs. Through an SSH
-   tunnel, `RdpConnectWindow` opens it first and passes `<computer>.localhost:<port>` as the host
+   tunnel, `RdpConnection` opens it first and passes `<computer>.localhost:<port>` as the host
    ([[ssh-tunnels]]).
 6. **Wait** for Connected, Failed or Exited ([[detecting-a-failed-rdp-connection]]).
    *Window zoom (`d28f8dc`):* with a zoom above 100% in a window, the remote
@@ -39,10 +39,19 @@ tags: [rdp, core]
    result and tries up to three times ([[zooming-a-session-window-in-place]]).
 7. **Clean up**: delete the file, and remove the `TERMSRV/<host>` credential when that mstsc exits.
 
+## RdpConnection (`cdf4c9d`)
+One saved session being connected: picks the tunnel, opens it, launches, waits, and can be retried
+through another SSH host or directly. It looks the session up again on each attempt, so a retry uses
+what is saved then. `RdpConnectWindow` only shows its progress and result. `ActivityRunner` uses it when
+the app gives no connect window (the [[winforms-app]]). `RdpConnection.WhenSessionsEndAsync` completes
+when every session's clean-up is done; it must not need the UI thread, which is gone by then.
+The `rdp` command line still calls `RdpLauncher` directly.
+
 ## Related
 [[rdp-sessions]], [[mstsc]], [[mstsc-state-is-not-trusted]], [[rdp-credentials-by-reference]]
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - [[commits-007ea0f-to-f1b4eb5]]
 - `e59e4c8`, `556ec72`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`

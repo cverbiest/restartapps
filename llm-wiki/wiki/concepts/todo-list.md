@@ -3,7 +3,7 @@ type: concept
 title: The todo list
 created: 2026-11-26
 updated: 2026-12-24
-sources: [70c6bb2, docs/superpowers/plans/todo.md, docs/memory/todo-list.md]
+sources: [cdf4c9d, 70c6bb2, docs/superpowers/plans/todo.md, docs/memory/todo-list.md]
 tags: [process]
 ---
 
@@ -20,11 +20,11 @@ Open items as of 2026-12-24:
 - Set up the RDP signing certificate from the app.
 - Choose an RDP size preset by monitor setup (per-monitor `Variants` done, `d28f8dc`; window zoom works, confirmed 2026-12-24:
   [[zooming-a-session-window-in-place]]).
-- SSH tunnels for the `rdp` command line, the WinForms app and VS Code workspaces ([[ssh-tunnels]]). The
+- SSH tunnels for the `rdp` command line and VS Code workspaces ([[ssh-tunnels]]). The
   rest of the tunnel work is marked done, "to try".
 - Folders as launch items, opened with Obsidian as a vault (e.g. this wiki) (added 2026-12-14,
   `d28f8dc`).
-- Update the [[winforms-app]] to the new configuration.
+- ~~Update the [[winforms-app]] to the new configuration~~: done in `cdf4c9d`, "to try".
 - Activities inside activities.
 - Profile-management items (now meaning activities), partly superseded.
 - [[browser-integration]].
@@ -32,5 +32,6 @@ Open items as of 2026-12-24:
   is "started", and the four bugs its screenshots showed are done (`c0e9ba8`).
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `70c6bb2`, `025e886`
 - `docs/superpowers/plans/todo.md`, `docs/memory/todo-list.md`

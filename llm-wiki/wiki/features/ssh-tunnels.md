@@ -4,7 +4,7 @@ title: SSH tunnels
 created: 2026-12-24
 updated: 2026-12-24
 status: done
-sources: [4c5a968, 73c8b21, 4d0f8f4, f1b4eb5, docs/superpowers/plans/todo.md]
+sources: [cdf4c9d, 4c5a968, 73c8b21, 4d0f8f4, f1b4eb5, docs/superpowers/plans/todo.md]
 tags: [rdp, ssh, network]
 ---
 
@@ -33,7 +33,8 @@ Reach a computer that only an SSH host can reach, without the VPN on this PC.
 - mstsc connects to `<computer>.localhost:<port>`, so its full-screen bar shows a readable name
   ([[full-screen-bar-shows-the-address-not-the-title]]).
 - ssh is ended when the mstsc using it exits, **by the running app**. If the app is stopped first (as
-  `tools/Publish-App.ps1` does), that ssh stays running.
+  `tools/Publish-App.ps1` does), that ssh stays running. The
+  WinForms app avoids this by staying alive, without a window, until its sessions have ended.
 - Which host, first match wins: picked for this connection → the session's own → its network's tunnel
   mode (`ConfigurationFile.SshTunnelFor`). For SSH hosts, their own `ProxyJump` wins over the network's
   mode, which is passed as `ssh -J` (`NetworkRequirements.SshJumpFor`).
@@ -42,13 +43,15 @@ Reach a computer that only an SSH host can reach, without the VPN on this PC.
   launch ([[wezterm]]).
 
 ## Not covered
-- The `rdp` command line and the [[winforms-app]] connect directly.
+- The `rdp` command line connects directly. (The [[winforms-app]] did too until `cdf4c9d`; its activities
+  now use the tunnel.)
 - [[vscode-workspaces]] on a network in tunnel mode still ask for that network.
 
 ## Related
 [[rdp-sessions]], [[ssh-hosts]], [[network-status]], [[rdp-launcher]]
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `4c5a968`, `73c8b21`, `4d0f8f4`, `f1b4eb5`
 - `src/DevWorkspaceLauncher.Core/SshTunnel.cs`, `NetworkRequirements.cs`, `Configuration.cs`
 - `docs/superpowers/plans/todo.md`

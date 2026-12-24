@@ -3,7 +3,7 @@ type: overview
 title: Developer Workspace Launcher, overview
 created: 2026-11-26
 updated: 2026-12-24
-sources: [9f01db1, 4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
+sources: [cdf4c9d, 9f01db1, 4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
 tags: [overview]
 ---
 
@@ -16,7 +16,9 @@ A personal Windows launcher for a developer's working day. It started in January
 
 ## Where it stands (2026-12-24)
 - **Daily app:** the [[winui-app]], living in the [[tray]] ([[tray-is-the-daily-ui]]). The
-  [[winforms-app]] is behind, and the [[two-front-ends-trial]] hasn't formally ended.
+  [[winforms-app]] has fewer screens on the same Core logic, and the [[two-front-ends-trial]] hasn't
+  formally ended.
+- **Releases:** `v1.0.0` (2026-12-24, `f02cba0`) is the first tag.
 - **Architecture:** all behaviour in [[core-library]], tested with xUnit
   ([[core-holds-the-behaviour]]). One configuration file per PC in `%APPDATA%`
   ([[shared-configuration-in-appdata]], [[configuration-belongs-to-one-pc]]).
@@ -32,9 +34,12 @@ A personal Windows launcher for a developer's working day. It started in January
   script in a Hyper-V screenshot VM ([[screenshot-tooling]], [[taking-screenshots-in-a-clean-windows]]),
   updated once per release ([[user-guide-updated-per-release]]). The README is now an overview,
   and `docs/development` matches the code again.
-- **Latest (2026-12-24):** SSH tunnels, Duplicate on the RDP and SSH tabs, Edit on start page tiles
+- **Latest (2026-12-24):** the configuration's life cycle, RDP connects and network checks moved from
+  the apps into Core, on branch `feature/core-owns-app-logic`
+  ([[commit-cdf4c9d-core-owns-app-logic]]).
+- **Before that (2026-12-24):** SSH tunnels, Duplicate on the RDP and SSH tabs, Edit on start page tiles
   ([[commits-007ea0f-to-f1b4eb5]]).
-- **Before that (2026-12-08):** the [[activity-log]] got types, a type filter, Problems, Clear and Export;
+- **Earlier (2026-12-08):** the [[activity-log]] got types, a type filter, Problems, Clear and Export;
   [[host-checks]] can check by ping, TCP port or HTTP(S) URL, after ping failed on a routed network
   that SSH reached ([[ping-blocked-but-the-host-is-reachable]]) (`4c5fb27`). Before that (`c373334`):
   Copy on every grid, icon-only CRUD buttons, select on tab, Copy key (ssh-copy-id) on
@@ -60,8 +65,8 @@ A personal Windows launcher for a developer's working day. It started in January
 [[column-filters-in-the-header-row]] (3) · [[taking-screenshots-in-a-clean-windows]] (3)
 
 ## Open questions
-1. **Has WinUI won?** Should the WinForms app be retired, or updated
-   ([[two-front-ends-trial]], [[winforms-left-behind-for-now]])?
+1. **Has WinUI won?** Should the WinForms app be retired, or released next to it? Since
+   `cdf4c9d` both are possible ([[two-front-ends-trial]]).
 2. **Should window positions restore automatically** when the monitor setup changes, or stay manual
    ([[window-positions-restored-by-hand]])?
 3. **The RDP+ export script is in the pushed history** (`556ec72`). Does that matter?
@@ -74,6 +79,7 @@ A personal Windows launcher for a developer's working day. It started in January
    ([[user-guide-updated-per-release]]).
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - [[git-history-16b301f-to-cd0a0e7]], [[specs-and-plans]], [[project-memory-and-dev-docs]],
   [[uncommitted-work-2026-11-26]], [[commit-c237dae-fictional-names]], [[commits-d6fecd6-to-61e4e91]],
   [[commits-c0e9ba8-to-025e886]], [[commits-c373334-to-4c5fb27]],

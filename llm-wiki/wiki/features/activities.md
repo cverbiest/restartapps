@@ -2,9 +2,9 @@
 type: feature
 title: Activities
 created: 2026-11-26
-updated: 2026-12-03
+updated: 2026-12-24
 status: done
-sources: [c0e9ba8, 1971e75, 1f55c4d, 8d7d829, f04c088, docs/development/architecture.md, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md]
+sources: [cdf4c9d, c0e9ba8, 1971e75, 1f55c4d, 8d7d829, f04c088, docs/development/architecture.md, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md]
 tags: [activities]
 ---
 
@@ -45,12 +45,15 @@ An **activity** is one click that starts (and stops) everything linked to a piec
 - 2026-10-30: SSH hosts (`f04c088`).
 - 2026-12-03: the editor dialog widened to 720; at WinUI's default 548 the remove buttons were cut
   off (`c0e9ba8`, see [[windows-app-sdk]]).
+- 2026-12-24: the WinForms app converts old profiles and sessions too, and its activities use SSH
+  tunnels and ask about networks (`cdf4c9d`).
 - Later (todo): activities inside activities.
 
 ## Related
 [[navigationview-invoke-bounce]], [[vscode-exits-when-launched-from-vscode]], [[launch-item]]
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `1971e75`, `1f55c4d`, `8e5adfa`, `8d7d829`, `f04c088`, `c0e9ba8`
 - `docs/development/architecture.md` ("Activities")
 - `docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md`

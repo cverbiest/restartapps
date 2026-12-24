@@ -4,7 +4,7 @@ title: Network requirements (ask before launching without the network)
 created: 2026-11-30
 updated: 2026-12-24
 status: done
-sources: [d6fecd6, src/DevWorkspaceLauncher.Core/NetworkRequirements.cs, src/DevWorkspaceLauncher.WinUI/NetworkPromptWindow.cs, docs/superpowers/plans/todo.md]
+sources: [cdf4c9d, d6fecd6, src/DevWorkspaceLauncher.Core/NetworkRequirements.cs, src/DevWorkspaceLauncher.WinUI/NetworkPromptWindow.cs, docs/superpowers/plans/todo.md]
 tags: [network, rdp, ssh, vscode]
 ---
 
@@ -31,13 +31,16 @@ tags: [network, rdp, ssh, vscode]
   needs (closing and stopping need none), whether it is available (adapter connected, or host check
   answering), and housekeeping: a needed network keeps its settings so it stays listed while its
   adapter is gone, and those settings are removed again once nothing needs them.
-- `NetworkGate` and `NetworkPromptWindow` (WinUI) ask the question; `NetworkMenu` builds the Network
+- `NetworkGate` (Core since `cdf4c9d`) checks and has the app ask, once per missing network;
+  `ActivityRunner.CheckNetworksAsync` does it for an activity. WinUI asks with `NetworkPromptWindow`,
+  which still holds the connect-and-wait flow; the [[winforms-app]] with a plain yes/no question; `NetworkMenu` builds the Network
   toolbar menu.
 
 ## Related
 [[network-status]], [[host-checks]], [[actions]] (connect actions)
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `4d0f8f4`
 - `d6fecd6`
 - `src/DevWorkspaceLauncher.Core/NetworkRequirements.cs`, `src/DevWorkspaceLauncher.WinUI/NetworkPromptWindow.cs`,

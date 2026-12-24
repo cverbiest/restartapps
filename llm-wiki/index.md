@@ -1,6 +1,6 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with the overview), updated 2026-12-24.
+A catalog of every wiki page. Claude updates it on every ingest. 96 pages (with the overview), updated 2026-12-24.
 
 ## Overview
 - [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-24
@@ -10,7 +10,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with 
 - [[apps-renamed-to-actions]]: apps become actions, plus built-in actions · permanent · 2026-11-03
 - [[configuration-belongs-to-one-pc]]: config stays on one PC; monitors change · permanent · 2026-10-31
 - [[consistent-ux-across-tabs]]: every grid works the same; search, header filters, Copy, icon-only CRUD · permanent · 2026-10-27
-- [[core-holds-the-behaviour]]: UI-free Core, thin front ends · permanent · 2026-10-25
+- [[core-holds-the-behaviour]]: UI-free Core, thin front ends; restated 2026-12-24 · permanent · 2026-10-25
 - [[import-rdp-plus-favorites-from-a-listing]]: one-time import via a local decrypted listing · permanent · 2026-10-26
 - [[mstsc-state-is-not-trusted]]: explicit .rdp files, never mstsc's saved state · permanent · 2026-10-13
 - [[no-commit-before-feedback]]: review first; publish before asking (working agreement) · permanent · 2026-10-26
@@ -32,7 +32,7 @@ A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with 
 - [[wiki-before-memory]]: the wiki is the agent's main knowledge, memory the inbox · permanent · 2026-12-14
 - [[wezterm-is-the-default-ssh-client]]: WezTerm SSH domains, WT as an option · permanent · 2026-10-29
 - [[window-positions-restored-by-hand]]: manual restore · **revisit** · 2026-11-26
-- [[winforms-left-behind-for-now]]: WinForms doesn't see activities' predecessors · **temporary** · 2026-10-27
+- [[winforms-left-behind-for-now]]: WinForms not updated for activities; ended by `cdf4c9d` · **superseded** · 2026-12-24
 
 ## Solutions
 - [[opening-a-tab-in-the-running-wezterm]]: explicit WEZTERM_UNIX_SOCKET · 4 attempts
@@ -79,12 +79,12 @@ A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with 
 
 ## Components
 - [[app-controller]]: is it running, start, stop, elevate
-- [[configuration-store]]: file contents, location, migrations, safety
+- [[configuration-store]]: file contents, location, `ConfigurationSession`, migrations, safety
 - [[core-library]]: the UI-free library and its types
 - [[rdp-launcher]]: the RDP launch pipeline step by step
 - [[restartapps-ps1-prototype]]: the January 2026 PowerShell v1
 - [[screenshot-tooling]]: tools/docs, shot list, Hyper-V screenshot VM, UIA capture
-- [[winforms-app]]: the Krypton app, now behind
+- [[winforms-app]]: the Krypton app; fewer screens, same Core logic
 - [[winui-app]]: the daily app; structure, build, lessons
 
 ## Concepts
@@ -110,3 +110,4 @@ A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with 
 - [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom; all committed since · ingested 2026-12-14
 - [[uncommitted-window-zoom-2026-12-17]]: window zoom waits for mstsc to settle and checks the result (committed since) · ingested 2026-12-17
 - [[commits-007ea0f-to-f1b4eb5]]: SSH tunnels, Duplicate, tile Edit, zoom refinement, credential without the port · ingested 2026-12-24
+- [[commit-cdf4c9d-core-owns-app-logic]]: configuration, RDP connect and network check into Core; tag v1.0.0 · ingested 2026-12-24

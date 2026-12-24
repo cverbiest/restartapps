@@ -2,10 +2,10 @@
 type: decision
 title: Activities are the only kind of group
 created: 2026-11-26
-updated: 2026-12-03
+updated: 2026-12-24
 status: permanent
 decided: 2026-10-27
-sources: [1971e75, 8d7d829, docs/superpowers/plans/todo.md, docs/development/architecture.md]
+sources: [cdf4c9d, 1971e75, 8d7d829, docs/superpowers/plans/todo.md, docs/development/architecture.md]
 tags: [activities, configuration]
 ---
 
@@ -35,7 +35,7 @@ Permanent. The old structures are converted, and the [[winui-app]] no longer sho
 ## Consequences
 - An Activities tab (create, rename, delete, edit items) replaced editing the JSON by hand.
 - Every grid got "Add to activity".
-- The [[winforms-app]] lost sight of profiles and sessions ([[winforms-left-behind-for-now]]).
+- The [[winforms-app]] lost sight of profiles and sessions until `cdf4c9d` ([[winforms-left-behind-for-now]]).
 - The profile rule "unlisted apps are cleared" is gone. An activity leaves unlisted items alone.
 
 > [!note] Resolved 2026-12-03
@@ -47,8 +47,10 @@ Permanent. The old structures are converted, and the [[winui-app]] no longer sho
 ## History
 - 2026-10-25: activities added next to profiles and sessions (`1971e75`).
 - 2026-10-27: activities became the only group (`8d7d829`).
+- 2026-12-24: also in the WinForms app; both apps convert, through `ConfigurationSession` (`cdf4c9d`).
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `1971e75`, `8d7d829`, `f04c088`
 - `docs/superpowers/plans/todo.md` ("Activities are the only group")
 - `docs/development/architecture.md`

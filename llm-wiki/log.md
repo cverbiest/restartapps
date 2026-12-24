@@ -82,3 +82,11 @@ watermark: f1b4eb5
 - skipped: `b4ecdf4` (the previous ingest itself)
 - notes: page count corrected to the files on disk (it said 90; there were 92)
 - notes: [[full-screen-bar-shows-the-address-not-the-title]] draws on the Claude Code session of 2026-12-24 (summarized)
+
+## [2026-12-24] ingest | commit cdf4c9d (branch feature/core-owns-app-logic) + tag v1.0.0
+watermark: cdf4c9d
+- created: [[commit-cdf4c9d-core-owns-app-logic]]
+- updated: [[core-holds-the-behaviour]], [[winforms-left-behind-for-now]] (superseded), [[two-front-ends-trial]], [[rdp-winui-only-for-now]], [[activities-are-the-only-group]], [[configuration-store]], [[core-library]], [[rdp-launcher]], [[winforms-app]], [[winui-app]], [[network-requirements]], [[ssh-tunnels]], [[configuration-live-reload]], [[activities]], [[todo-list]], [[overview]], index (96 pages)
+- read: `cdf4c9d` (written in the same Claude Code session, summarized); docs/memory unchanged
+- skipped: `f02cba0` (the previous ingest itself)
+- notes: the commit is not merged into develop yet; if the branch is rebased or squashed, the hash and watermark change

@@ -2,10 +2,10 @@
 type: decision
 title: Two front ends side by side (WinForms and WinUI 3) as a trial
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-24
 status: temporary
 decided: 2026-10-25
-sources: [89bea3b, 8d7d829, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md, docs/development/README.md]
+sources: [cdf4c9d, 89bea3b, 8d7d829, docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md, docs/development/README.md]
 tags: [architecture, winui, winforms]
 ---
 
@@ -29,8 +29,11 @@ None are recorded. The spec left grid controls, MVVM tooling and icons to the bu
 - Since 2026-10-26, every new feature has been built in WinUI only: [[rdp-sessions]], the [[tray]],
   the [[start-page-and-favorites]], [[ssh-hosts]], [[network-status]] and
   [[window-positions-per-monitor-setup]].
-- Since 2026-10-27 the WinForms app no longer sees profiles and sessions
+- From 2026-10-27 to 2026-12-24 the WinForms app did not see profiles and sessions
   ([[winforms-left-behind-for-now]]).
+
+On 2026-12-24 the user asked whether a parallel release with the WinForms app was still feasible, and
+had the shared logic moved into Core (`cdf4c9d`), which makes it so. That is no choice between them yet.
 
 No source says the trial is over. **Open question for the user:** has WinUI won, and should
 WinForms be retired?
@@ -45,8 +48,10 @@ WinForms be retired?
 - 2026-10-25: decided and built (`89bea3b` and following).
 - 2026-10-26: the first deliberate exception to parity ([[rdp-winui-only-for-now]]).
 - 2026-10-27: parity given up for profiles and sessions ([[winforms-left-behind-for-now]]).
+- 2026-12-24: both apps on the same Core logic again (`cdf4c9d`); WinForms keeps fewer screens.
 
 ## Sources
+- [[commit-cdf4c9d-core-owns-app-logic]]
 - `89bea3b`, `8d7d829`
 - `docs/superpowers/specs/2026-10-25-winui-side-by-side-design.md`
 - `docs/development/README.md`
