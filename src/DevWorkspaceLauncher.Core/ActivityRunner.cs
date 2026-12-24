@@ -3,9 +3,19 @@ namespace DevWorkspaceLauncher;
 /// <summary>Runs an activity: plans it against what is running now, then carries the plan out.</summary>
 public static class ActivityRunner
 {
+    /// <summary>
+    /// Checks the networks the activity's connects and opens need, asking about those that are not there.
+    /// Do this before <see cref="RunAsync"/>; false when the user cancelled.
+    /// </summary>
+    public static Task<bool> CheckNetworksAsync(Activity activity, ConfigurationFile config, AskAboutNetwork ask, Action<string> log)
+    {
+        var sshHosts = activity.SshHosts.Count > 0 ? SshHostEntries(log) : [];
+        return NetworkGate.CheckAsync(config, NetworkRequirements.ForActivity(config, activity, alias => ProxyJumpOf(sshHosts, alias)), ask, log);
+    }
+
     /// <param name="connectRdp">
     /// Connects one RDP session, for a caller that shows the connection's progress itself. Without it the
-    /// session is launched here and a failure is only logged.
+    /// session is launched here, through its SSH tunnel when it has one, and a failure is only logged.
     /// </param>
     public static async Task RunAsync(Activity activity, ConfigurationFile config, Action<string> log, Action<RdpSession>? connectRdp = null)
     {
@@ -62,7 +72,8 @@ public static class ActivityRunner
 
                 try
                 {
-                    RdpLauncher.Launch(RdpResolver.Resolve(config, step.RdpSession), step.Name, log);
+                    using var connection = new RdpConnection(() => config, step.RdpSession!, log);
+                    await connection.LaunchAsync();
                 }
                 catch (Exception ex)
                 {
@@ -74,7 +85,7 @@ public static class ActivityRunner
             var sshHosts = sshSteps.Count > 0 ? SshHostEntries(log) : [];
             foreach (var step in sshSteps)
             {
-                var own = sshHosts.FirstOrDefault(host => string.Equals(host.Alias, step.Name, StringComparison.OrdinalIgnoreCase))?.ProxyJump;
+                var own = ProxyJumpOf(sshHosts, step.Name);
                 await SshLauncher.ConnectAsync(step.Name, config.SshClient, log, NetworkRequirements.SshJumpFor(config, step.Name, own));
             }
 
@@ -90,6 +101,9 @@ public static class ActivityRunner
             log($"Error: {ex.Message}");
         }
     }
+
+    private static string? ProxyJumpOf(IReadOnlyList<SshHostEntry> hosts, string alias) =>
+        hosts.FirstOrDefault(host => string.Equals(host.Alias, alias, StringComparison.OrdinalIgnoreCase))?.ProxyJump;
 
     /// <summary>The hosts in ~/.ssh/config, for their own ProxyJump; none when it cannot be read.</summary>
     private static IReadOnlyList<SshHostEntry> SshHostEntries(Action<string> log)

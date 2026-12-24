@@ -175,7 +175,7 @@ public sealed class SshTunnel : IDisposable
     {
         try
         {
-            await process.WaitForExitAsync();
+            await process.WaitForExitAsync().ConfigureAwait(false);
         }
         finally
         {

@@ -64,6 +64,14 @@ public static class NetworkRequirements
     public static string? OwnForWorkspace(ConfigurationFile config, string uri) =>
         config.Workspaces.FirstOrDefault(favorite => string.Equals(favorite.Uri, uri, StringComparison.OrdinalIgnoreCase))?.Network;
 
+    /// <summary>What opening the workspaces needs. Leave out open ones: focusing a window needs no network.</summary>
+    public static IReadOnlyList<NetworkNeed> ForWorkspaces(ConfigurationFile config, IEnumerable<(string Uri, string Name)> workspaces) =>
+        workspaces
+            .Select(workspace => (workspace.Name, Network: ForWorkspace(config, workspace.Uri)))
+            .Where(need => need.Network is not null)
+            .Select(need => new NetworkNeed(need.Name, need.Network!))
+            .ToList();
+
     /// <summary>What an activity's connects and opens need; closing and stopping need no network.</summary>
     /// <param name="proxyJumpOf">An SSH host's own ProxyJump in ~/.ssh/config, which wins over its network's SSH tunnel mode.</param>
     public static IReadOnlyList<NetworkNeed> ForActivity(ConfigurationFile config, Activity activity, Func<string, string?>? proxyJumpOf = null)

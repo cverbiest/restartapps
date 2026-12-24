@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using Krypton.Navigator;
 using Krypton.Toolkit;
@@ -16,8 +16,11 @@ internal static class Program
 
         try
         {
-            var setupMessage = AppConfigurationStore.EnsureExists();
-            Application.Run(new MainForm(AppConfigurationStore.Load(), setupMessage));
+            Application.Run(new MainForm());
+
+            // Sessions still open need this process: it closes their SSH tunnel and removes their temporary
+            // credential when they end. It has no window by then.
+            RdpConnection.WhenSessionsEndAsync().GetAwaiter().GetResult();
         }
         catch (Exception ex)
         {
@@ -32,19 +35,18 @@ internal static class Program
 
 internal sealed class MainForm : KryptonForm
 {
-    private ConfigurationFile _config;
+    private readonly ConfigurationSession _configuration;
 
-    /// <summary>The rows shown in the grid: the enabled apps, by reference into <see cref="_config"/>.</summary>
+    private ConfigurationFile Config => _configuration.Config;
+
+    /// <summary>The rows shown in the grid: the enabled apps, by reference into <see cref="Config"/>.</summary>
     private readonly BindingList<ApplicationAction> _visible = [];
 
     private readonly KryptonDataGridView _grid = new();
     private readonly KryptonTextBox _txtLog = new();
-    private readonly KryptonComboBox _profiles = new();
-    private readonly FlowLayoutPanel _quickRun = new();
     private readonly KryptonButton _btnRestart = new();
     private readonly KryptonButton _btnRestartSelected = new();
     private readonly KryptonButton _btnEdit = new();
-    private readonly List<KryptonButton> _profileButtons = [];
 
     private readonly KryptonNavigator _tabs = new();
     private readonly KryptonPage _workspacesPage = new();
@@ -54,9 +56,6 @@ internal sealed class MainForm : KryptonForm
     private readonly KryptonButton _btnRefreshWorkspaces = new();
     private readonly KryptonButton _btnCloseWorkspaces = new();
     private readonly KryptonButton _btnOpenWorkspaces = new();
-    private readonly KryptonComboBox _workspaceProfiles = new();
-    private readonly FlowLayoutPanel _workspaceQuickRun = new();
-    private readonly List<KryptonButton> _workspaceProfileButtons = [];
     private readonly FlowLayoutPanel _activityQuickRun = new();
     private readonly List<KryptonButton> _activityButtons = [];
     private readonly System.Windows.Forms.Timer _workspaceRefreshTimer = new() { Interval = 300 };
@@ -67,22 +66,17 @@ internal sealed class MainForm : KryptonForm
     /// </summary>
     private readonly Dictionary<string, (bool Close, bool Open)> _workspaceTicks = new(StringComparer.OrdinalIgnoreCase);
 
-    private ConfigurationWatcher? _watcher;
-    private string _lastKnownJson;
     private bool _dropTargetsEnabled;
     private bool _busy;
 
-    public MainForm(ConfigurationSnapshot snapshot, string? setupMessage = null)
+    public MainForm()
     {
-        _config = snapshot.Configuration;
-
-        // A file from before actions is converted (and backed up) by the WinUI app; read it as converted.
-        ActionMigration.Convert(_config);
-        _lastKnownJson = snapshot.Json;
+        _configuration = new ConfigurationSession(LogMessage);
+        _configuration.Changed += (_, _) => ApplyConfiguration();
 
         Text = AppIdentity.DisplayName;
-        MinimumSize = new Size(660, 836);
-        Size = new Size(740, 936);
+        MinimumSize = new Size(660, 740);
+        Size = new Size(740, 840);
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
         Padding = new Padding(16);
@@ -91,12 +85,10 @@ internal sealed class MainForm : KryptonForm
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 7,
+            RowCount = 5,
             BackColor = Color.Transparent
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
@@ -113,22 +105,8 @@ internal sealed class MainForm : KryptonForm
         _activityQuickRun.Padding = new Padding(0, 2, 0, 2);
         layout.Controls.Add(_activityQuickRun, 0, 1);
 
-        _workspaceQuickRun.Dock = DockStyle.Fill;
-        _workspaceQuickRun.BackColor = Color.Transparent;
-        _workspaceQuickRun.WrapContents = false;
-        _workspaceQuickRun.AutoScroll = true;
-        _workspaceQuickRun.Padding = new Padding(0, 2, 0, 2);
-        layout.Controls.Add(_workspaceQuickRun, 0, 2);
-
-        _quickRun.Dock = DockStyle.Fill;
-        _quickRun.BackColor = Color.Transparent;
-        _quickRun.WrapContents = false;
-        _quickRun.AutoScroll = true;
-        _quickRun.Padding = new Padding(0, 2, 0, 2);
-        layout.Controls.Add(_quickRun, 0, 3);
-
-        layout.Controls.Add(BuildTabs(), 0, 4);
-        layout.Controls.Add(BuildActionBar(), 0, 5);
+        layout.Controls.Add(BuildTabs(), 0, 2);
+        layout.Controls.Add(BuildActionBar(), 0, 3);
 
         _txtLog.Dock = DockStyle.Fill;
         _txtLog.Multiline = true;
@@ -136,7 +114,7 @@ internal sealed class MainForm : KryptonForm
         _txtLog.ReadOnly = true;
         _txtLog.WordWrap = false;
         _txtLog.StateCommon.Content.Font = new Font("Consolas", 9F);
-        layout.Controls.Add(_txtLog, 0, 6);
+        layout.Controls.Add(_txtLog, 0, 4);
 
         _workspaceRefreshTimer.Tick += (_, _) =>
         {
@@ -162,25 +140,19 @@ internal sealed class MainForm : KryptonForm
             }
         };
 
-        ApplyConfiguration();
-
         Shown += (_, _) =>
         {
             Activate();
-            if (setupMessage is not null)
-            {
-                LogMessage(setupMessage);
-            }
-
+            _configuration.Open();
+            ApplyConfiguration();
             EnableDropTarget(this);
             _dropTargetsEnabled = true;
-            StartWatchingConfiguration();
         };
 
         FormClosed += (_, _) =>
         {
             _workspaceRefreshTimer.Stop();
-            _watcher?.Dispose();
+            _configuration.Dispose();
         };
     }
 
@@ -222,26 +194,12 @@ internal sealed class MainForm : KryptonForm
         {
             Text = "Apps",
             TextTitle = string.Empty,
-            TextDescription = string.Empty
-        };
-
-        var layout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 2,
-            BackColor = Color.Transparent,
+            TextDescription = string.Empty,
             Padding = new Padding(4)
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-        layout.Controls.Add(BuildProfileBar(), 0, 0);
 
         BuildGrid();
-        layout.Controls.Add(_grid, 0, 1);
-
-        page.Controls.Add(layout);
+        page.Controls.Add(_grid);
         return page;
     }
 
@@ -255,52 +213,20 @@ internal sealed class MainForm : KryptonForm
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 2,
             BackColor = Color.Transparent,
             Padding = new Padding(4)
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        layout.Controls.Add(BuildWorkspaceProfileBar(), 0, 0);
-        layout.Controls.Add(BuildWorkspaceBar(), 0, 1);
+        layout.Controls.Add(BuildWorkspaceBar(), 0, 0);
 
         BuildWorkspaceGrid();
-        layout.Controls.Add(_workspaceGrid, 0, 2);
+        layout.Controls.Add(_workspaceGrid, 0, 1);
 
         _workspacesPage.Controls.Add(layout);
         return _workspacesPage;
-    }
-
-    private TableLayoutPanel BuildWorkspaceProfileBar()
-    {
-        var bar = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 6,
-            RowCount = 1,
-            BackColor = Color.Transparent
-        };
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 52));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 66));
-
-        bar.Controls.Add(new KryptonLabel { Text = "Session:", Dock = DockStyle.Fill, Margin = new Padding(0) }, 0, 0);
-
-        _workspaceProfiles.Dock = DockStyle.Fill;
-        _workspaceProfiles.Margin = new Padding(0, 2, 6, 2);
-        _workspaceProfiles.DropDownStyle = ComboBoxStyle.DropDownList;
-        bar.Controls.Add(_workspaceProfiles, 1, 0);
-
-        bar.Controls.Add(CreateBarButton("Load", "Tick this session's workspaces in the grid.", LoadWorkspaceProfile_Click), 2, 0);
-        bar.Controls.Add(CreateBarButton("Save As...", "Store the ticked Open workspaces as a new session.", SaveWorkspaceProfileAs_Click), 3, 0);
-        bar.Controls.Add(CreateBarButton("Update", "Overwrite the selected session with the ticked Open workspaces.", UpdateWorkspaceProfile_Click), 4, 0);
-        bar.Controls.Add(CreateBarButton("Delete", "Remove the selected session.", DeleteWorkspaceProfile_Click), 5, 0);
-        return bar;
     }
 
     private TableLayoutPanel BuildWorkspaceBar()
@@ -308,7 +234,7 @@ internal sealed class MainForm : KryptonForm
         var bar = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 3,
+            ColumnCount = 5,
             RowCount = 1,
             BackColor = Color.Transparent
         };
@@ -385,7 +311,7 @@ internal sealed class MainForm : KryptonForm
             "Open",
             "Open",
             48,
-            "Include this workspace in Open Selected, and in a saved session."));
+            "Include this workspace in Open Selected."));
 
         _workspaceGrid.Columns.Add(new KryptonDataGridViewTextBoxColumn
         {
@@ -454,51 +380,6 @@ internal sealed class MainForm : KryptonForm
             ToolTipText = tooltip,
             DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
         };
-    }
-
-    private TableLayoutPanel BuildProfileBar()
-    {
-        var bar = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 6,
-            RowCount = 1,
-            BackColor = Color.Transparent
-        };
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 52));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68));
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 66));
-
-        var label = new KryptonLabel { Text = "Profile:", Dock = DockStyle.Fill, Margin = new Padding(0) };
-        bar.Controls.Add(label, 0, 0);
-
-        _profiles.Dock = DockStyle.Fill;
-        _profiles.Margin = new Padding(0, 2, 6, 2);
-        _profiles.DropDownStyle = ComboBoxStyle.DropDownList;
-        bar.Controls.Add(_profiles, 1, 0);
-
-        bar.Controls.Add(CreateBarButton("Load", "Apply this profile's ticks to the grid.", LoadProfile_Click), 2, 0);
-        bar.Controls.Add(CreateBarButton("Save As...", "Store the current ticks as a new profile.", SaveProfileAs_Click), 3, 0);
-        bar.Controls.Add(CreateBarButton("Update", "Overwrite the selected profile with the current ticks.", UpdateProfile_Click), 4, 0);
-        bar.Controls.Add(CreateBarButton("Delete", "Remove the selected profile.", DeleteProfile_Click), 5, 0);
-        return bar;
-    }
-
-    private KryptonButton CreateBarButton(string text, string tooltip, EventHandler onClick)
-    {
-        var button = new KryptonButton
-        {
-            Text = text,
-            Dock = DockStyle.Fill,
-            Margin = new Padding(0, 2, 4, 2)
-        };
-        button.ToolTipValues.EnableToolTips = true;
-        button.ToolTipValues.Description = tooltip;
-        button.Click += onClick;
-        return button;
     }
 
     private TableLayoutPanel BuildActionBar()
@@ -615,7 +496,7 @@ internal sealed class MainForm : KryptonForm
     {
         _visible.RaiseListChangedEvents = false;
         _visible.Clear();
-        foreach (var app in _config.Applications.Where(app => !app.Disabled))
+        foreach (var app in Config.Applications.Where(app => !app.Disabled))
         {
             _visible.Add(app);
         }
@@ -623,205 +504,8 @@ internal sealed class MainForm : KryptonForm
         _visible.RaiseListChangedEvents = true;
         _visible.ResetBindings();
 
-        RebuildProfileControls();
-        RebuildWorkspaceProfileControls();
         RebuildActivityControls();
         RefreshWorkspaces();
-    }
-
-    private void RebuildProfileControls()
-    {
-        var selected = _profiles.SelectedItem as string;
-
-        _profiles.Items.Clear();
-        foreach (var profile in _config.Profiles)
-        {
-            _profiles.Items.Add(profile.Name);
-        }
-
-        if (selected is not null && _profiles.Items.Contains(selected))
-        {
-            _profiles.SelectedItem = selected;
-        }
-        else if (_profiles.Items.Count > 0)
-        {
-            _profiles.SelectedIndex = 0;
-        }
-
-        foreach (var button in _profileButtons)
-        {
-            _quickRun.Controls.Remove(button);
-            button.Dispose();
-        }
-
-        _profileButtons.Clear();
-        _quickRun.Controls.Clear();
-
-        var caption = new KryptonLabel
-        {
-            Text = _config.Profiles.Count == 0 ? "No profiles yet - use Save As..." : "One click apps:",
-            Margin = new Padding(0, 8, 8, 0),
-            AutoSize = true
-        };
-        _quickRun.Controls.Add(caption);
-
-        foreach (var profile in _config.Profiles)
-        {
-            var button = new KryptonButton
-            {
-                Text = profile.Name,
-                AutoSize = true,
-                Margin = new Padding(0, 4, 6, 4),
-                Tag = profile
-            };
-            button.ToolTipValues.EnableToolTips = true;
-            button.ToolTipValues.Description = $"Load '{profile.Name}' and run Kill & Start Selected.";
-            button.Click += QuickRunButton_Click;
-
-            if (_dropTargetsEnabled)
-            {
-                EnableDropTarget(button);
-            }
-
-            _profileButtons.Add(button);
-            _quickRun.Controls.Add(button);
-        }
-    }
-
-    // --------------------------------------------------------------- profiles
-
-    private Profile? SelectedProfile() => ProfileOperations.Find(_config.Profiles, _profiles.SelectedItem as string);
-
-    private List<ProfileEntry> CaptureEntries()
-    {
-        _grid.EndEdit();
-        return ProfileOperations.Capture(_visible);
-    }
-
-    private void ApplyProfile(Profile profile)
-    {
-        var unknown = ProfileOperations.Apply(profile, _visible);
-        _visible.ResetBindings();
-
-        var suffix = unknown == 0 ? string.Empty : $" ({unknown} app(s) not in the profile were cleared)";
-        LogMessage($"Loaded profile '{profile.Name}'.{suffix}");
-    }
-
-    private void LoadProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedProfile();
-        if (profile is null)
-        {
-            LogMessage("No profile selected.");
-            return;
-        }
-
-        ApplyProfile(profile);
-    }
-
-    private void SaveProfileAs_Click(object? sender, EventArgs e)
-    {
-        var name = PromptDialog.Show(this, "Save profile as", "Profile name:", _profiles.SelectedItem as string ?? string.Empty);
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return;
-        }
-
-        name = name.Trim();
-        var existing = _config.Profiles.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
-        if (existing is not null)
-        {
-            var answer = KryptonMessageBox.Show(
-                $"Profile '{existing.Name}' already exists. Overwrite it?",
-                "Save profile as",
-                KryptonMessageBoxButtons.YesNo,
-                KryptonMessageBoxIcon.Question);
-            if (answer != DialogResult.Yes)
-            {
-                return;
-            }
-
-            existing.Entries = CaptureEntries();
-            LogMessage($"Overwrote profile '{existing.Name}'.");
-        }
-        else
-        {
-            _config.Profiles.Add(new Profile { Name = name, Entries = CaptureEntries() });
-            LogMessage($"Created profile '{name}'.");
-        }
-
-        SaveConfiguration();
-        RebuildProfileControls();
-        _profiles.SelectedItem = _config.Profiles
-            .First(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Name;
-    }
-
-    private void UpdateProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedProfile();
-        if (profile is null)
-        {
-            LogMessage("No profile selected.");
-            return;
-        }
-
-        profile.Entries = CaptureEntries();
-        SaveConfiguration();
-        LogMessage($"Updated profile '{profile.Name}'.");
-    }
-
-    private void DeleteProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedProfile();
-        if (profile is null)
-        {
-            LogMessage("No profile selected.");
-            return;
-        }
-
-        var answer = KryptonMessageBox.Show(
-            $"Delete profile '{profile.Name}'?",
-            "Delete profile",
-            KryptonMessageBoxButtons.YesNo,
-            KryptonMessageBoxIcon.Warning);
-        if (answer != DialogResult.Yes)
-        {
-            return;
-        }
-
-        _config.Profiles.Remove(profile);
-        SaveConfiguration();
-        RebuildProfileControls();
-        LogMessage($"Deleted profile '{profile.Name}'.");
-    }
-
-    private async void QuickRunButton_Click(object? sender, EventArgs e)
-    {
-        if (sender is not KryptonButton { Tag: Profile profile })
-        {
-            return;
-        }
-
-        ApplyProfile(profile);
-        await RestartAppsAsync(stopOnlySelected: false);
-    }
-
-    private void SaveConfiguration()
-    {
-        try
-        {
-            _lastKnownJson = AppConfigurationStore.Save(_config);
-            if (_watcher is not null)
-            {
-                _watcher.LastKnownJson = _lastKnownJson;
-            }
-
-            LogMessage($"Saved {AppConfigurationStore.FilePath}.");
-        }
-        catch (Exception ex)
-        {
-            LogMessage($"Failed to save configuration: {ex.Message}");
-        }
     }
 
     // --------------------------------------------------------------- restart
@@ -863,7 +547,7 @@ internal sealed class MainForm : KryptonForm
         _btnRestart.Enabled = !busy;
         _btnRestartSelected.Enabled = !busy;
         _btnEdit.Enabled = !busy;
-        foreach (var button in _profileButtons.Concat(_activityButtons))
+        foreach (var button in _activityButtons)
         {
             button.Enabled = !busy;
         }
@@ -871,40 +555,7 @@ internal sealed class MainForm : KryptonForm
 
     // ------------------------------------------------------------------ edit
 
-    private void EditButton_Click(object? sender, EventArgs e) => ConfigFileOpener.Open(AppConfigurationStore.FilePath, LogMessage);
-
-    // --------------------------------------------------------------- watcher
-
-    private void StartWatchingConfiguration()
-    {
-        var path = AppConfigurationStore.FilePath;
-        try
-        {
-            _watcher = new ConfigurationWatcher(path) { LastKnownJson = _lastKnownJson };
-            _watcher.Reloaded += ConfigurationReloaded;
-            _watcher.Failed += (_, message) => LogMessage(message);
-            _watcher.Start();
-            LogMessage($"Watching {path} for changes.");
-        }
-        catch (Exception ex)
-        {
-            LogMessage($"Could not watch the configuration file: {ex.Message}");
-        }
-    }
-
-    private void ConfigurationReloaded(object? sender, ConfigurationSnapshot snapshot)
-    {
-        _lastKnownJson = snapshot.Json;
-        _config = snapshot.Configuration;
-
-        // A file from before actions is converted (and backed up) by the WinUI app; read it as converted.
-        ActionMigration.Convert(_config);
-        ApplyConfiguration();
-
-        var hidden = _config.Applications.Count() - _visible.Count;
-        var hiddenText = hidden == 0 ? string.Empty : $", {hidden} disabled";
-        LogMessage($"Configuration reloaded ({_visible.Count} application(s){hiddenText}, {_config.Profiles.Count} profile(s), {_config.Activities.Count} activity(ies)).");
-    }
+    private void EditButton_Click(object? sender, EventArgs e) => ConfigFileOpener.Open(_configuration.FilePath, LogMessage);
 
     // ------------------------------------------------------------- drag/drop
 
@@ -936,18 +587,17 @@ internal sealed class MainForm : KryptonForm
 
         _grid.EndEdit();
 
-        var added = DroppedApps.Add(_config, paths, LogMessage);
+        var added = DroppedApps.Add(Config, paths, LogMessage);
         if (added.Count == 0)
         {
             return;
         }
 
-        foreach (var app in added)
+        // Saving shows them; when it fails they are still in use until the next reload.
+        if (!_configuration.Save())
         {
-            _visible.Add(app);
+            ApplyConfiguration();
         }
-
-        SaveConfiguration();
     }
 
     // ------------------------------------------------------------ workspaces
@@ -957,7 +607,7 @@ internal sealed class MainForm : KryptonForm
         // A tick box left mid-edit would otherwise throw when the rows are replaced.
         _workspaceGrid.EndEdit();
 
-        var rows = WorkspaceController.LoadRows(_config, _showAllWorkspaces.Checked, _workspaceTicks);
+        var rows = WorkspaceController.LoadRows(Config, _showAllWorkspaces.Checked, _workspaceTicks);
 
         _workspaceGrid.Rows.Clear();
         foreach (var row in rows)
@@ -1035,7 +685,13 @@ internal sealed class MainForm : KryptonForm
 
     private async Task OpenWorkspacesAsync(IReadOnlyList<(string Uri, string Name)> workspaces)
     {
-        await WorkspaceController.OpenAsync(workspaces, _config.VsCodeExecutable, LogMessage);
+        var closed = WorkspaceRowsInGrid().Where(row => row.Open && !row.IsOpen).Select(row => (row.Uri, row.Name));
+        if (!await CheckNetworksAsync(closed))
+        {
+            return;
+        }
+
+        await WorkspaceController.OpenAsync(workspaces, Config.VsCodeExecutable, LogMessage);
         RefreshWorkspaces();
     }
 
@@ -1073,12 +729,12 @@ internal sealed class MainForm : KryptonForm
 
         _activityQuickRun.Controls.Add(new KryptonLabel
         {
-            Text = _config.Activities.Count == 0 ? "No activities yet - add them to the configuration file." : "One click activities:",
+            Text = Config.Activities.Count == 0 ? "No activities yet - add them in the WinUI app or the configuration file." : "One click activities:",
             Margin = new Padding(0, 8, 8, 0),
             AutoSize = true
         });
 
-        foreach (var activity in _config.Activities)
+        foreach (var activity in Config.Activities)
         {
             var button = new KryptonButton
             {
@@ -1112,7 +768,10 @@ internal sealed class MainForm : KryptonForm
         SetBusy(true);
         try
         {
-            await ActivityRunner.RunAsync(activity, _config, LogMessage);
+            if (await ActivityRunner.CheckNetworksAsync(activity, Config, AskAboutNetworkAsync, LogMessage))
+            {
+                await ActivityRunner.RunAsync(activity, Config, LogMessage);
+            }
         }
         finally
         {
@@ -1120,196 +779,6 @@ internal sealed class MainForm : KryptonForm
         }
 
         RefreshWorkspaces();
-    }
-
-    // ------------------------------------------------------- workspace sessions
-
-    private WorkspaceProfile? SelectedWorkspaceProfile() =>
-        SessionOperations.Find(_config.WorkspaceProfiles, _workspaceProfiles.SelectedItem as string);
-
-    private void ApplyWorkspaceProfile(WorkspaceProfile profile)
-    {
-        SessionOperations.ApplyToTicks(profile, _workspaceTicks);
-        RefreshWorkspaces();
-
-        var wanted = new HashSet<string>(profile.Workspaces, StringComparer.OrdinalIgnoreCase);
-        var shown = WorkspaceRowsInGrid().Count(row => row.Open);
-        var hidden = wanted.Count - shown;
-        var suffix = hidden <= 0 ? string.Empty : $" ({hidden} not in the current list - Open Selected still opens them)";
-        LogMessage($"Loaded session '{profile.Name}'.{suffix}");
-    }
-
-    private List<string> TickedWorkspaceUris()
-    {
-        return WorkspaceRowsInGrid().Where(row => row.Open).Select(row => row.Uri).ToList();
-    }
-
-    private void LoadWorkspaceProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedWorkspaceProfile();
-        if (profile is null)
-        {
-            LogMessage("No session selected.");
-            return;
-        }
-
-        ApplyWorkspaceProfile(profile);
-    }
-
-    private void SaveWorkspaceProfileAs_Click(object? sender, EventArgs e)
-    {
-        var ticked = TickedWorkspaceUris();
-        if (ticked.Count == 0)
-        {
-            LogMessage("Tick Open on the workspaces the session should open first.");
-            return;
-        }
-
-        var name = PromptDialog.Show(this, "Save session as", "Session name:", _workspaceProfiles.SelectedItem as string ?? string.Empty);
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return;
-        }
-
-        name = name.Trim();
-        var existing = _config.WorkspaceProfiles
-            .FirstOrDefault(profile => string.Equals(profile.Name, name, StringComparison.OrdinalIgnoreCase));
-
-        if (existing is not null)
-        {
-            var answer = KryptonMessageBox.Show(
-                $"Session '{existing.Name}' already exists. Overwrite it?",
-                "Save session as",
-                KryptonMessageBoxButtons.YesNo,
-                KryptonMessageBoxIcon.Question);
-            if (answer != DialogResult.Yes)
-            {
-                return;
-            }
-
-            existing.Workspaces = ticked;
-            LogMessage($"Overwrote session '{existing.Name}' ({ticked.Count} workspace(s)).");
-        }
-        else
-        {
-            _config.WorkspaceProfiles.Add(new WorkspaceProfile { Name = name, Workspaces = ticked });
-            LogMessage($"Created session '{name}' ({ticked.Count} workspace(s)).");
-        }
-
-        SaveConfiguration();
-        RebuildWorkspaceProfileControls();
-        _workspaceProfiles.SelectedItem = _config.WorkspaceProfiles
-            .First(profile => string.Equals(profile.Name, name, StringComparison.OrdinalIgnoreCase)).Name;
-    }
-
-    private void UpdateWorkspaceProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedWorkspaceProfile();
-        if (profile is null)
-        {
-            LogMessage("No session selected.");
-            return;
-        }
-
-        var ticked = TickedWorkspaceUris();
-        if (ticked.Count == 0)
-        {
-            LogMessage("Tick Open on the workspaces the session should open first.");
-            return;
-        }
-
-        profile.Workspaces = ticked;
-        SaveConfiguration();
-        LogMessage($"Updated session '{profile.Name}' ({ticked.Count} workspace(s)).");
-    }
-
-    private void DeleteWorkspaceProfile_Click(object? sender, EventArgs e)
-    {
-        var profile = SelectedWorkspaceProfile();
-        if (profile is null)
-        {
-            LogMessage("No session selected.");
-            return;
-        }
-
-        var answer = KryptonMessageBox.Show(
-            $"Delete session '{profile.Name}'?",
-            "Delete session",
-            KryptonMessageBoxButtons.YesNo,
-            KryptonMessageBoxIcon.Warning);
-        if (answer != DialogResult.Yes)
-        {
-            return;
-        }
-
-        _config.WorkspaceProfiles.Remove(profile);
-        SaveConfiguration();
-        RebuildWorkspaceProfileControls();
-        LogMessage($"Deleted session '{profile.Name}'.");
-    }
-
-    private async void WorkspaceQuickRunButton_Click(object? sender, EventArgs e)
-    {
-        if (sender is not KryptonButton { Tag: WorkspaceProfile profile })
-        {
-            return;
-        }
-
-        ApplyWorkspaceProfile(profile);
-        await OpenWorkspacesAsync(SessionOperations.ResolveNames(profile, WorkspaceRowsInGrid()));
-    }
-
-    private void RebuildWorkspaceProfileControls()
-    {
-        var selected = _workspaceProfiles.SelectedItem as string;
-
-        _workspaceProfiles.Items.Clear();
-        foreach (var profile in _config.WorkspaceProfiles)
-        {
-            _workspaceProfiles.Items.Add(profile.Name);
-        }
-
-        if (selected is not null && _workspaceProfiles.Items.Contains(selected))
-        {
-            _workspaceProfiles.SelectedItem = selected;
-        }
-        else if (_workspaceProfiles.Items.Count > 0)
-        {
-            _workspaceProfiles.SelectedIndex = 0;
-        }
-
-        foreach (var button in _workspaceProfileButtons)
-        {
-            _workspaceQuickRun.Controls.Remove(button);
-            button.Dispose();
-        }
-
-        _workspaceProfileButtons.Clear();
-        _workspaceQuickRun.Controls.Clear();
-
-        _workspaceQuickRun.Controls.Add(new KryptonLabel
-        {
-            Text = _config.WorkspaceProfiles.Count == 0 ? "No sessions yet - tick Open, then Save As..." : "One click sessions:",
-            Margin = new Padding(0, 8, 8, 0),
-            AutoSize = true
-        });
-
-        foreach (var profile in _config.WorkspaceProfiles)
-        {
-            var button = new KryptonButton
-            {
-                Text = profile.Name,
-                AutoSize = true,
-                Margin = new Padding(0, 4, 6, 4),
-                Tag = profile
-            };
-            button.ToolTipValues.EnableToolTips = true;
-            button.ToolTipValues.Description = $"Open the {profile.Workspaces.Count} workspace(s) in '{profile.Name}'.";
-            button.Click += WorkspaceQuickRunButton_Click;
-
-            _workspaceProfileButtons.Add(button);
-            _workspaceQuickRun.Controls.Add(button);
-        }
     }
 
     private void WorkspaceGrid_CellContentClick(object? sender, DataGridViewCellEventArgs e)
@@ -1333,12 +802,36 @@ internal sealed class MainForm : KryptonForm
 
     private void TogglePreferred(WorkspaceRow row)
     {
-        WorkspaceController.TogglePreferred(_config, row, LogMessage);
-        SaveConfiguration();
-        RefreshWorkspaces();
+        WorkspaceController.TogglePreferred(Config, row, LogMessage);
+        if (!_configuration.Save())
+        {
+            RefreshWorkspaces();
+        }
     }
 
-    private void LaunchWorkspace(WorkspaceRow row) => WorkspaceController.Launch(row, _config.VsCodeExecutable, LogMessage);
+    private async void LaunchWorkspace(WorkspaceRow row)
+    {
+        if (row.IsOpen || await CheckNetworksAsync([(row.Uri, row.Name)]))
+        {
+            WorkspaceController.Launch(row, Config.VsCodeExecutable, LogMessage);
+        }
+    }
+
+    // -------------------------------------------------------------- networks
+
+    private Task<bool> CheckNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces) =>
+        NetworkGate.CheckAsync(Config, NetworkRequirements.ForWorkspaces(Config, workspaces), AskAboutNetworkAsync, LogMessage);
+
+    private Task<bool> AskAboutNetworkAsync(string networkId, IReadOnlyList<string> items)
+    {
+        var name = NetworkRequirements.NameOf(Config, networkId);
+        var answer = KryptonMessageBox.Show(
+            $"{string.Join(", ", items)} {(items.Count == 1 ? "needs" : "need")} {name}, which is not connected now.\n\nContinue anyway?",
+            $"{name} - network needed",
+            KryptonMessageBoxButtons.YesNo,
+            KryptonMessageBoxIcon.Warning);
+        return Task.FromResult(answer == DialogResult.Yes);
+    }
 
     // ------------------------------------------------------------------ misc
 
@@ -1364,63 +857,5 @@ internal sealed class MainForm : KryptonForm
     {
         _txtLog.AppendText($"{DateTime.Now:HH:mm:ss}: {message}{Environment.NewLine}");
         Refresh();
-    }
-
-}
-
-/// <summary>Small modal text prompt, used for naming profiles.</summary>
-internal sealed class PromptDialog : KryptonForm
-{
-    private readonly KryptonTextBox _input = new();
-
-    private PromptDialog(string title, string label, string initial)
-    {
-        Text = title;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        StartPosition = FormStartPosition.CenterParent;
-        MinimizeBox = false;
-        MaximizeBox = false;
-        ClientSize = new Size(360, 128);
-        Padding = new Padding(14);
-
-        var caption = new KryptonLabel { Text = label, Location = new Point(14, 14), AutoSize = true };
-        Controls.Add(caption);
-
-        _input.Location = new Point(14, 40);
-        _input.Width = 332;
-        _input.Text = initial;
-        Controls.Add(_input);
-
-        var ok = new KryptonButton
-        {
-            Text = "OK",
-            DialogResult = DialogResult.OK,
-            Location = new Point(186, 78),
-            Width = 76
-        };
-        var cancel = new KryptonButton
-        {
-            Text = "Cancel",
-            DialogResult = DialogResult.Cancel,
-            Location = new Point(270, 78),
-            Width = 76
-        };
-        Controls.Add(ok);
-        Controls.Add(cancel);
-
-        AcceptButton = ok;
-        CancelButton = cancel;
-
-        Shown += (_, _) =>
-        {
-            _input.Focus();
-            _input.SelectAll();
-        };
-    }
-
-    public static string? Show(IWin32Window owner, string title, string label, string initial)
-    {
-        using var dialog = new PromptDialog(title, label, initial);
-        return dialog.ShowDialog(owner) == DialogResult.OK ? dialog._input.Text : null;
     }
 }

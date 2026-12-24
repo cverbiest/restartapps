@@ -7,8 +7,8 @@ collect choices from the person using them, and call Core. Logic that leaks into
 bug waiting to happen: it is untested, and the other front end does not get it.
 
 A new feature therefore goes into Core first, with tests, and then into the WinUI app. The WinForms
-app is behind for now: it still works with app profiles and workspace sessions, which the WinUI app
-has turned into activities, and it gets no new features until that is decided.
+app has fewer screens: applications, VS Code workspaces and activity buttons. What it does offer goes
+through the same Core code, so both apps behave alike on the same configuration file.
 
 | Core type | Responsibility |
 | --- | --- |
@@ -16,6 +16,7 @@ has turned into activities, and it gets no new features until that is decided.
 | `ConfigurationLocator`, `AppConfigurationStore` | Which configuration file to use; loading, migrating, saving. |
 | `ConfigurationFile` and the types in `Configuration.cs`, `Actions.cs`, `Activities.cs`, `RdpConfiguration.cs` | The configuration file's model. Enums are read with `CaseInsensitiveEnumConverter<T>`, whose error names the valid values. |
 | `ActionMigration`, `ActivityMigration` | One-time conversions of older layouts: `Apps` to `Actions`; profiles and workspace sessions to activities. |
+| `ConfigurationSession` | The configuration as a running app holds it: load, convert older layouts after keeping a copy, save, refuse to save what never loaded, reload. Both apps use it. |
 | `ConfigurationWatcher` | Debounced, retrying reload of the configuration file, raised on the UI thread. Ignores content equal to `LastKnownJson`. |
 | `BuiltInActions`, `BuiltInActionRunner` | The built-in actions: which exist, which are kept in the file, running them. |
 | `AppController` | Is an application running; stop it (by process or by window AUMID); start it, elevated or with captured output. |
@@ -28,19 +29,19 @@ has turned into activities, and it gets no new features until that is decided.
 | `RdpCommandLine`, `RdpResolver`, `RdpPresets` | The `rdp` switches; merging preset, session and command line into one `RdpSettings`. |
 | `RdpLayout`, `RdpFileWriter`, `Displays` | Window size and position on a monitor; the generated `.rdp` text; the real monitors. |
 | `RdpLauncher`, `CredentialStore`, `RdpCommand` | Starting mstsc with a temporary `TERMSRV/` credential; signing the file; the headless `rdp` command line. |
+| `RdpConnection` | One saved session being connected: picks and opens its SSH tunnel, starts mstsc, waits for the session; retry, also through another SSH host or directly. |
 | `RdpPlusImport` | Importing Remote Desktop Plus favorites from a listing. |
 | `SshConfigDocument`, `SshConfigStore`, `SshHost`, `SshLauncher` | `~/.ssh/config` read and edited line by line; connecting in WezTerm or Windows Terminal. |
 | `NetworkInterfaces`, `NetworkClassifier`, `NetworkChanges` | Reading the network interfaces and Windows VPN connections; describing what changed between two readings. |
 | `HostChecks`, `NetworkRequirements` | Host checks (a host that answers stands in for a network); which network an item needs and whether it is there. |
+| `NetworkGate` | Checks the networks a launch needs and has the app ask about each missing one. |
 | `StartupRegistration` | Start at logon, through the `Run` registry key. |
 | `WindowMover`, `WindowLayoutStore`, `WindowMatcher`, `WindowPlacementStore` | Moving windows to the main display; recording and restoring window positions per monitor setup; the main window's own position. |
-| `ProfileOperations`, `SessionOperations` | App profiles and workspace sessions, for the WinForms app only. |
 | `WindowFinder`, `ShortcutResolver`, `CommandLineParser`, `UserEnvironment` (`Native.cs`) | Win32 helpers. |
 
 ## How the WinUI app wires Core
 
-- `App.State` (`AppState`) is the one shared object: the loaded `ConfigurationFile`, the
-  `ConfigurationWatcher`, the log, the busy flag, the SSH hosts, and the runs that pages, the start
+- `App.State` (`AppState`) is the one shared object: the `ConfigurationSession`, the log, the busy flag, the SSH hosts, and the runs that pages, the start
   page and the tray all trigger (`RunAction`, `RunActivityAsync`, `ConnectRdp`, `ConnectSsh`, ...).
   Pages subscribe to its events (`ConfigurationChanged`, `WorkspacesChanged`, `WindowActivated`,
   `BusyChanged`, `MessageLogged`) and unsubscribe when navigated away from. `ConfigurationChanged`
@@ -60,11 +61,11 @@ has turned into activities, and it gets no new features until that is decided.
   mind if a rail item ever runs something again.
 - `TrayIcon` and `TrayMenu` are the tray icon and its native menu; `App` keeps the app to one instance
   (`AppInstance.FindOrRegisterForKey`) and starts in the tray with `/tray`.
-- `NetworkStatus`, `NetworkDetailsWindow`, `NetworkMenu`, `NetworkPromptWindow` (with `NetworkGate`)
+- `NetworkStatus`, `NetworkDetailsWindow`, `NetworkMenu`, `NetworkPromptWindow` (the question for `NetworkGate`)
   and `NetworkLogger` are the network chips, the details window, the Network toolbar menu, the
   "network needed" question, and the connection log.
-- `OutputFollower` and `OutputWindow` show captured output; `RdpConnectWindow` shows a connection's
-  progress and why it failed.
+- `OutputFollower` and `OutputWindow` show captured output; `RdpConnectWindow` shows an
+  `RdpConnection`'s progress and why it failed.
 - `WindowMessageHook` subclasses the window to see `WM_SETTINGCHANGE`, which WinUI does not surface,
   for `UserEnvironment.Refresh`.
 - The latest log line shows in an `InfoBar`; the Activity log page shows them all.
@@ -79,9 +80,9 @@ has turned into activities, and it gets no new features until that is decided.
 - **Async.** Operations that wait (closing windows, the pause between stop and start, a network
   coming up) are `async Task`. The app awaits them on the UI thread and shows busy meanwhile.
 - **Saving.** Core changes the in-memory `ConfigurationFile`; the app decides when to call
-  `AppConfigurationStore.Save`, and then sets its `ConfigurationWatcher.LastKnownJson` to the JSON
-  written, so its own save does not come back as a reload. Another process saving the same file
-  does reload. After a load fails (a typo in the file), the app refuses to save until a load
+  `ConfigurationSession.Save`, which also sets its watcher's `LastKnownJson` to the JSON written, so
+  the app's own save does not come back as a reload. Another process saving the same file
+  does reload. After a load fails (a typo in the file), the session refuses to save until a load
   succeeds, so it never overwrites the user's file with stale settings.
 - **Names in other lists.** Activities and networks refer to actions, sessions and hosts by name.
   `ActivityOperations` renames and removes those references when an item is renamed or deleted.
@@ -100,7 +101,9 @@ An activity run is split in two so the rules can be tested without starting anyt
   ones the activity opened.
 - `ActivityRunner.RunAsync` plans with `AppController.IsRunning`, logs the notes and carries the
   steps out. Workspace opens go in one `OpenAsync` batch so VS Code gets its pause between windows.
-  Before running, the app asks once per missing network (`NetworkRequirements`, `NetworkGate`).
+  Before running, the app calls `ActivityRunner.CheckNetworksAsync`, which asks once per missing
+  network (`NetworkRequirements`, `NetworkGate`). Without a `connectRdp` callback it connects RDP
+  sessions itself, through `RdpConnection`.
 
 ## RDP sessions
 
@@ -114,4 +117,6 @@ logon session only, and removed when that mstsc exits. An existing `TERMSRV/<hos
 touched. The configuration file never holds a password.
 
 `DevWorkspaceLauncher.WinUI.exe rdp <switches>` runs without a window and exits with an RDP+-style
-exit code (0, 1, 2, 30, 87). Only the WinUI app has RDP sessions.
+exit code (0, 1, 2, 30, 87). Only the WinUI app has an RDP tab; the WinForms app
+connects sessions that are part of an activity, and stays running without a window after it is closed
+until they end, to close their SSH tunnel and remove their temporary credential.

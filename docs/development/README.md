@@ -12,7 +12,7 @@ updates this folder in the same commit. A change users can see also updates the 
 | --- | --- |
 | `src/DevWorkspaceLauncher.Core` | UI-free shared library (`net10.0-windows`): configuration, app and workspace operations, Win32 helpers. |
 | `src/DevWorkspaceLauncher.WinUI` | The WinUI 3 app (Windows App SDK 2.5.1), unpackaged. The app in daily use, and the only one with activities, RDP, SSH, networks, the tray and the start page. |
-| `src/DevWorkspaceLauncher.WinForms` | The WinForms app, themed with Krypton. Behind for now: it still uses app profiles and workspace sessions, and gets no new features. |
+| `src/DevWorkspaceLauncher.WinForms` | The WinForms app, themed with Krypton. Fewer screens than the WinUI app (applications, workspaces, activity buttons), on the same Core code. |
 | `tests/DevWorkspaceLauncher.Core.Tests` | xUnit tests for Core, including `UserGuideSampleTests`, which keep the user guide's demo configuration loadable. |
 | `tools/docs` | Takes the user guide's screenshots in a clean Windows: a Hyper-V VM (`vm/`) or Windows Sandbox; see [MAINTAINING](../user/MAINTAINING.md). |
 

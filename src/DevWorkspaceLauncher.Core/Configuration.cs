@@ -118,15 +118,15 @@ public sealed class ConfigurationFile
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<ApplicationAction>? Apps { get; set; }
 
-    /// <summary>App profiles. The WinUI app converts them into activities (<see cref="ActivityMigration"/>).</summary>
+    /// <summary>App profiles of older files; <see cref="ActivityMigration"/> turns them into activities.</summary>
     public List<Profile> Profiles { get; set; } = [];
 
     /// <summary>The preferred VS Code workspaces, in the order they are shown.</summary>
     public List<WorkspaceFavorite> Workspaces { get; set; } = [];
 
     /// <summary>
-    /// Named sets of workspaces to open together. The WinUI app converts them into activities
-    /// (<see cref="ActivityMigration"/>).
+    /// Workspace sessions of older files: named sets of workspaces to open together.
+    /// <see cref="ActivityMigration"/> turns them into activities.
     /// </summary>
     public List<WorkspaceProfile> WorkspaceProfiles { get; set; } = [];
 
@@ -217,7 +217,7 @@ public static class AppConfigurationStore
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
-    private static readonly ConfigurationLocation Location = ConfigurationLocator.ResolveForCurrentProcess();
+    internal static readonly ConfigurationLocation Location = ConfigurationLocator.ResolveForCurrentProcess();
 
     public static string FilePath => Location.Path;
 
@@ -288,10 +288,10 @@ public static class AppConfigurationStore
     }
 
     /// <summary>Writes the configuration back to disk and returns the JSON that was written.</summary>
-    public static string Save(ConfigurationFile configuration)
+    internal static string Save(ConfigurationFile configuration, string path)
     {
         var json = ToJson(configuration);
-        File.WriteAllText(FilePath, json);
+        File.WriteAllText(path, json);
         return json;
     }
 

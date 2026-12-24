@@ -193,7 +193,10 @@ Partial: size presets exist (`RdpSizes`, built-in `fit68` and `full`) and a sess
 # WinForms app
 
 * Update it to the new configuration: after app profiles and workspace sessions became activities it
-  no longer sees them (accepted for now, 2026-10-27)
+  no longer sees them (accepted for now, 2026-10-27) **done** (to try, 2026-12-24): profile and session
+  controls removed, activity buttons stay; loading, converting and saving the configuration, SSH
+  tunnels for RDP and the network check now come from Core for both apps. User guide
+  (`winforms-app.md`): at the next release
 
 # Browser integration
 
@@ -244,7 +247,7 @@ start with what's feasible
 * RDP over an SSH tunnel **done** (to try): an SSH tunnel field on the RDP session, and "Connect through
   SSH tunnel…" on the RDP tiles of the start page and on the RDP tab, with an SSH tunnel column there
   (offers the last used SSH host). Not yet: the `rdp`
-  command line and the WinForms app still connect directly
+  command line still connects directly
   * Via SSH tunnel on the connect window after a failed connection (retry through a picked host, or
     directly) **done** (to try)
   * On/off in Settings (SSH tunnels, on by default); off hides it all and connects directly, keeping

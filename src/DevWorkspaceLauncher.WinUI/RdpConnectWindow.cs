@@ -22,15 +22,7 @@ internal sealed class RdpConnectWindow : Window
 
     private readonly AppState _state;
     private readonly RdpSession _session;
-
-    /// <summary>The SSH host chosen for this connection only; null uses the session's own setting.</summary>
-    private string? _tunnelOverride;
-
-    /// <summary>Retry without a tunnel, whatever the session's own setting.</summary>
-    private bool _direct;
-
-    /// <summary>The tunnel of the attempt under way, until mstsc has it; ended on failure, retry and close.</summary>
-    private SshTunnel? _pendingTunnel;
+    private readonly RdpConnection _connection;
     private readonly CancellationTokenSource _closed = new();
 
     private readonly ProgressRing _progress = new() { Width = 20, Height = 20, IsActive = true };
@@ -42,10 +34,9 @@ internal sealed class RdpConnectWindow : Window
     private readonly Button _close = new() { Content = "Close" };
     private readonly DropDownButton _tunnel = new();
 
-    private RdpFix _shownFix;
+    private const string Waiting = "This closes when the session is connected.";
 
-    /// <summary>The mstsc that failed and still shows its error; ended on Retry and Close.</summary>
-    private System.Diagnostics.Process? _failedMstsc;
+    private RdpFix _shownFix;
 
     /// <summary>
     /// Connects to <paramref name="session"/>, showing the window while it does. With
@@ -62,7 +53,7 @@ internal sealed class RdpConnectWindow : Window
     {
         _state = state;
         _session = session;
-        _tunnelOverride = sshTunnel;
+        _connection = new RdpConnection(() => state.Config, session, state.Logger(LogCategory.Rdp), sshTunnel);
 
         Title = $"{session.Name} - Remote Desktop";
         SystemBackdrop = new MicaBackdrop();
@@ -117,8 +108,7 @@ internal sealed class RdpConnectWindow : Window
         Closed += (_, _) =>
         {
             _closed.Cancel();
-            DismissFailed();
-            EndPendingTunnel();
+            _connection.Dispose();
             Showing.Remove(this);
         };
     }
@@ -141,72 +131,31 @@ internal sealed class RdpConnectWindow : Window
             height));
     }
 
-    /// <summary>Launches mstsc and waits for the session; the window closes when it is connected.</summary>
+    /// <summary>Connects and waits for the session; the window closes when it is up.</summary>
     private async void Attempt()
     {
-        // Looked up again, so a retry uses the session as it is saved now.
-        var session = _state.Config.RdpSessions.FirstOrDefault(candidate =>
-            string.Equals(candidate.Name, _session.Name, StringComparison.OrdinalIgnoreCase)) ?? _session;
-
-        DismissFailed();
-        EndPendingTunnel();
         ShowConnecting();
         try
         {
-            var settings = RdpResolver.Resolve(_state.Config, session);
-            var shownHost = settings.Host;
-            var tunnelHost = _direct ? null : _state.Config.SshTunnelFor(session, _tunnelOverride);
-            // The title says how a computer that is not on the local network is reached.
-            var via = tunnelHost is not null ? $"SSH tunnel via {tunnelHost}"
-                : session.Network is { } network ? $"via {NetworkRequirements.NameOf(_state.Config, network)}"
-                : null;
-            if (tunnelHost is not null)
+            var result = await _connection.ConnectAsync(progress => _message.Text = progress ?? Waiting, _closed.Token);
+            if (result.Outcome == RdpConnectOutcome.Connected)
             {
-                _message.Text = $"Opening an SSH tunnel through {tunnelHost}...";
-                var (host, port) = RdpResolver.SplitHost(settings.Host ?? string.Empty);
-                _pendingTunnel = await SshTunnel.OpenAsync(tunnelHost, host, port, _closed.Token);
-                _state.LogMessage(LogCategory.Rdp, $"SSH tunnel to {session.Name} through {tunnelHost} on {_pendingTunnel.LocalAddress}.");
-                settings.Host = _pendingTunnel.LocalAddress;
-                _message.Text = "This closes when the session is connected.";
+                Close();
+                return;
             }
 
-            var (mstsc, _) = RdpLauncher.Launch(settings, session.Name, _state.Logger(LogCategory.Rdp), shownHost, via);
-            if (_pendingTunnel is { } tunnel)
-            {
-                // From here the tunnel lives as long as this mstsc, whether the window stays or not.
-                _pendingTunnel = null;
-                _ = tunnel.CloseWhenExitedAsync(mstsc);
-            }
-
-            switch (await RdpLauncher.WaitForConnectionAsync(mstsc, _closed.Token))
-            {
-                case RdpConnectOutcome.Connected:
-                    Close();
-                    return;
-                case RdpConnectOutcome.Failed:
-                    _failedMstsc = mstsc;
-                    ShowFailure("Remote Desktop could not connect; its message says why. Retry or Close also closes that message.", RdpFix.None);
-                    return;
-                default:
-                    ShowFailure("mstsc closed before the session was connected.", RdpFix.None);
-                    return;
-            }
+            ShowFailure(result.ErrorIsShowing ? $"{result.Message} Retry or Close also closes that message." : result.Message!, result.Fix);
         }
         catch (OperationCanceledException)
         {
             // The window was closed while connecting; mstsc carries on by itself.
-        }
-        catch (Exception ex)
-        {
-            EndPendingTunnel();
-            ShowFailure(ex.Message, (ex as RdpLaunchException)?.Fix ?? RdpFix.None);
         }
     }
 
     private void ShowConnecting()
     {
         _heading.Text = $"Connecting to {_session.Name}...";
-        _message.Text = "This closes when the session is connected.";
+        _message.Text = Waiting;
         _progress.Visibility = Visibility.Visible;
         _failed.Visibility = Visibility.Collapsed;
         _fix.Visibility = Visibility.Collapsed;
@@ -216,7 +165,6 @@ internal sealed class RdpConnectWindow : Window
 
     private void ShowFailure(string message, RdpFix fix)
     {
-        _state.LogMessage(LogCategory.Rdp, $"Could not connect to '{_session.Name}': {message}");
         _heading.Text = $"Could not connect to {_session.Name}";
         _message.Text = message;
         _progress.Visibility = Visibility.Collapsed;
@@ -243,10 +191,8 @@ internal sealed class RdpConnectWindow : Window
     /// </summary>
     private void FillTunnelMenu(MenuFlyout menu)
     {
-        var session = _state.Config.RdpSessions.FirstOrDefault(candidate =>
-            string.Equals(candidate.Name, _session.Name, StringComparison.OrdinalIgnoreCase)) ?? _session;
-        var current = _direct ? null : _state.Config.SshTunnelFor(session, _tunnelOverride);
-        var preferred = _state.Config.LastSshTunnelHost ?? session.SshTunnel;
+        var current = _connection.TunnelHost;
+        var preferred = _state.Config.LastSshTunnelHost ?? _connection.Session.SshTunnel;
 
         menu.Items.Clear();
         foreach (var alias in _state.SshHosts.Select(host => host.Alias))
@@ -259,8 +205,7 @@ internal sealed class RdpConnectWindow : Window
             item.Click += (_, _) =>
             {
                 _state.RememberSshTunnel(alias);
-                _tunnelOverride = alias;
-                _direct = false;
+                _connection.UseTunnel(alias);
                 Attempt();
             };
             menu.Items.Add(item);
@@ -271,27 +216,11 @@ internal sealed class RdpConnectWindow : Window
             var direct = new MenuFlyoutItem { Text = "Connect directly" };
             direct.Click += (_, _) =>
             {
-                _tunnelOverride = null;
-                _direct = true;
+                _connection.UseNoTunnel();
                 Attempt();
             };
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(direct);
-        }
-    }
-
-    private void EndPendingTunnel()
-    {
-        _pendingTunnel?.Dispose();
-        _pendingTunnel = null;
-    }
-
-    private void DismissFailed()
-    {
-        if (_failedMstsc is { } mstsc)
-        {
-            _failedMstsc = null;
-            RdpLauncher.Dismiss(mstsc);
         }
     }
 

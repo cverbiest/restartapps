@@ -6,35 +6,10 @@ using Microsoft.UI.Xaml.Media;
 namespace DevWorkspaceLauncher.WinUI;
 
 /// <summary>
-/// Checks the networks that what is about to be launched needs. For one that is not there it asks:
-/// connect it first (with the network's "Connect with" action, then wait for it), continue anyway, or
-/// cancel. Without a way to connect it, it says so; continuing is always possible.
+/// The question for one network that is not there, when <see cref="NetworkGate"/> needs an answer: connect
+/// it first (with the network's "Connect with" action, then wait for it), continue anyway, or cancel.
+/// Without a way to connect it, it says so; continuing is always possible.
 /// </summary>
-internal static class NetworkGate
-{
-    /// <summary>True to go ahead with the launch, false when the user cancelled.</summary>
-    public static async Task<bool> CheckAsync(AppState state, IReadOnlyList<NetworkNeed> needs)
-    {
-        foreach (var network in needs.GroupBy(need => need.NetworkId, StringComparer.OrdinalIgnoreCase))
-        {
-            if (await NetworkRequirements.IsAvailableAsync(state.Config, network.Key))
-            {
-                continue;
-            }
-
-            var items = network.Select(need => need.Item).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            if (!await NetworkPromptWindow.AskAsync(state, network.Key, items))
-            {
-                state.LogMessage(LogCategory.Network, $"Cancelled {string.Join(", ", items)}: {NetworkRequirements.NameOf(state.Config, network.Key)} is not available.");
-                return false;
-            }
-        }
-
-        return true;
-    }
-}
-
-/// <summary>The question <see cref="NetworkGate"/> asks for one network that is not there.</summary>
 internal sealed class NetworkPromptWindow : Window
 {
     private const int LogicalWidth = 480;

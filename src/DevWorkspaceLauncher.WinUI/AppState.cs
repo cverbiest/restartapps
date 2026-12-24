@@ -9,14 +9,17 @@ namespace DevWorkspaceLauncher.WinUI;
 /// </summary>
 public sealed class AppState
 {
-    private ConfigurationWatcher? _watcher;
+    private readonly ConfigurationSession _configuration;
 
-    /// <summary>Whether <see cref="Config"/> came from the file. Until it has, nothing may be saved.</summary>
-    private bool _loaded;
+    public AppState()
+    {
+        _configuration = new ConfigurationSession(Logger(LogCategory.Configuration));
+        _configuration.Changed += (_, _) => ConfigurationChanged?.Invoke(this, EventArgs.Empty);
+    }
 
-    public ConfigurationFile Config { get; private set; } = new();
+    public ConfigurationFile Config => _configuration.Config;
 
-    public string ConfigPath => AppConfigurationStore.FilePath;
+    public string ConfigPath => _configuration.FilePath;
 
     /// <summary>Every log entry, oldest first.</summary>
     public ObservableCollection<LogEntry> Log { get; } = [];
@@ -44,51 +47,14 @@ public sealed class AppState
 
     public IReadOnlyList<ApplicationAction> VisibleApplications => Config.Applications.Where(app => !app.Disabled).ToList();
 
-    /// <summary>
-    /// Loads the configuration (migrating or creating it first) and starts watching it. Call on the UI
-    /// thread. A file that fails to load is still watched, so fixing it brings the app back.
-    /// </summary>
+    /// <summary>Loads the configuration and ~/.ssh/config. Call on the UI thread; see <see cref="ConfigurationSession.Open"/>.</summary>
     public void Initialize()
     {
-        var lastKnownJson = string.Empty;
-        try
-        {
-            var setupMessage = AppConfigurationStore.EnsureExists();
-            var snapshot = AppConfigurationStore.Load();
-            Config = snapshot.Configuration;
-            lastKnownJson = snapshot.Json;
-            _loaded = true;
-            if (setupMessage is not null)
-            {
-                LogMessage(LogCategory.Configuration, setupMessage);
-            }
-
-            if (ConvertToActivities() | ConvertToActions())
-            {
-                lastKnownJson = AppConfigurationStore.ToJson(Config);
-            }
-        }
-        catch (Exception ex)
-        {
-            LogMessage(LogCategory.Configuration, $"Failed to load configuration: {ex.Message} Nothing will be saved until the file loads; fix it and it reloads.");
-        }
+        _configuration.Open();
 
         // ~/.ssh/config is read again whenever the window comes to the front, so edits made elsewhere show.
         ReloadSshHosts();
         WindowActivated += (_, _) => ReloadSshHosts();
-
-        try
-        {
-            _watcher = new ConfigurationWatcher(ConfigPath) { LastKnownJson = lastKnownJson };
-            _watcher.Reloaded += (_, reloaded) => ApplyReload(reloaded);
-            _watcher.Failed += (_, message) => LogMessage(LogCategory.Configuration, message);
-            _watcher.Start();
-            LogMessage(LogCategory.Configuration, $"Watching {ConfigPath} for changes.");
-        }
-        catch (Exception ex)
-        {
-            LogMessage(LogCategory.Configuration, $"Could not watch the configuration file: {ex.Message}");
-        }
     }
 
     public void LogMessage(string message) => LogMessage(LogCategory.General, message);
@@ -106,35 +72,8 @@ public sealed class AppState
     /// <summary>Empties the log.</summary>
     public void ClearLog() => Log.Clear();
 
-    /// <summary>
-    /// Writes the configuration back. Refused while the file has never loaded: what is in memory then is
-    /// an empty stand-in, and saving it would wipe every app, profile, session and activity in the file.
-    /// </summary>
-    public void Save()
-    {
-        if (!_loaded)
-        {
-            LogMessage(LogCategory.Configuration, $"Not saved: {ConfigPath} did not load. Fix the file - it reloads automatically - and try again.");
-            return;
-        }
-
-        try
-        {
-            SshHost.Prune(Config);
-            var json = AppConfigurationStore.Save(Config);
-            if (_watcher is not null)
-            {
-                _watcher.LastKnownJson = json;
-            }
-
-            LogMessage(LogCategory.Configuration, $"Saved {ConfigPath}.");
-            ConfigurationChanged?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            LogMessage(LogCategory.Configuration, $"Failed to save configuration: {ex.Message}");
-        }
-    }
+    /// <summary>Writes the configuration back; see <see cref="ConfigurationSession.Save"/>.</summary>
+    public void Save() => _configuration.Save();
 
     public void RaiseWindowActivated() => WindowActivated?.Invoke(this, EventArgs.Empty);
 
@@ -248,9 +187,7 @@ public sealed class AppState
     /// <summary>Runs the activity, after asking about the networks its connects and opens need (<see cref="NetworkGate"/>).</summary>
     public async Task RunActivityAsync(Activity activity)
     {
-        var sshHosts = SshHosts;
-        if (!await NetworkGate.CheckAsync(this, NetworkRequirements.ForActivity(Config, activity, alias =>
-                sshHosts.FirstOrDefault(host => string.Equals(host.Alias, alias, StringComparison.OrdinalIgnoreCase))?.Entry.ProxyJump)))
+        if (!await ActivityRunner.CheckNetworksAsync(activity, Config, AskAboutNetworkAsync, Logger(LogCategory.Network)))
         {
             return;
         }
@@ -269,11 +206,13 @@ public sealed class AppState
     /// left out: focusing a window needs no network.
     /// </summary>
     public Task<bool> CheckWorkspaceNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces) =>
-        NetworkGate.CheckAsync(this, workspaces
-            .Select(workspace => (workspace.Name, Network: NetworkRequirements.ForWorkspace(Config, workspace.Uri)))
-            .Where(need => need.Network is not null)
-            .Select(need => new NetworkNeed(need.Name, need.Network!))
-            .ToList());
+        CheckNetworksAsync(NetworkRequirements.ForWorkspaces(Config, workspaces));
+
+    private Task<bool> CheckNetworksAsync(IReadOnlyList<NetworkNeed> needs) =>
+        NetworkGate.CheckAsync(Config, needs, AskAboutNetworkAsync, Logger(LogCategory.Network));
+
+    private Task<bool> AskAboutNetworkAsync(string networkId, IReadOnlyList<string> items) =>
+        NetworkPromptWindow.AskAsync(this, networkId, items);
 
     // ------------------------------------------------------------ RDP sessions
 
@@ -293,7 +232,7 @@ public sealed class AppState
         var needs = sessions.Select(session => (session.Name, Network: NetworkRequirements.ForRdpConnection(Config, session, sshTunnel)))
             .Where(need => need.Network is not null)
             .Select(need => new NetworkNeed(need.Name, need.Network!)).ToList();
-        if (!await NetworkGate.CheckAsync(this, needs))
+        if (!await CheckNetworksAsync(needs))
         {
             return;
         }
@@ -396,7 +335,7 @@ public sealed class AppState
         var needs = hosts.Select(host => (host.Alias, Network: NetworkRequirements.ForSshConnection(Config, host.Alias, host.Entry.ProxyJump)))
             .Where(need => need.Network is not null)
             .Select(need => new NetworkNeed(need.Alias, need.Network!)).ToList();
-        if (!await NetworkGate.CheckAsync(this, needs))
+        if (!await CheckNetworksAsync(needs))
         {
             return;
         }
@@ -416,7 +355,7 @@ public sealed class AppState
     {
         var needs = hosts.Where(entry => entry.Host.Network is not null)
             .Select(entry => new NetworkNeed(entry.Host.Alias, entry.Host.Network!)).ToList();
-        if (!await NetworkGate.CheckAsync(this, needs))
+        if (!await CheckNetworksAsync(needs))
         {
             return;
         }
@@ -425,83 +364,6 @@ public sealed class AppState
         {
             await SshCopyId.RunAsync(host.Alias, publicKey, Logger(LogCategory.Ssh));
         }
-    }
-
-    /// <summary>
-    /// Turns app profiles and workspace sessions into activities, once: after a copy of the file is
-    /// kept next to it, the converted configuration is saved. Also catches a file edited by hand, or by
-    /// the WinForms app, that has them again.
-    /// </summary>
-    private bool ConvertToActivities()
-    {
-        if (!ActivityMigration.IsNeeded(Config))
-        {
-            return false;
-        }
-
-        try
-        {
-            var backup = $"{ConfigPath}.{DateTime.Now:yyyyMMdd-HHmmss}.before-activities";
-            File.Copy(ConfigPath, backup, overwrite: false);
-            foreach (var message in ActivityMigration.Convert(Config))
-            {
-                LogMessage(LogCategory.Configuration, message);
-            }
-
-            LogMessage(LogCategory.Configuration, $"Kept the configuration from before the conversion as {backup}.");
-            Save();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            LogMessage(LogCategory.Configuration, $"Failed to convert profiles and sessions into activities: {ex.Message}");
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Turns the apps of a file from before actions into application actions, once, keeping a copy of
-    /// the file first as <see cref="ConvertToActivities"/> does.
-    /// </summary>
-    private bool ConvertToActions()
-    {
-        if (!ActionMigration.IsNeeded(Config))
-        {
-            return false;
-        }
-
-        try
-        {
-            var backup = $"{ConfigPath}.{DateTime.Now:yyyyMMdd-HHmmss}.before-actions";
-            File.Copy(ConfigPath, backup, overwrite: false);
-            foreach (var message in ActionMigration.Convert(Config))
-            {
-                LogMessage(LogCategory.Configuration, message);
-            }
-
-            LogMessage(LogCategory.Configuration, $"Kept the configuration from before the conversion as {backup}.");
-            Save();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            LogMessage(LogCategory.Configuration, $"Failed to convert apps into actions: {ex.Message}");
-            return false;
-        }
-    }
-
-    private void ApplyReload(ConfigurationSnapshot snapshot)
-    {
-        Config = snapshot.Configuration;
-        _loaded = true;
-        ConvertToActivities();
-        ConvertToActions();
-        ConfigurationChanged?.Invoke(this, EventArgs.Empty);
-
-        var visible = VisibleApplications.Count;
-        var hidden = Config.Applications.Count() - visible;
-        var hiddenText = hidden == 0 ? string.Empty : $", {hidden} disabled";
-        LogMessage(LogCategory.Configuration, $"Configuration reloaded ({visible} application(s){hiddenText}, {Config.Activities.Count} activity(ies), {Config.RdpSessions.Count} RDP session(s)).");
     }
 
     private void SetBusy(bool busy)
