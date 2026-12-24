@@ -2,7 +2,7 @@
 type: feature
 title: RDP sessions
 created: 2026-11-26
-updated: 2026-12-17
+updated: 2026-12-24
 status: done
 sources: [c0e9ba8, d6fecd6, 10a3136, e59e4c8, 2082db0, 5e3561e, 8d7d829, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, docs/memory/rdp-launcher-plan.md]
 tags: [rdp]
@@ -31,6 +31,11 @@ command line.
   `/wait`, and a base `.rdp` file.
 - A connect window shows progress and, on failure, why, with Retry, Close and a quick fix
   ([[detecting-a-failed-rdp-connection]]).
+- Connect through an SSH host ([[ssh-tunnels]]). **Duplicate** opens the editor on a copy, every setting
+  kept but not pinned (`220036e`).
+- The window title says how the computer is reached, "(SSH tunnel via jump01)" or "(via <network>)"
+  (`4d0f8f4`). The full-screen bar shows only the address
+  ([[full-screen-bar-shows-the-address-not-the-title]]).
 - Windows key combinations always go to the session (`keyboardhook:i:1`, `ba273da`). The clipboard is
   shared by default.
 - A session can need a network (Network on the toolbar, a Network column); launching it without
@@ -44,9 +49,6 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 ## Still open
 - Choose a size preset by which monitors are connected (partial: presets, `Monitor`, and per-monitor
   `Variants` exist).
-- Window zoom: works (user, 2026-12-14), but the result is not yet fully what the user intends. A
-  second attempt (wait for the window to settle, set place and size, check) is uncommitted as of
-  2026-12-17 ([[zooming-a-session-window-in-place]]).
 - Set up the signing certificate from the app.
 - The tray's "active-session switching" mentioned in [[tray-is-the-daily-ui]] has no todo item yet.
 
@@ -62,8 +64,11 @@ See [[rdp-launcher]]. Key decisions: [[rdp-credentials-by-reference]], [[mstsc-s
 - 2026-12-03: the editor showed an empty Credential box (the editable ComboBox cleared its text on
   load), and **OK then saved the session without its credential**, so editing anything else removed
   it. Fixed in `c0e9ba8` ([[windows-app-sdk]]); found while taking the [[user-guide]] screenshots.
+- 2026-12-12 to 2026-12-24: SSH tunnels, Duplicate, credential without the port (`f1b4eb5`).
+- 2026-12-24: the user confirmed the window zoom works ([[zooming-a-session-window-in-place]]).
 
 ## Sources
+- [[commits-007ea0f-to-f1b4eb5]]
 - `d28f8dc` ([[commit-9f01db1-and-uncommitted-2026-12-14]])
 - [[uncommitted-window-zoom-2026-12-17]]
 - `e59e4c8`, `2082db0`, `5e3561e`, `8d7d829`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`

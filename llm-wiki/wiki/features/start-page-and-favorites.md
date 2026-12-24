@@ -2,7 +2,7 @@
 type: feature
 title: Start page and favorites (pins)
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-24
 status: done
 sources: [8d7d829, 8d96716, 1ebde29, f812e3b, docs/superpowers/plans/todo.md]
 tags: [start-page, favorites, ux]
@@ -17,6 +17,8 @@ tags: [start-page, favorites, ux]
 - **Order** them by dragging a tile, or right-click for move first / earlier / later / last, or unpin.
   The order is stored as `FavoriteOrder` on each item. A new pin goes last. The [[tray]] menu follows
   the same order.
+- Right-click also offers **Edit**, the item's own edit dialog (not for built-in actions, `007ea0f`), and
+  for RDP sessions "Connect through SSH tunnel…" ([[ssh-tunnels]]).
 - Under the heading: [[network-status]] chips and [[host-checks]].
 - Refresh button, F5.
 
@@ -33,5 +35,6 @@ them in the launcher's config keyed by alias ([[ssh-config-is-the-one-list]]).
 [[tray-is-the-daily-ui]], [[consistent-ux-across-tabs]]
 
 ## Sources
+- [[commits-007ea0f-to-f1b4eb5]]
 - `8d7d829`, `8d96716`, `1ebde29`, `f812e3b`
 - `docs/superpowers/plans/todo.md` ("Start page")

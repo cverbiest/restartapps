@@ -2,7 +2,7 @@
 type: concept
 title: The todo list
 created: 2026-11-26
-updated: 2026-12-14
+updated: 2026-12-24
 sources: [70c6bb2, docs/superpowers/plans/todo.md, docs/memory/todo-list.md]
 tags: [process]
 ---
@@ -16,10 +16,12 @@ user adds and removes items, so Claude never drops or rewords them.
 For this wiki it is the best source of *how features grew*: sub-bullets show rounds of refinement
 (e.g. [[network-status]] in about six rounds) and record decisions with dates.
 
-Open items as of 2026-12-14:
+Open items as of 2026-12-24:
 - Set up the RDP signing certificate from the app.
-- Choose an RDP size preset by monitor setup (per-monitor `Variants` done, `d28f8dc`; window zoom works, result being refined:
+- Choose an RDP size preset by monitor setup (per-monitor `Variants` done, `d28f8dc`; window zoom works, confirmed 2026-12-24:
   [[zooming-a-session-window-in-place]]).
+- SSH tunnels for the `rdp` command line, the WinForms app and VS Code workspaces ([[ssh-tunnels]]). The
+  rest of the tunnel work is marked done, "to try".
 - Folders as launch items, opened with Obsidian as a vault (e.g. this wiki) (added 2026-12-14,
   `d28f8dc`).
 - Update the [[winforms-app]] to the new configuration.

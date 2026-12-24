@@ -2,7 +2,7 @@
 type: solution
 title: The RDP window was titled with a GUID
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-24
 attempts: 2
 resolved: yes
 sources: [e59e4c8, 556ec72, 0ca8ac5, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
@@ -29,6 +29,8 @@ Both together: the default title is the connection name, and `/title` still over
 - The GUID folder presumably keeps two launches of the same connection from colliding (inferred from
   the design; the commit doesn't say).
 - `docs/development/architecture.md` still describes `%TEMP%\<guid>.rdp` (out of date).
+- This is the window title only. The full-screen bar is separate:
+  [[full-screen-bar-shows-the-address-not-the-title]].
 
 ## Related
 [[rdp-sessions]], [[rdp-launcher]]

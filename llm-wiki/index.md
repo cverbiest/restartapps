@@ -1,9 +1,9 @@
 # Index
 
-A catalog of every wiki page. Claude updates it on every ingest. 90 pages (with the overview), updated 2026-12-17.
+A catalog of every wiki page. Claude updates it on every ingest. 95 pages (with the overview), updated 2026-12-24.
 
 ## Overview
-- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-08
+- [[overview]]: what the project is, where it stands, themes, open questions · updated 2026-12-24
 
 ## Decisions
 - [[activities-are-the-only-group]]: profiles and sessions became activities · permanent · 2026-10-27
@@ -48,7 +48,8 @@ A catalog of every wiki page. Claude updates it on every ingest. 90 pages (with 
 - [[grid-flicker-on-every-save]]: GridRows.Sync in place · 2 attempts
 - [[launched-apps-miss-new-path-entries]]: WM_SETTINGCHANGE refresh, WinUI subclass · 2 attempts
 - [[rdp-window-title-shows-a-guid]]: /title, then file named after the connection · 2 attempts
-- [[zooming-a-session-window-in-place]]: wait until mstsc settles, set place and size, check · 2 attempts · partly resolved (uncommitted)
+- [[full-screen-bar-shows-the-address-not-the-title]]: `<computer>.localhost` through a tunnel; TERMSRV without the port · 2 attempts · partly resolved
+- [[zooming-a-session-window-in-place]]: wait until mstsc settles, set place and size, check · 2 attempts
 - [[mstsc-unknown-connection-warning]]: sign the .rdp files · 1 attempt
 - [[published-winui-app-crashes-at-startup]]: copy the .pri on publish · 1 attempt
 - [[slimming-the-winui-publish]]: no metapackage, fewer languages, single-file · 1 attempt
@@ -65,8 +66,9 @@ A catalog of every wiki page. Claude updates it on every ingest. 90 pages (with 
 - [[network-requirements]]: items need a network; ask before launching without it · done
 - [[network-status]]: chips, Networks tab, details, Connect, connection log · done
 - [[output-capture]]: an app's output in the log or a live window, elevated too · done
-- [[rdp-sessions]]: RDP+ replacement, CLI, connect window; per-monitor size variants, window zoom (being refined) · done
+- [[rdp-sessions]]: RDP+ replacement, CLI, connect window; per-monitor size variants, window zoom · done
 - [[ssh-hosts]]: ~/.ssh/config tab, WezTerm connect, Copy key (ssh-copy-id) · done
+- [[ssh-tunnels]]: RDP sessions, SSH hosts and networks through an SSH host · done
 - [[start-at-logon]]: Run key, tray only by default · done
 - [[start-page-and-favorites]]: pins, tiles, ordering · done
 - [[tab-rail]]: default tab order; move and hide tabs · done
@@ -106,4 +108,5 @@ A catalog of every wiki page. Claude updates it on every ingest. 90 pages (with 
 - [[commits-c0e9ba8-to-025e886]]: user guide and screenshot VM, four fixes they found · ingested 2026-12-03
 - [[commits-c373334-to-4c5fb27]]: copy menus, tab rail, ssh-copy-id; log types, host check methods · ingested 2026-12-08
 - [[commit-9f01db1-and-uncommitted-2026-12-14]]: guide per release; wiki before memory, Publish-App, RDP zoom; all committed since · ingested 2026-12-14
-- [[uncommitted-window-zoom-2026-12-17]]: window zoom waits for mstsc to settle and checks the result (uncommitted) · ingested 2026-12-17
+- [[uncommitted-window-zoom-2026-12-17]]: window zoom waits for mstsc to settle and checks the result (committed since) · ingested 2026-12-17
+- [[commits-007ea0f-to-f1b4eb5]]: SSH tunnels, Duplicate, tile Edit, zoom refinement, credential without the port · ingested 2026-12-24

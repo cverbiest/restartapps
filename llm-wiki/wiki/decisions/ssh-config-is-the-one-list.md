@@ -2,7 +2,7 @@
 type: decision
 title: ~/.ssh/config is the one list of SSH hosts
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-24
 status: permanent
 decided: 2026-10-29
 sources: [f04c088, docs/superpowers/specs/2026-10-29-ssh-hosts-design.md]
@@ -15,8 +15,8 @@ tags: [ssh, configuration]
 The [[ssh-hosts]] tab reads `%USERPROFILE%\.ssh\config` and writes it back. The launcher's own
 configuration does **not** keep a second copy of the hosts. It only stores launcher settings
 (favorite, order) keyed by alias, and only for hosts that have one. Every `Host` entry is listed,
-including git-only aliases, and pinning is the filter. The tab edits only `HostName`, `User` and
-`IdentityFile`.
+including git-only aliases, and pinning is the filter. The tab edits only `HostName`, `User`,
+`IdentityFile` and, since `4d0f8f4`, `ProxyJump` ([[ssh-tunnels]]).
 
 ## Context
 VS Code Remote-SSH, WezTerm and plain ssh already read that file. A second list would drift.
@@ -38,5 +38,6 @@ The write side had to be careful, because losing anything the user wrote by hand
   with a log line.
 
 ## Sources
+- `4d0f8f4`
 - `f04c088`
 - `docs/superpowers/specs/2026-10-29-ssh-hosts-design.md`

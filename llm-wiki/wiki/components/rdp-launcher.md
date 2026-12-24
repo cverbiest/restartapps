@@ -2,7 +2,7 @@
 type: component
 title: RDP launcher engine
 created: 2026-11-26
-updated: 2026-12-17
+updated: 2026-12-24
 sources: [e59e4c8, 556ec72, 95b8b51, 43efc06, ba273da, 0ca8ac5, docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
 tags: [rdp, core]
 ---
@@ -23,15 +23,18 @@ tags: [rdp, core]
    don't clash, then forced `keyboardhook:i:1`. Never a password. `desktopscalefactor` only when
    not zoomed in a window.
 3. **Sign** it with `rdpsign` if `RdpSigningCertificate` is set ([[sign-generated-rdp-files]]).
-4. **Credential**: copy the named generic credential into `TERMSRV/<host>`, for the logon session
+4. **Credential**: copy the named generic credential into `TERMSRV/<host>`, never with the port
+   (`f1b4eb5`, [[full-screen-bar-shows-the-address-not-the-title]]), for the logon session
    only, unless one exists that the launcher didn't write ([[credential-manager-termsrv]]).
-5. **Start** `mstsc.exe "<file>" [/admin]`. Keep `/title` set while it runs.
+5. **Start** `mstsc.exe "<file>" [/admin]`. Keep the window title set while it runs. Through an SSH
+   tunnel, `RdpConnectWindow` opens it first and passes `<computer>.localhost:<port>` as the host
+   ([[ssh-tunnels]]).
 6. **Wait** for Connected, Failed or Exited ([[detecting-a-failed-rdp-connection]]).
    *Window zoom (`d28f8dc`):* with a zoom above 100% in a window, the remote
    desktop was made that much smaller; once the session window shows, `SessionWindow.ZoomAsync`
    picks the `NNN%` item in its system menu's Zoom submenu (by text, up to 5 minutes for logon
    prompts) and moves the window back to its top-left. Not offered → a log line, no zoom.
-   *(uncommitted as of 2026-12-17)* It now waits for the window to settle (same place and size for
+   Since `fc1f64d` it waits for the window to settle (same place and size for
    750 ms, at most 5 s) before and after the zoom, then sets the planned place and size, checks the
    result and tries up to three times ([[zooming-a-session-window-in-place]]).
 7. **Clean up**: delete the file, and remove the `TERMSRV/<host>` credential when that mstsc exits.
@@ -40,6 +43,7 @@ tags: [rdp, core]
 [[rdp-sessions]], [[mstsc]], [[mstsc-state-is-not-trusted]], [[rdp-credentials-by-reference]]
 
 ## Sources
+- [[commits-007ea0f-to-f1b4eb5]]
 - `e59e4c8`, `556ec72`, `95b8b51`, `43efc06`, `ba273da`, `0ca8ac5`
 - `docs/superpowers/specs/2026-10-26-rdp-launcher-first-slice-design.md`
 - `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`, `RdpFile.cs`, `RdpOptions.cs`, `d28f8dc`

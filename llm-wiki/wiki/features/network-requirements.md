@@ -2,7 +2,7 @@
 type: feature
 title: Network requirements (ask before launching without the network)
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-24
 status: done
 sources: [d6fecd6, src/DevWorkspaceLauncher.Core/NetworkRequirements.cs, src/DevWorkspaceLauncher.WinUI/NetworkPromptWindow.cs, docs/superpowers/plans/todo.md]
 tags: [network, rdp, ssh, vscode]
@@ -21,6 +21,8 @@ tags: [network, rdp, ssh, vscode]
   - **continue anyway**;
   - **cancel** (logged).
   Without a connect action it says so; continuing is always possible.
+- What goes through an [[ssh-tunnels|SSH tunnel]] needs the SSH host's network instead of its own; a
+  network in tunnel mode isn't asked for, except by VS Code workspaces (`4d0f8f4`).
 - When the connect action is a script, the launch waits for the script to end too, since the network
   can answer before the script has finished setting up routes.
 
@@ -36,6 +38,7 @@ tags: [network, rdp, ssh, vscode]
 [[network-status]], [[host-checks]], [[actions]] (connect actions)
 
 ## Sources
+- `4d0f8f4`
 - `d6fecd6`
 - `src/DevWorkspaceLauncher.Core/NetworkRequirements.cs`, `src/DevWorkspaceLauncher.WinUI/NetworkPromptWindow.cs`,
   `src/DevWorkspaceLauncher.WinUI/NetworkMenu.cs`

@@ -39,6 +39,8 @@ secrets.json
 *.secrets
 *credential*
 *credentials*
+# ... except wiki pages about credentials (text only, no secrets)
+!llm-wiki/wiki/**/*credential*.md
 *.pfx
 *.p12
 *.pem

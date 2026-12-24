@@ -73,3 +73,12 @@ watermark: e50111f
 - updated: [[rdp-launcher]], [[mstsc]], [[rdp-sessions]], [[todo-list]], index (90 pages)
 - read: `git log d28f8dc..HEAD` (only `e50111f`, the previous ingest itself, skipped); the working-tree diff of `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`; docs, memory, specs, plans and todo unchanged
 - notes: the zoom refinement is uncommitted and not treated as decided; the solution page is `resolved: partly`
+
+## [2026-12-24] ingest | commits 007ea0f..f1b4eb5
+watermark: f1b4eb5
+- created: [[commits-007ea0f-to-f1b4eb5]], [[ssh-tunnels]], [[full-screen-bar-shows-the-address-not-the-title]]
+- updated: [[rdp-sessions]], [[rdp-launcher]], [[mstsc]], [[credential-manager-termsrv]], [[rdp-window-title-shows-a-guid]], [[zooming-a-session-window-in-place]] (committed; resolved, confirmed by the user), [[uncommitted-window-zoom-2026-12-17]], [[ssh-hosts]], [[network-requirements]], [[network-status]], [[start-page-and-favorites]], [[ssh-config-is-the-one-list]], [[todo-list]], [[overview]], index (95 pages)
+- read: the commit messages and stats; the Core diffs, SshTunnelDialog, AppState, LaunchItem, the todo diff; docs/memory unchanged
+- skipped: `b4ecdf4` (the previous ingest itself)
+- notes: page count corrected to the files on disk (it said 90; there were 92)
+- notes: [[full-screen-bar-shows-the-address-not-the-title]] draws on the Claude Code session of 2026-12-24 (summarized)

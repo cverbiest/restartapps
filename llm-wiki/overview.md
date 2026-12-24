@@ -2,7 +2,7 @@
 type: overview
 title: Developer Workspace Launcher, overview
 created: 2026-11-26
-updated: 2026-12-14
+updated: 2026-12-24
 sources: [9f01db1, 4c5fb27, c373334, 025e886, c0e9ba8, 61e4e91, cd0a0e7, docs/superpowers/plans/todo.md]
 tags: [overview]
 ---
@@ -14,7 +14,7 @@ A personal Windows launcher for a developer's working day. It started in January
 (apps, scripts, built-ins), **VS Code workspaces**, **RDP sessions** and **SSH hosts**, mostly from a
 **tray menu** and a **start page** of favorites. See [[launch-item]].
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-24)
 - **Daily app:** the [[winui-app]], living in the [[tray]] ([[tray-is-the-daily-ui]]). The
   [[winforms-app]] is behind, and the [[two-front-ends-trial]] hasn't formally ended.
 - **Architecture:** all behaviour in [[core-library]], tested with xUnit
@@ -23,15 +23,18 @@ A personal Windows launcher for a developer's working day. It started in January
 - **Grouping:** [[activities]] are the only group ([[activities-are-the-only-group]]).
 - **RDP:** replaces [[remote-desktop-plus]] through [[mstsc]] with explicit, signed `.rdp` files and
   credentials by reference ([[rdp-sessions]]).
+- **SSH tunnels:** RDP sessions, SSH hosts and whole networks can go through an SSH host
+  ([[ssh-tunnels]]).
 - **Networks:** a Networks tab, [[host-checks]], items that need a network and ask before launching
   without it ([[network-requirements]]), and connection changes in the activity log
   ([[network-status]]).
 - **Docs:** a [[user-guide]] in `docs/user` with fictional Contoso demo data and screenshots made by a
   script in a Hyper-V screenshot VM ([[screenshot-tooling]], [[taking-screenshots-in-a-clean-windows]]),
-  kept current with each change ([[user-guide-kept-with-the-code]]); an uncommitted change moves that
-  to once per release. The README is now an overview,
+  updated once per release ([[user-guide-updated-per-release]]). The README is now an overview,
   and `docs/development` matches the code again.
-- **Latest (2026-12-08):** the [[activity-log]] got types, a type filter, Problems, Clear and Export;
+- **Latest (2026-12-24):** SSH tunnels, Duplicate on the RDP and SSH tabs, Edit on start page tiles
+  ([[commits-007ea0f-to-f1b4eb5]]).
+- **Before that (2026-12-08):** the [[activity-log]] got types, a type filter, Problems, Clear and Export;
   [[host-checks]] can check by ping, TCP port or HTTP(S) URL, after ping failed on a routed network
   that SSH reached ([[ping-blocked-but-the-host-is-reachable]]) (`4c5fb27`). Before that (`c373334`):
   Copy on every grid, icon-only CRUD buttons, select on tab, Copy key (ssh-copy-id) on
@@ -74,4 +77,4 @@ A personal Windows launcher for a developer's working day. It started in January
 - [[git-history-16b301f-to-cd0a0e7]], [[specs-and-plans]], [[project-memory-and-dev-docs]],
   [[uncommitted-work-2026-11-26]], [[commit-c237dae-fictional-names]], [[commits-d6fecd6-to-61e4e91]],
   [[commits-c0e9ba8-to-025e886]], [[commits-c373334-to-4c5fb27]],
-  [[commit-9f01db1-and-uncommitted-2026-12-14]]
+  [[commit-9f01db1-and-uncommitted-2026-12-14]], [[commits-007ea0f-to-f1b4eb5]]

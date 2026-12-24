@@ -2,12 +2,14 @@
 type: source
 title: The uncommitted work of 2026-12-17 (window zoom)
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
 sources: [e50111f, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
 tags: [rdp]
 ---
 
 # The uncommitted work of 2026-12-17
+
+> Committed since as `fc1f64d` ([[commits-007ea0f-to-f1b4eb5]]).
 
 No new commits after the watermark `d28f8dc`: the only one, `e50111f`, is the previous wiki ingest
 itself. The working tree has one change, in `src/DevWorkspaceLauncher.Core/RdpLauncher.cs` (last

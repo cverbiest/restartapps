@@ -2,9 +2,9 @@
 type: solution
 title: Zooming a session window and keeping it in place
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
 attempts: 2
-resolved: partly
+resolved: yes
 sources: [d28f8dc, src/DevWorkspaceLauncher.Core/RdpLauncher.cs]
 tags: [rdp, mstsc, window-zoom]
 ---
@@ -24,8 +24,7 @@ the zoom works, but the result is not yet fully what they intend
 1. **Fixed delay, move only** (`d28f8dc`, 2026-12-14): post the Zoom command, wait 500 ms, then
    `SetWindowPos` with `SWP_NOSIZE`. Only the top-left goes back; the size stays whatever the zoom
    made it.
-2. **Wait until the window settles, then place and check** (uncommitted as of 2026-12-17;
-   `src/DevWorkspaceLauncher.Core/RdpLauncher.cs` last changed 2026-12-14):
+2. **Wait until the window settles, then place and check** (`fc1f64d`):
    - before the zoom and after it, wait until the session window keeps the same place and size for
      750 ms (at most 5 s), instead of a fixed delay: mstsc may still be laying out the window when it
      first shows;
@@ -37,10 +36,9 @@ the zoom works, but the result is not yet fully what they intend
      the zoom.
 
 ## What worked
-Not settled yet. Attempt 2 is work in progress, and the sources don't yet say whether it gives the
-intended result. Why attempt 1 fell short is not recorded either: the user only said the result was
-not fully as intended. The code comments of attempt 2 point at two causes: timing (mstsc still moving
-the window after the fixed 500 ms) and the size being left to mstsc.
+Attempt 2 (`fc1f64d`); the user confirmed on 2026-12-24 that the zoom works. Why attempt 1 fell short was
+never recorded. The code comments point at two causes: timing (mstsc still moving the window after the
+fixed 500 ms) and the size being left to mstsc.
 
 ## Gotchas
 - Don't rely on a fixed delay after sending mstsc a window command: poll the window rectangle until
@@ -55,5 +53,5 @@ the window after the fixed 500 ms) and the size being left to mstsc.
 ## Sources
 - `d28f8dc`
 - `src/DevWorkspaceLauncher.Core/RdpLauncher.cs`: `SessionWindow.ZoomAsync`, `SettleAsync`, `Matches`
-  (uncommitted as of 2026-12-17)
+  (`fc1f64d`)
 - [[uncommitted-window-zoom-2026-12-17]]

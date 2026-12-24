@@ -2,7 +2,7 @@
 type: feature
 title: Network status chips
 created: 2026-11-26
-updated: 2026-12-08
+updated: 2026-12-24
 status: done
 sources: [1ebde29, f812e3b, d6fecd6, 6948ed5, 4c5fb27, docs/superpowers/plans/todo.md]
 tags: [network, start-page]
@@ -32,6 +32,8 @@ tags: [network, start-page]
   Before, a host check that was already reachable at start-up never showed in the log
   ([[ping-blocked-but-the-host-is-reachable]]). These entries have the Network type in the
   [[activity-log]].
+- A network can be in **SSH tunnel mode** (Networks tab, Mode column): what needs it goes through an SSH
+  host ([[ssh-tunnels]], `4d0f8f4`).
 - Items can need a network; launching one without it asks first ([[network-requirements]]).
 
 ## How it works
@@ -55,6 +57,7 @@ network requirements came in `d6fecd6` (2026-11-29), connection logging in `6948
 [[host-checks]], [[network-requirements]], [[start-page-and-favorites]], [[grid-search-and-filters]], [[activity-log]]
 
 ## Sources
+- `4d0f8f4`
 - `1ebde29`, `f812e3b`, `d6fecd6`, `6948ed5`, `4c5fb27`
 - `src/DevWorkspaceLauncher.Core/NetworkChanges.cs`, `src/DevWorkspaceLauncher.WinUI/NetworkLogger.cs`
 - `docs/superpowers/plans/todo.md` ("Start page")
