@@ -10,7 +10,7 @@ public class SshTunnelTests
         var arguments = SshTunnel.Arguments("jump01", 50123, "rds01.contoso.local", 3389);
 
         Assert.Equal(
-            ["-N", "-L", "127.0.0.1:50123:rds01.contoso.local:3389",
+            ["-N", "-L", "localhost:50123:rds01.contoso.local:3389",
              "-o", "ExitOnForwardFailure=yes", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "jump01"],
             arguments);
     }
@@ -18,7 +18,25 @@ public class SshTunnelTests
     [Fact]
     public void Puts_an_ipv6_target_in_brackets()
     {
-        Assert.Contains("127.0.0.1:50123:[fd00::10]:3390", SshTunnel.Arguments("jump01", 50123, "fd00::10", 3390));
+        Assert.Contains("localhost:50123:[fd00::10]:3390", SshTunnel.Arguments("jump01", 50123, "fd00::10", 3390));
+    }
+
+    [Theory]
+    [InlineData("rds01", "rds01.localhost")]
+    [InlineData("rds01.contoso.local", "rds01.contoso.local.localhost")]
+    [InlineData("10.0.0.5", "10.0.0.5.localhost")]
+    public async Task The_local_address_carries_the_computers_name_where_windows_resolves_it(string target, string expected)
+    {
+        // Older Windows versions do not resolve names under .localhost; those keep the plain address.
+        Assert.Contains(await SshTunnel.LocalHostForAsync(target), new[] { expected, "127.0.0.1" });
+    }
+
+    [Theory]
+    [InlineData("fd00::10")]
+    [InlineData("not a host")]
+    public async Task A_host_that_does_not_fit_in_a_name_keeps_the_plain_loopback_address(string target)
+    {
+        Assert.Equal("127.0.0.1", await SshTunnel.LocalHostForAsync(target));
     }
 
     [Fact]

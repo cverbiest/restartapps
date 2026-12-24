@@ -411,6 +411,15 @@ public class RdpPlusImportTests
     }
 
     [Theory]
+    [InlineData("rds01", "TERMSRV/rds01")]
+    [InlineData("rds01:3390", "TERMSRV/rds01")]
+    [InlineData("rds01.localhost:50123", "TERMSRV/rds01.localhost")]
+    public void The_credential_is_saved_under_the_computer_without_the_port(string address, string expected)
+    {
+        Assert.Equal(expected, RdpLauncher.CredentialTarget(address));
+    }
+
+    [Theory]
     [InlineData(null, "rds01:3389", null, null)]
     [InlineData(null, "127.0.0.1:50123", "SSH tunnel via jump01", "rds01 - rds01:3389 (SSH tunnel via jump01) - Remote Desktop Connection")]
     [InlineData(null, "rds01:3389", "via contoso-vpn", "rds01 - rds01:3389 (via contoso-vpn) - Remote Desktop Connection")]

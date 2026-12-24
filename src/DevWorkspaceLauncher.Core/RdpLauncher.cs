@@ -199,8 +199,7 @@ public static class RdpLauncher
                 : throw new RdpLaunchException(RdpExitCode.ConnectionFileNotFound, $"Connection file not found: {path}");
         }
 
-        var (host, port) = RdpResolver.SplitHost(settings.Host!);
-        var termsrv = port == 3389 ? $"TERMSRV/{host}" : $"TERMSRV/{host}:{port}";
+        var termsrv = CredentialTarget(settings.Host!);
         StoredCredential? credential = null;
         if (settings.Credential is { } target)
         {
@@ -277,6 +276,12 @@ public static class RdpLauncher
 
         return (mstsc, cleanup);
     }
+
+    /// <summary>
+    /// The credential mstsc looks for when it connects to <paramref name="address"/>: by the computer
+    /// only, never the port. One saved with the port is ignored and mstsc asks for the password.
+    /// </summary>
+    public static string CredentialTarget(string address) => $"TERMSRV/{RdpResolver.SplitHost(address).Host}";
 
     /// <summary>
     /// Waits until the session is connected - mstsc keeps its session window hidden until then, showing

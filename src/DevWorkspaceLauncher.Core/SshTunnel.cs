@@ -7,7 +7,7 @@ namespace DevWorkspaceLauncher;
 
 /// <summary>
 /// A local port forwarded through an SSH host (<c>ssh -N -L</c>), so a computer that only that host
-/// can reach - typically a Remote Desktop server behind it - is reachable on <c>127.0.0.1</c>.
+/// can reach - typically a Remote Desktop server behind it - is reachable on this one's loopback address.
 /// ssh runs without a window and with <c>BatchMode</c>: it logs in with a key (Copy key on the SSH
 /// hosts tab), never by asking for a password. Disposing it ends ssh.
 /// </summary>
@@ -18,31 +18,62 @@ public sealed class SshTunnel : IDisposable
 
     private readonly Process _ssh;
 
-    private SshTunnel(Process ssh, string alias, int localPort)
+    private SshTunnel(Process ssh, string alias, string localHost, int localPort)
     {
         _ssh = ssh;
         Alias = alias;
+        LocalHost = localHost;
         LocalPort = localPort;
     }
 
     /// <summary>The SSH host the tunnel goes through.</summary>
     public string Alias { get; }
 
+    /// <summary>A name for the loopback address that says which computer is behind the tunnel.</summary>
+    public string LocalHost { get; }
+
     public int LocalPort { get; }
 
-    /// <summary>Where to connect instead of the target: <c>127.0.0.1:port</c>.</summary>
-    public string LocalAddress => $"127.0.0.1:{LocalPort}";
+    /// <summary>Where to connect instead of the target: <c>rds01.localhost:port</c>.</summary>
+    public string LocalAddress => $"{LocalHost}:{LocalPort}";
 
     public bool IsOpen => !_ssh.HasExited;
 
     /// <summary>
-    /// The ssh arguments that forward <paramref name="localPort"/> on the loopback address to
+    /// <c>rds01.localhost</c> for <c>rds01</c>: mstsc's full-screen connection bar shows the address it
+    /// connects to and cannot be given another text, so the address carries the computer's name. Windows
+    /// resolves names under <c>.localhost</c> to the loopback address by itself; where it does not, or for
+    /// a host that does not fit in a name (IPv6), it is <c>127.0.0.1</c>.
+    /// </summary>
+    public static async Task<string> LocalHostForAsync(string targetHost, CancellationToken cancellation = default)
+    {
+        const string loopback = "127.0.0.1";
+        var name = $"{targetHost.TrimEnd('.')}.localhost";
+        if (Uri.CheckHostName(name) != UriHostNameType.Dns)
+        {
+            return loopback;
+        }
+
+        try
+        {
+            var addresses = await Dns.GetHostAddressesAsync(name, cancellation);
+            return addresses.Length > 0 && addresses.All(IPAddress.IsLoopback) ? name : loopback;
+        }
+        catch (Exception ex) when (ex is SocketException or ArgumentException)
+        {
+            return loopback;
+        }
+    }
+
+    /// <summary>
+    /// The ssh arguments that forward <paramref name="localPort"/> on the loopback addresses (IPv4 and
+    /// IPv6, as a <c>.localhost</c> name resolves to both) to
     /// <paramref name="targetHost"/>:<paramref name="targetPort"/> as the SSH host sees it.
     /// </summary>
     public static IReadOnlyList<string> Arguments(string alias, int localPort, string targetHost, int targetPort) =>
     [
         "-N",
-        "-L", $"127.0.0.1:{localPort}:{ForwardHost(targetHost)}:{targetPort}",
+        "-L", $"localhost:{localPort}:{ForwardHost(targetHost)}:{targetPort}",
         "-o", "ExitOnForwardFailure=yes",
         "-o", "BatchMode=yes",
         "-o", "ServerAliveInterval=30",
@@ -64,6 +95,7 @@ public sealed class SshTunnel : IDisposable
             throw new SshTunnelException($"'{alias}' is not an SSH host alias.");
         }
 
+        var localHost = await LocalHostForAsync(targetHost, cancellation);
         var localPort = FreePort();
         var start = new ProcessStartInfo("ssh.exe")
         {
@@ -103,7 +135,7 @@ public sealed class SshTunnel : IDisposable
         ssh.BeginErrorReadLine();
         ssh.BeginOutputReadLine();
 
-        var tunnel = new SshTunnel(ssh, alias, localPort);
+        var tunnel = new SshTunnel(ssh, alias, localHost, localPort);
         try
         {
             var deadline = DateTime.UtcNow + OpenTimeout;
