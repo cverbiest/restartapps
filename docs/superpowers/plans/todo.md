@@ -260,3 +260,6 @@ start with what's feasible
     **done** (to try). Not yet: VS Code workspaces on such a network still ask for it
   * RDP window title shows the computer instead of 127.0.0.1 through a tunnel, and how it is reached
     (`(SSH tunnel via jump01)`, `(via <network>)`) **done** (to try)
+  * Computer that cannot be reached through the tunnel: the connect window says so with ssh's reason,
+    instead of mstsc's 0x904; a name the SSH host does not know is tried by the address this computer
+    has for it **done** (to try)

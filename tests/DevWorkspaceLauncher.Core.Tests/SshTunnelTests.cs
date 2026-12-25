@@ -47,6 +47,26 @@ public class SshTunnelTests
         Assert.Equal("ssh to jump01 failed: Connection timed out", SshTunnel.Explain("jump01", "Connection timed out"));
     }
 
+    [Theory]
+    [InlineData("channel 2: open failed: connect failed: No route to host", "No route to host")]
+    [InlineData("channel 3: open failed: administratively prohibited: open failed", "administratively prohibited: open failed")]
+    [InlineData("Warning: Permanently added 'jump01' to the list of known hosts.", null)]
+    public void Finds_why_a_connection_was_not_forwarded(string message, string? expected)
+    {
+        Assert.Equal(expected, SshTunnel.ForwardFailure(["Welcome to jump01", message]));
+    }
+
+    [Theory]
+    [InlineData("Name or service not known", true)]
+    [InlineData("Temporary failure in name resolution", true)]
+    [InlineData("No such host is known. ", true)]
+    [InlineData("No route to host", false)]
+    [InlineData("Connection refused", false)]
+    public void Tells_an_unknown_name_from_a_computer_that_does_not_answer(string reason, bool expected)
+    {
+        Assert.Equal(expected, SshTunnel.IsUnknownName(reason));
+    }
+
     [Fact]
     public async Task Refuses_something_that_is_not_an_alias()
     {

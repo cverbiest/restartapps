@@ -111,7 +111,7 @@ public sealed class RdpConnection(Func<ConfigurationFile> config, RdpSession ses
             {
                 progress?.Invoke($"Opening an SSH tunnel through {tunnelHost}...");
                 var (host, port) = RdpResolver.SplitHost(settings.Host ?? string.Empty);
-                _pendingTunnel = await SshTunnel.OpenAsync(tunnelHost, host, port, cancellation);
+                _pendingTunnel = await SshTunnel.OpenToRdpAsync(tunnelHost, host, port, log, cancellation);
                 cancellation.ThrowIfCancellationRequested();
                 log($"SSH tunnel to {current.Name} through {tunnelHost} on {_pendingTunnel.LocalAddress}.");
                 settings.Host = _pendingTunnel.LocalAddress;

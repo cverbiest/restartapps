@@ -30,6 +30,7 @@ through the same Core code, so both apps behave alike on the same configuration 
 | `RdpLayout`, `RdpFileWriter`, `Displays` | Window size and position on a monitor; the generated `.rdp` text; the real monitors. |
 | `RdpLauncher`, `CredentialStore`, `RdpCommand` | Starting mstsc with a temporary `TERMSRV/` credential; signing the file; the headless `rdp` command line. |
 | `RdpConnection` | One saved session being connected: picks and opens its SSH tunnel, starts mstsc, waits for the session; retry, also through another SSH host or directly. |
+| `SshTunnel`, `RdpProbe` | The `ssh -L` process behind a session; checks that Remote Desktop answers behind it before mstsc starts, and retries by address when the SSH host does not know the name. |
 | `RdpPlusImport` | Importing Remote Desktop Plus favorites from a listing. |
 | `SshConfigDocument`, `SshConfigStore`, `SshHost`, `SshLauncher` | `~/.ssh/config` read and edited line by line; connecting in WezTerm or Windows Terminal. |
 | `NetworkInterfaces`, `NetworkClassifier`, `NetworkChanges` | Reading the network interfaces and Windows VPN connections; describing what changed between two readings. |
