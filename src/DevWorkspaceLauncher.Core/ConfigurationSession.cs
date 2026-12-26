@@ -31,6 +31,9 @@ public sealed class ConfigurationSession : IDisposable
 
     public string FilePath => _location.Path;
 
+    /// <summary>Whether <see cref="Config"/> came from the file, rather than being an empty stand-in.</summary>
+    public bool IsLoaded => _loaded;
+
     /// <summary>Raised after the configuration was reloaded from disk or saved from here.</summary>
     public event EventHandler? Changed;
 

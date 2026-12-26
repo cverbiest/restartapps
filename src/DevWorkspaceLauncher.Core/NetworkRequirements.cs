@@ -57,17 +57,30 @@ public static class NetworkRequirements
     public static string? ForSshHost(ConfigurationFile config, string alias) =>
         config.SshHosts.FirstOrDefault(settings => string.Equals(settings.Alias, alias, StringComparison.OrdinalIgnoreCase))?.Network;
 
-    /// <summary>The workspace's own network, else that of the SSH host it is on.</summary>
-    public static string? ForWorkspace(ConfigurationFile config, string uri) =>
+    /// <summary>The network set for the workspace, else that of the SSH host it is on; for showing it.</summary>
+    public static string? OfWorkspace(ConfigurationFile config, string uri) =>
         OwnForWorkspace(config, uri) ?? (SshAlias(uri) is { } alias ? ForSshHost(config, alias) : null);
+
+    /// <summary>
+    /// What opening the workspace needs: its network, or, when it is on an SSH host that is reached through
+    /// another one because that network is in SSH tunnel mode (<see cref="SshTunnelConfig"/>), what that one needs.
+    /// </summary>
+    /// <param name="proxyJumpOf">An SSH host's own ProxyJump in ~/.ssh/config, which wins over its network's SSH tunnel mode.</param>
+    public static string? ForWorkspace(ConfigurationFile config, string uri, Func<string, string?>? proxyJumpOf = null)
+    {
+        var network = OfWorkspace(config, uri);
+        return SshAlias(uri) is { } alias && IsId(ForSshHost(config, alias), network ?? string.Empty)
+            ? ForSshConnection(config, alias, proxyJumpOf?.Invoke(alias))
+            : network;
+    }
 
     public static string? OwnForWorkspace(ConfigurationFile config, string uri) =>
         config.Workspaces.FirstOrDefault(favorite => string.Equals(favorite.Uri, uri, StringComparison.OrdinalIgnoreCase))?.Network;
 
     /// <summary>What opening the workspaces needs. Leave out open ones: focusing a window needs no network.</summary>
-    public static IReadOnlyList<NetworkNeed> ForWorkspaces(ConfigurationFile config, IEnumerable<(string Uri, string Name)> workspaces) =>
+    public static IReadOnlyList<NetworkNeed> ForWorkspaces(ConfigurationFile config, IEnumerable<(string Uri, string Name)> workspaces, Func<string, string?>? proxyJumpOf = null) =>
         workspaces
-            .Select(workspace => (workspace.Name, Network: ForWorkspace(config, workspace.Uri)))
+            .Select(workspace => (workspace.Name, Network: ForWorkspace(config, workspace.Uri, proxyJumpOf)))
             .Where(need => need.Network is not null)
             .Select(need => new NetworkNeed(need.Name, need.Network!))
             .ToList();
@@ -79,7 +92,7 @@ public static class NetworkRequirements
         var needs = new List<NetworkNeed>();
         foreach (var item in activity.Workspaces.Where(item => item.Action == WorkspaceAction.Open))
         {
-            if (ForWorkspace(config, item.Uri) is { } network)
+            if (ForWorkspace(config, item.Uri, proxyJumpOf) is { } network)
             {
                 var name = config.Workspaces.FirstOrDefault(favorite => string.Equals(favorite.Uri, item.Uri, StringComparison.OrdinalIgnoreCase))?.Name
                     ?? VsCodeUri.Describe(item.Uri).DisplayName;
@@ -185,19 +198,26 @@ public static class NetworkRequirements
 
     /// <summary>
     /// The SSH host of a <c>vscode-remote://ssh-remote+…</c> URI, null for any other. VS Code writes the
-    /// host plainly, or as hex-encoded JSON with a <c>hostName</c>.
+    /// host plainly, or as hex-encoded JSON with a <c>hostName</c>, and usually the plus as <c>%2B</c>.
     /// </summary>
     public static string? SshAlias(string uri)
     {
-        const string Prefix = "vscode-remote://ssh-remote+";
-        if (!uri.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
+        const string Scheme = "vscode-remote://";
+        const string Remote = "ssh-remote+";
+        if (!uri.StartsWith(Scheme, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        var authority = uri[Prefix.Length..];
+        var authority = uri[Scheme.Length..];
         var end = authority.IndexOf('/');
         authority = Uri.UnescapeDataString(end < 0 ? authority : authority[..end]);
+        if (!authority.StartsWith(Remote, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        authority = authority[Remote.Length..];
         if (authority.Length > 2 && authority.Length % 2 == 0 && authority.StartsWith("7b", StringComparison.OrdinalIgnoreCase)
             && authority.All(Uri.IsHexDigit))
         {

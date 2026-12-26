@@ -8,7 +8,7 @@ public class NetworkRequirementsTests
 
     [Theory]
     [InlineData("vscode-remote://ssh-remote+dev-host-01/home/alex/develop", "dev-host-01")]
-    [InlineData("vscode-remote://ssh-remote%2Bdev-host-01/home/alex", null)]
+    [InlineData("vscode-remote://ssh-remote%2Bdev-host-01/home/alex", "dev-host-01")]
     [InlineData("vscode-remote://wsl+Ubuntu/home/alex", null)]
     [InlineData("file:///c%3A/development/restartapps", null)]
     public void Finds_the_ssh_host_of_a_workspace(string uri, string? alias)
@@ -125,6 +125,15 @@ public class NetworkRequirementsTests
         Assert.Equal(Vpn, NetworkRequirements.ForRdpConnection(config, session));
         Assert.Equal("jump01", NetworkRequirements.SshJumpFor(config, "dev-host-01", ownProxyJump: null));
         Assert.Equal(Vpn, NetworkRequirements.ForSshConnection(config, "dev-host-01", ownProxyJump: null));
+
+        // A workspace on the host follows it; one whose own network is another does not, nor does a local one.
+        const string Remote = "vscode-remote://ssh-remote%2Bdev-host-01/home/alex/develop";
+        Assert.Equal(Vpn, NetworkRequirements.ForWorkspace(config, Remote));
+        Assert.Equal(Office, NetworkRequirements.OfWorkspace(config, Remote));
+        config.Workspaces.Add(new WorkspaceFavorite { Name = "develop", Uri = Remote, Network = "host:lab" });
+        config.Workspaces.Add(new WorkspaceFavorite { Name = "alpha", Uri = "file:///c%3A/code/alpha", Network = Office });
+        Assert.Equal("host:lab", NetworkRequirements.ForWorkspace(config, Remote));
+        Assert.Equal(Office, NetworkRequirements.ForWorkspace(config, "file:///c%3A/code/alpha"));
 
         // The host's own ProxyJump wins; the jump host itself connects directly.
         Assert.Null(NetworkRequirements.SshJumpFor(config, "dev-host-01", ownProxyJump: "other"));

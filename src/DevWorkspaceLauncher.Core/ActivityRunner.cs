@@ -9,8 +9,15 @@ public static class ActivityRunner
     /// </summary>
     public static Task<bool> CheckNetworksAsync(Activity activity, ConfigurationFile config, AskAboutNetwork ask, Action<string> log)
     {
-        var sshHosts = activity.SshHosts.Count > 0 ? SshHostEntries(log) : [];
+        var sshHosts = activity.SshHosts.Count > 0 || activity.Workspaces.Count > 0 ? SshHostEntries(log) : [];
         return NetworkGate.CheckAsync(config, NetworkRequirements.ForActivity(config, activity, alias => ProxyJumpOf(sshHosts, alias)), ask, log);
+    }
+
+    /// <summary>Checks the networks that opening the workspaces needs, as <see cref="CheckNetworksAsync(Activity, ConfigurationFile, AskAboutNetwork, Action{string})"/> does for an activity.</summary>
+    public static Task<bool> CheckNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces, ConfigurationFile config, AskAboutNetwork ask, Action<string> log)
+    {
+        var sshHosts = SshHostEntries(log);
+        return NetworkGate.CheckAsync(config, NetworkRequirements.ForWorkspaces(config, workspaces, alias => ProxyJumpOf(sshHosts, alias)), ask, log);
     }
 
     /// <param name="connectRdp">

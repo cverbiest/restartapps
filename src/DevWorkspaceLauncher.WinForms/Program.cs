@@ -494,6 +494,11 @@ internal sealed class MainForm : KryptonForm
     /// <summary>Rebinds everything that comes from the configuration file.</summary>
     private void ApplyConfiguration()
     {
+        if (_configuration.IsLoaded)
+        {
+            SshTunnelConfig.Update(Config, LogMessage);
+        }
+
         _visible.RaiseListChangedEvents = false;
         _visible.Clear();
         foreach (var app in Config.Applications.Where(app => !app.Disabled))
@@ -820,7 +825,7 @@ internal sealed class MainForm : KryptonForm
     // -------------------------------------------------------------- networks
 
     private Task<bool> CheckNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces) =>
-        NetworkGate.CheckAsync(Config, NetworkRequirements.ForWorkspaces(Config, workspaces), AskAboutNetworkAsync, LogMessage);
+        ActivityRunner.CheckNetworksAsync(workspaces, Config, AskAboutNetworkAsync, LogMessage);
 
     private Task<bool> AskAboutNetworkAsync(string networkId, IReadOnlyList<string> items)
     {

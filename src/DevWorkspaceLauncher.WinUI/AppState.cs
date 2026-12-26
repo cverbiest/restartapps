@@ -14,7 +14,11 @@ public sealed class AppState
     public AppState()
     {
         _configuration = new ConfigurationSession(Logger(LogCategory.Configuration));
-        _configuration.Changed += (_, _) => ConfigurationChanged?.Invoke(this, EventArgs.Empty);
+        _configuration.Changed += (_, _) =>
+        {
+            UpdateSshTunnels();
+            ConfigurationChanged?.Invoke(this, EventArgs.Empty);
+        };
     }
 
     public ConfigurationFile Config => _configuration.Config;
@@ -54,6 +58,7 @@ public sealed class AppState
 
         // ~/.ssh/config is read again whenever the window comes to the front, so edits made elsewhere show.
         ReloadSshHosts();
+        UpdateSshTunnels();
         WindowActivated += (_, _) => ReloadSshHosts();
     }
 
@@ -206,7 +211,7 @@ public sealed class AppState
     /// left out: focusing a window needs no network.
     /// </summary>
     public Task<bool> CheckWorkspaceNetworksAsync(IEnumerable<(string Uri, string Name)> workspaces) =>
-        CheckNetworksAsync(NetworkRequirements.ForWorkspaces(Config, workspaces));
+        ActivityRunner.CheckNetworksAsync(workspaces, Config, AskAboutNetworkAsync, Logger(LogCategory.Network));
 
     private Task<bool> CheckNetworksAsync(IReadOnlyList<NetworkNeed> needs) =>
         NetworkGate.CheckAsync(Config, needs, AskAboutNetworkAsync, Logger(LogCategory.Network));
@@ -268,6 +273,16 @@ public sealed class AppState
     /// <summary>The connectable hosts in ~/.ssh/config, with their pins from the configuration.</summary>
     public IReadOnlyList<SshHost> SshHosts => _ssh.Document.Hosts.Select(entry => new SshHost(entry, Config)).ToList();
 
+    /// <summary>Passes the networks' SSH tunnel modes on to ssh itself, for VS Code; see <see cref="SshTunnelConfig"/>.</summary>
+    private void UpdateSshTunnels()
+    {
+        // Our own Include line is no outside change: take it in, or the next edit of a host is refused.
+        if (_configuration.IsLoaded && SshTunnelConfig.Update(Config, Logger(LogCategory.Ssh)))
+        {
+            _ssh = SshConfigStore.Load();
+        }
+    }
+
     /// <summary>Reads ~/.ssh/config again; the pages refresh when it changed.</summary>
     public void ReloadSshHosts()
     {
@@ -277,6 +292,7 @@ public sealed class AppState
             if (snapshot.Text != _ssh.Text)
             {
                 _ssh = snapshot;
+                UpdateSshTunnels();
                 ConfigurationChanged?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -312,6 +328,7 @@ public sealed class AppState
             SshConfigStore.Save(SshConfigPath, current.Text, text);
             _ssh = new SshConfigSnapshot(SshConfigDocument.Parse(text), text);
             LogMessage(LogCategory.Ssh, $"Saved {SshConfigPath}.");
+            UpdateSshTunnels();
             ConfigurationChanged?.Invoke(this, EventArgs.Empty);
             return true;
         }

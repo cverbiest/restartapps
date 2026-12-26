@@ -30,7 +30,7 @@ public sealed class WorkspaceItem(WorkspaceRow row) : GridRow<WorkspaceItem>
             return NetworkMenu.Text(own);
         }
 
-        return NetworkRequirements.ForWorkspace(config, row.Uri) is { } inherited
+        return NetworkRequirements.OfWorkspace(config, row.Uri) is { } inherited
             ? $"{NetworkMenu.Text(inherited)} (SSH host)"
             : string.Empty;
     }
