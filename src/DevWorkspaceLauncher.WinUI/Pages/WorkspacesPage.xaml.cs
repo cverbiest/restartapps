@@ -8,8 +8,8 @@ using Microsoft.UI.Xaml.Navigation;
 namespace DevWorkspaceLauncher.WinUI.Pages;
 
 /// <summary>
-/// The VS Code workspaces: which are open and when each was last used; open, close, remove or add the
-/// selected ones to an activity; sort by a column.
+/// The VS Code workspaces: which are open and when each was last used; open, close, define, edit, remove
+/// or add the selected ones to an activity; sort by a column.
 /// </summary>
 public sealed partial class WorkspacesPage : Page
 {
@@ -154,10 +154,57 @@ public sealed partial class WorkspacesPage : Page
         {
             foreach (var item in selected)
             {
-                await WorkspaceController.CloseAsync(item.Name, item.Row.WindowTitle, State.Logger(LogCategory.Workspaces));
+                await WorkspaceController.CloseAsync(item.Name, item.Uri, item.Row.WindowTitle, State.Logger(LogCategory.Workspaces));
             }
         });
         Refresh();
+    }
+
+    /// <summary>Defines a workspace VS Code may never have opened; it goes on the preferred list.</summary>
+    private async void Add_Click(object sender, RoutedEventArgs e) =>
+        await AddAsync("New VS Code workspace", null, null);
+
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Single("edit") is { } item)
+        {
+            await ItemActions.EditAsync(XamlRoot, item.Row);
+        }
+    }
+
+    /// <summary>Opens the editor on the selected workspace's address, to change its place or path; OK adds that.</summary>
+    private async void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        if (Single("duplicate") is { } item)
+        {
+            await AddAsync("Duplicate VS Code workspace", item.Uri, NetworkRequirements.OwnForWorkspace(State.Config, item.Uri));
+        }
+    }
+
+    private WorkspaceItem? Single(string verb)
+    {
+        var selected = Selected();
+        if (selected.Count == 1)
+        {
+            return selected[0];
+        }
+
+        State.LogMessage(LogCategory.Workspaces, $"Select one workspace to {verb}.");
+        return null;
+    }
+
+    private async Task AddAsync(string title, string? uri, string? network)
+    {
+        // The name stays empty, so it follows the folder; the host after it tells copies apart.
+        if (await WorkspaceEditor.EditAsync(XamlRoot, title, string.Empty, uri, network, null) is not { } fields)
+        {
+            return;
+        }
+
+        var added = WorkspaceOperations.Add(State.Config, fields);
+        NetworkRequirements.Tidy(State.Config);
+        State.Save();
+        State.LogMessage(LogCategory.Workspaces, $"Added workspace '{VsCodeUri.Title(added.Name, added.Uri)}' to the preferred list.");
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e) =>

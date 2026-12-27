@@ -717,7 +717,7 @@ internal sealed class MainForm : KryptonForm
         RefreshWorkspaces();
     }
 
-    private Task CloseWorkspaceAsync(WorkspaceRow row) => WorkspaceController.CloseAsync(row.Name, row.WindowTitle, LogMessage);
+    private Task CloseWorkspaceAsync(WorkspaceRow row) => WorkspaceController.CloseAsync(row.Name, row.Uri, row.WindowTitle, LogMessage);
 
     // ------------------------------------------------------------ activities
 

@@ -45,7 +45,7 @@ public static class ActivityRunner
                         break;
 
                     case ActivityStepKind.CloseWorkspace:
-                        await WorkspaceController.CloseAsync(step.Name, step.WindowTitle, log);
+                        await WorkspaceController.CloseAsync(step.Name, step.Uri!, step.WindowTitle, log);
                         break;
 
                     case ActivityStepKind.Wait:

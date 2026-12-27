@@ -54,7 +54,7 @@ public static class VsCodeUri
         }
         else if (string.Equals(scheme, "file", StringComparison.OrdinalIgnoreCase))
         {
-            location = ToWindowsPath(path);
+            location = ToWindowsPath(authority, path);
         }
         else
         {
@@ -83,7 +83,7 @@ public static class VsCodeUri
         return name.Contains(host, StringComparison.OrdinalIgnoreCase) ? name : $"{name} ({host})";
     }
 
-    private static (string Scheme, string Authority, string Path) Split(string uri)
+    internal static (string Scheme, string Authority, string Path) Split(string uri)
     {
         var mark = uri.IndexOf("://", StringComparison.Ordinal);
         if (mark < 0)
@@ -120,12 +120,16 @@ public static class VsCodeUri
         return slash < 0 ? trimmed : trimmed[(slash + 1)..];
     }
 
-    private static string ToWindowsPath(string path)
+    /// <summary>With an authority it is a share: file://server/share is \\server\share. A drive root keeps its backslash.</summary>
+    internal static string ToWindowsPath(string server, string path)
     {
-        return path.TrimStart('/').TrimEnd('/').Replace('/', '\\');
+        var local = path.Trim('/').Replace('/', '\\');
+        return server.Length > 0 ? $@"\\{server}\{local}"
+            : local.Length == 2 && local[1] == ':' ? local + '\\'
+            : local;
     }
 
-    private static string RemoteLabel(string authority)
+    internal static string RemoteLabel(string authority)
     {
         var plus = authority.IndexOf('+');
         if (plus < 0)
@@ -136,7 +140,7 @@ public static class VsCodeUri
         var value = authority[(plus + 1)..];
         return authority[..plus].ToLowerInvariant() switch
         {
-            "ssh-remote" => $"SSH: {value}",
+            "ssh-remote" => WorkspacePlace.DecodeSsh(value) is { User.Length: > 0 } ssh ? $"SSH: {ssh.User}@{ssh.Host}" : $"SSH: {WorkspacePlace.DecodeSsh(value).Host}",
             "wsl" => $"WSL: {value}",
             // The dev container authority is a hex-encoded JSON blob; showing it would be noise.
             "dev-container" => "Dev Container",
@@ -455,9 +459,18 @@ public static class VsCodeWindows
         };
     }
 
-    /// <summary>The indexes of every title that belongs to this workspace.</summary>
-    public static List<int> MatchAll(IReadOnlyList<string> titles, string displayName, string? pattern)
+    /// <summary>
+    /// The indexes of every title that belongs to this workspace. Given its address, the folder's own
+    /// name is tried when the name it was given here is in no title: VS Code only knows the former.
+    /// </summary>
+    public static List<int> MatchAll(IReadOnlyList<string> titles, string displayName, string? pattern, string? uri = null)
     {
+        if (uri is not null && string.IsNullOrWhiteSpace(pattern)
+            && MatchAll(titles, displayName, pattern) is var named)
+        {
+            return named.Count > 0 ? named : MatchAll(titles, VsCodeUri.Describe(uri).DisplayName, pattern);
+        }
+
         var matches = new List<int>();
 
         for (var index = 0; index < titles.Count; index++)

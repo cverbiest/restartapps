@@ -122,10 +122,10 @@ internal static class ItemActions
     }
 
     /// <summary>Whether <see cref="EditAsync"/> has a dialog for the item: built-in actions have nothing to edit.</summary>
-    public static bool CanEdit(object item) => item is Activity or ApplicationAction or RdpSession or SshHost;
+    public static bool CanEdit(object item) => item is Activity or ApplicationAction or RdpSession or SshHost or WorkspaceRow;
 
     /// <summary>
-    /// Opens the item's own edit dialog - an activity, application, RDP session or SSH host - and on OK
+    /// Opens the item's own edit dialog - an activity, application, RDP session, SSH host or workspace - and on OK
     /// saves it. A new name is carried into the activities that use the item.
     /// </summary>
     public static async Task EditAsync(XamlRoot root, object item)
@@ -191,6 +191,20 @@ internal static class ItemActions
                 }
 
                 State.LogMessage(LogCategory.Ssh, $"Updated SSH host '{fields.Alias}'.");
+                return;
+
+            case WorkspaceRow row:
+                if (await WorkspaceEditor.EditAsync(root, "Edit VS Code workspace", row.Name, row.Uri,
+                        NetworkRequirements.OwnForWorkspace(config, row.Uri), row.Uri) is not { } workspace)
+                {
+                    return;
+                }
+
+                // State.Config, not config: the file may have been reloaded while the dialog was open.
+                var updated = WorkspaceOperations.Update(State.Config, row.Uri, workspace);
+                NetworkRequirements.Tidy(State.Config);
+                State.Save();
+                State.LogMessage(LogCategory.Workspaces, $"Updated workspace '{updated.Name}'.");
                 return;
         }
     }

@@ -25,6 +25,7 @@ through the same Core code, so both apps behave alike on the same configuration 
 | `ActivityPlanner`, `ActivityRunner`, `ActivityOperations` | Planning and running activities; keeping them in step when items are renamed or deleted. See below. |
 | `FavoriteOrdering` | The order of pinned items on the start page and in the tray. |
 | `ConfigFileOpener` | Edit config file: the `.json` association, falling back to Notepad. |
+| `WorkspaceAddress`, `WorkspacePlace`, `WorkspaceOperations` | New, Duplicate and Edit of a workspace: its URI taken apart into place and path, and written back as VS Code spells it, since the URI is its identity. An untouched address is kept as is. |
 | `VsCodeUri`, `VsCodeWorkspaces`, `VsCodeLauncher`, `VsCodeWindows`, `WorkspaceRows`, `WorkspaceController` | VS Code workspace discovery, the open-state probe, launching (batched, 400 ms apart), window matching (closing needs exactly one match), rows. |
 | `RdpCommandLine`, `RdpResolver`, `RdpPresets` | The `rdp` switches; merging preset, session and command line into one `RdpSettings`. |
 | `RdpLayout`, `RdpFileWriter`, `Displays` | Window size and position on a monitor; the generated `.rdp` text; the real monitors. |

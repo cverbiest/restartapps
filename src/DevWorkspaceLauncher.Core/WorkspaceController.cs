@@ -89,11 +89,11 @@ public static class WorkspaceController
     /// exactly one window matches - VS Code shares one process and one AppUserModelID across every
     /// window, so a wrong guess would close somebody else's editor. Returns true once it has closed.
     /// </summary>
-    public static async Task<bool> CloseAsync(string name, string? windowTitle, Action<string> log)
+    public static async Task<bool> CloseAsync(string name, string uri, string? windowTitle, Action<string> log)
     {
         var windows = WindowFinder.FindByProcessName("Code");
         var titles = windows.Select(window => window.Title).ToList();
-        var matches = VsCodeWindows.MatchAll(titles, name, windowTitle);
+        var matches = VsCodeWindows.MatchAll(titles, name, windowTitle, uri);
 
         if (matches.Count == 0)
         {

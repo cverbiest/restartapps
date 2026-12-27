@@ -20,6 +20,31 @@ internal static class NetworkMenu
     /// <summary>The network's name for a grid's Network column; empty for none.</summary>
     public static string Text(string? id) => id is null ? string.Empty : NetworkRequirements.NameOf(State.Config, id);
 
+    /// <summary>A network to pick in a dialog; no status when it is only known by its id.</summary>
+    public sealed record Choice(string Id, string Text, NetworkInterfaceStatus? Status);
+
+    /// <summary>The networks to pick from in a dialog, with <paramref name="current"/> always among them.</summary>
+    public static List<Choice> Choices(string? current)
+    {
+        var choices = Listed(current).Select(network => new Choice(network.Status.Id, network.Text, network.Status)).ToList();
+        if (current is not null && !choices.Any(choice => string.Equals(choice.Id, current, StringComparison.OrdinalIgnoreCase)))
+        {
+            choices.Add(new Choice(current, Text(current), null));
+        }
+
+        return choices;
+    }
+
+    /// <summary>The networks by kind and name, without the hidden ones unless it is <paramref name="current"/>.</summary>
+    private static IEnumerable<(NetworkInterfaceStatus Status, string Text)> Listed(string? current) =>
+        NetworkStatus.Listed(State.Config.NetworkInterfaces.ToList())
+            .Where(status => NetworkInterfaceSettings.Find(State.Config, status.Id)?.Hidden != true
+                || string.Equals(status.Id, current, StringComparison.OrdinalIgnoreCase))
+            .Select(status => (Status: status, Name: status.DisplayName(NetworkInterfaceSettings.Find(State.Config, status.Id))))
+            .OrderBy(network => network.Status.Kind)
+            .ThenBy(network => network.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(network => (network.Status, $"{network.Name} ({network.Status.KindText})"));
+
     private static void Fill(MenuFlyout menu, IReadOnlyList<object> selected)
     {
         menu.Items.Clear();
@@ -37,18 +62,11 @@ internal static class NetworkMenu
         menu.Items.Add(none);
         menu.Items.Add(new MenuFlyoutSeparator());
 
-        var settings = State.Config.NetworkInterfaces.ToList();
-        var networks = NetworkStatus.Listed(settings)
-            .Where(status => NetworkInterfaceSettings.Find(State.Config, status.Id)?.Hidden != true
-                || string.Equals(status.Id, shared, StringComparison.OrdinalIgnoreCase))
-            .Select(status => (Status: status, Name: status.DisplayName(NetworkInterfaceSettings.Find(State.Config, status.Id))))
-            .OrderBy(network => network.Status.Kind)
-            .ThenBy(network => network.Name, StringComparer.CurrentCultureIgnoreCase);
-        foreach (var (status, name) in networks)
+        foreach (var (status, text) in Listed(shared))
         {
             var item = new ToggleMenuFlyoutItem
             {
-                Text = $"{name} ({status.KindText})",
+                Text = text,
                 IsChecked = string.Equals(status.Id, shared, StringComparison.OrdinalIgnoreCase)
             };
             item.Click += (_, _) => Apply(selected, status);

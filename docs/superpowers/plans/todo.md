@@ -101,6 +101,7 @@ can be marked as favorite = on start page and tray **done** (pin on All items, A
 * "develop" on Windows and on dev-host-01 look identical: show the host in the name **done**
   ("develop (dev-host-01)"; also in the activity editor)
 * If possible a Last used column, and sorting by clicking a column header **done**
+* Define new workspaces, for example by duplicating one: New, Edit and Duplicate on the tab **done** (to try)
 * Keep the UX similar across tabs, differ only when relevant: sorting on every grid **done** (All items,
   Activities, Apps, VS Code workspaces, RDP sessions; the pin/star column sorts favorites first); every
   grid keeps its selection when it refreshes **done**

@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.Json;
 
 namespace DevWorkspaceLauncher;
 
@@ -218,24 +216,7 @@ public static class NetworkRequirements
         }
 
         authority = authority[Remote.Length..];
-        if (authority.Length > 2 && authority.Length % 2 == 0 && authority.StartsWith("7b", StringComparison.OrdinalIgnoreCase)
-            && authority.All(Uri.IsHexDigit))
-        {
-            try
-            {
-                var json = Encoding.UTF8.GetString(Convert.FromHexString(authority));
-                using var document = JsonDocument.Parse(json);
-                if (document.RootElement.TryGetProperty("hostName", out var hostName) && hostName.GetString() is { Length: > 0 } host)
-                {
-                    return host;
-                }
-            }
-            catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException)
-            {
-            }
-        }
-
-        return authority.Length > 0 ? authority : null;
+        return authority.Length > 0 ? WorkspacePlace.DecodeSsh(authority).Host : null;
     }
 
     private static bool IsId(string? network, string id) => string.Equals(network, id, StringComparison.OrdinalIgnoreCase);
