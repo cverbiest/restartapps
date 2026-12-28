@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -19,7 +20,13 @@ public sealed class SshTunnel : IDisposable
     /// <summary>How long the computer behind the tunnel gets to answer.</summary>
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(15);
 
+    private static readonly ConcurrentDictionary<int, string> PurposeById = new();
+
+    /// <summary>What this app's open tunnels are for, by the id of their ssh process.</summary>
+    internal static IReadOnlyDictionary<int, string> Purposes => PurposeById;
+
     private readonly Process _ssh;
+    private readonly int _id;
 
     /// <summary>What ssh wrote to its error output; locked while used, as it is filled while ssh runs.</summary>
     private readonly List<string> _errors;
@@ -27,6 +34,7 @@ public sealed class SshTunnel : IDisposable
     private SshTunnel(Process ssh, List<string> errors, string alias, string localHost, int localPort)
     {
         _ssh = ssh;
+        _id = ssh.Id;
         _errors = errors;
         Alias = alias;
         LocalHost = localHost;
@@ -45,6 +53,9 @@ public sealed class SshTunnel : IDisposable
     public string LocalAddress => $"{LocalHost}:{LocalPort}";
 
     public bool IsOpen => !_ssh.HasExited;
+
+    /// <summary>Says what the tunnel is for, for the overview (<see cref="ActiveTunnels"/>).</summary>
+    public void SetPurpose(string purpose) => PurposeById[_id] = purpose;
 
     /// <summary>
     /// <c>rds01.localhost</c> for <c>rds01</c>: mstsc's full-screen connection bar shows the address it
@@ -303,6 +314,7 @@ public sealed class SshTunnel : IDisposable
 
     public void Dispose()
     {
+        PurposeById.TryRemove(_id, out _);
         try
         {
             if (!_ssh.HasExited)

@@ -11,7 +11,7 @@ public static class NavigationLayout
 
     /// <summary>Every tab, in the default order.</summary>
     public static readonly IReadOnlyList<string> DefaultOrder =
-        [Start, "activities", "workspaces", "rdp", "ssh", "actions", "networks", "all", "log"];
+        [Start, "activities", "workspaces", "rdp", "ssh", "actions", "networks", "tunnels", "all", "log"];
 
     /// <summary>Every known page once, in the saved order where there is one.</summary>
     public static List<string> Arrange(IReadOnlyList<string>? saved)

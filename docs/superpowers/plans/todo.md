@@ -263,6 +263,8 @@ start with what's feasible
     launcher that ~/.ssh/config includes; also for git and terminals **done** (to try)
   * A workspace takes over the network of its SSH host: never worked, as VS Code writes `%2B` in the
     address **done** (to try)
+  * SSH tunnels tab: the open tunnels, what uses them, and closing them (selected, or all left over)
+    **done** (to try)
   * RDP window title shows the computer instead of 127.0.0.1 through a tunnel, and how it is reached
     (`(SSH tunnel via jump01)`, `(via <network>)`) **done** (to try)
   * Computer that cannot be reached through the tunnel: the connect window says so with ssh's reason,

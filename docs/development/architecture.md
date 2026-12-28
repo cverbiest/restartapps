@@ -32,6 +32,7 @@ through the same Core code, so both apps behave alike on the same configuration 
 | `RdpLauncher`, `CredentialStore`, `RdpCommand` | Starting mstsc with a temporary `TERMSRV/` credential; signing the file; the headless `rdp` command line. |
 | `RdpConnection` | One saved session being connected: picks and opens its SSH tunnel, starts mstsc, waits for the session; retry, also through another SSH host or directly. |
 | `SshTunnel`, `RdpProbe` | The `ssh -L` process behind a session; checks that Remote Desktop answers behind it before mstsc starts, and retries by address when the SSH host does not know the name. |
+| `ActiveTunnels`, `SshCommand` | The SSH tunnels tab: the open tunnels, read from the running ssh processes (`-L` forwards and `-W` jumps, also those of other programs and of an earlier launcher), and ending them. |
 | `SshTunnelConfig` | `~/.ssh/devworkspacelauncher.conf`, included by `~/.ssh/config`: a ProxyJump for each SSH host whose network is in SSH tunnel mode, so VS Code and other programs follow it. |
 | `RdpPlusImport` | Importing Remote Desktop Plus favorites from a listing. |
 | `SshConfigDocument`, `SshConfigStore`, `SshHost`, `SshLauncher` | `~/.ssh/config` read and edited line by line; connecting in WezTerm or Windows Terminal. |

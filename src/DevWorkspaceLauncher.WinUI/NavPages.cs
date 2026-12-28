@@ -27,6 +27,7 @@ internal static class NavPages
         new("ssh", "SSH hosts", () => Glyph(""), typeof(SshHostsPage)),
         new("actions", "Actions", () => Glyph(""), typeof(ActionsPage)),
         new("networks", "Networks", () => Glyph(""), typeof(NetworksPage)),
+        new("tunnels", "SSH tunnels", () => Glyph("\uE71B"), typeof(TunnelsPage)),
         new("all", "All items", () => Glyph(""), typeof(LaunchItemsPage)),
         new("log", "Activity log", () => Glyph(""), typeof(LogPage))
     ];
